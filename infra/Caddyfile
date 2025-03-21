@@ -1,0 +1,10 @@
+bizmateapi.m3rashid.in {
+	file_server
+	root * /app/public
+
+	reverse_proxy localhost:4000
+
+	log {
+    output stdout
+  }
+}
