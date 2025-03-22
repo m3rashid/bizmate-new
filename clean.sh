@@ -2,7 +2,7 @@
 
 make down
 
-declare -a folders=( "node_modules" "coverage" "build" "dist" ".swc" "tmp" "prod" ".next" "tmp" "repository" "bin" )
+declare -a folders=( "node_modules" "coverage" "build" "dist" ".swc" "tmp" "prod" ".next" "tmp" "bin" )
 
 for i in "${folders[@]}"
 do

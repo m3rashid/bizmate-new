@@ -5,16 +5,17 @@
 package repository
 
 import (
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type BarePermission struct {
-	ID          int32  `json:"id"`
-	ObjectType  string `json:"object_type"`
-	ObjectID    *int32 `json:"object_id"`
-	UserID      int32  `json:"user_id"`
-	WorkspaceID int32  `json:"workspace_id"`
-	Level       int32  `json:"level"`
+	ID          int32           `json:"id"`
+	ObjectType  ObjectType      `json:"object_type"`
+	ObjectID    uuid.UUID       `json:"object_id"`
+	UserID      int32           `json:"user_id"`
+	WorkspaceID int32           `json:"workspace_id"`
+	Level       PermissionLevel `json:"level"`
 }
 
 type EmailVerification struct {
@@ -36,7 +37,7 @@ type Role struct {
 	ID          int32              `json:"id"`
 	Name        string             `json:"name"`
 	Description *string            `json:"description"`
-	Permissions []byte             `json:"permissions"`
+	Permissions RolePermissions    `json:"permissions"`
 	WorkspaceID int32              `json:"workspace_id"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	CreatedByID int32              `json:"created_by_id"`

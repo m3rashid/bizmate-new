@@ -7,26 +7,28 @@ package repository
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 const addBarePermissionToUser = `-- name: AddBarePermissionToUser :exec
-insert into bare_permissions (
+INSERT INTO bare_permissions (
 	id,
 	user_id,
 	workspace_id,
 	object_type,
 	object_id,
 	level
-) values ($1, $2, $3, $4, $5, $6)
+) VALUES ($1, $2, $3, $4, $5, $6)
 `
 
 type AddBarePermissionToUserParams struct {
-	ID          int32  `json:"id"`
-	UserID      int32  `json:"user_id"`
-	WorkspaceID int32  `json:"workspace_id"`
-	ObjectType  string `json:"object_type"`
-	ObjectID    *int32 `json:"object_id"`
-	Level       int32  `json:"level"`
+	ID          int32           `json:"id"`
+	UserID      int32           `json:"user_id"`
+	WorkspaceID int32           `json:"workspace_id"`
+	ObjectType  ObjectType      `json:"object_type"`
+	ObjectID    uuid.UUID       `json:"object_id"`
+	Level       PermissionLevel `json:"level"`
 }
 
 func (q *Queries) AddBarePermissionToUser(ctx context.Context, arg AddBarePermissionToUserParams) error {
@@ -42,7 +44,7 @@ func (q *Queries) AddBarePermissionToUser(ctx context.Context, arg AddBarePermis
 }
 
 const getUserBarePermissions = `-- name: GetUserBarePermissions :many
-select id, object_type, object_id, user_id, workspace_id, level from bare_permissions where user_id = $1 and workspace_id = $2
+SELECT id, object_type, object_id, user_id, workspace_id, level FROM bare_permissions WHERE user_id = $1 AND workspace_id = $2
 `
 
 type GetUserBarePermissionsParams struct {
@@ -78,15 +80,15 @@ func (q *Queries) GetUserBarePermissions(ctx context.Context, arg GetUserBarePer
 }
 
 const removeBarePermissionFromUser = `-- name: RemoveBarePermissionFromUser :exec
-delete from bare_permissions where user_id = $1 and workspace_id = $2 and level = $3 and object_type = $4 and object_id = $5
+DELETE FROM bare_permissions WHERE user_id = $1 AND workspace_id = $2 AND level = $3 AND object_type = $4 AND object_id = $5
 `
 
 type RemoveBarePermissionFromUserParams struct {
-	UserID      int32  `json:"user_id"`
-	WorkspaceID int32  `json:"workspace_id"`
-	Level       int32  `json:"level"`
-	ObjectType  string `json:"object_type"`
-	ObjectID    *int32 `json:"object_id"`
+	UserID      int32           `json:"user_id"`
+	WorkspaceID int32           `json:"workspace_id"`
+	Level       PermissionLevel `json:"level"`
+	ObjectType  ObjectType      `json:"object_type"`
+	ObjectID    uuid.UUID       `json:"object_id"`
 }
 
 func (q *Queries) RemoveBarePermissionFromUser(ctx context.Context, arg RemoveBarePermissionFromUserParams) error {

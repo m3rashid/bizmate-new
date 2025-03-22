@@ -10,13 +10,13 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-insert into users (
+INSERT INTO users (
 	name,
 	email,
 	provider,
 	password,
 	refresh_token
-) values ($1, $2, $3, $4, $5) returning id, name, email, provider, password, refresh_token, deleted, deactivated, created_at
+) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, provider, password, refresh_token, deleted, deactivated, created_at
 `
 
 type CreateUserParams struct {
@@ -51,7 +51,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-select id, name, email, provider, password, refresh_token, deleted, deactivated, created_at from users where deleted = false and email = $1
+SELECT id, name, email, provider, password, refresh_token, deleted, deactivated, created_at FROM users WHERE deleted = false AND email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -72,7 +72,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 }
 
 const getUserById = `-- name: GetUserById :one
-select id, name, email, provider, password, refresh_token, deleted, deactivated, created_at from users where deleted = false and id = $1
+SELECT id, name, email, provider, password, refresh_token, deleted, deactivated, created_at FROM users WHERE deleted = false AND id = $1
 `
 
 func (q *Queries) GetUserById(ctx context.Context, id int32) (User, error) {

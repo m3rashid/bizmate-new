@@ -10,11 +10,11 @@ import (
 )
 
 const addUserToRole = `-- name: AddUserToRole :exec
-insert into roles_users_relation (
+INSERT INTO roles_users_relation (
 	role_id,
 	user_id,
 	workspace_id
-) values ($1, $2, $3)
+) VALUES ($1, $2, $3)
 `
 
 type AddUserToRoleParams struct {
@@ -28,40 +28,8 @@ func (q *Queries) AddUserToRole(ctx context.Context, arg AddUserToRoleParams) er
 	return err
 }
 
-const createRole = `-- name: CreateRole :exec
-insert into roles (
-	id,
-	name,
-	description,
-	permissions,
-	workspace_id,
-	created_by_id
-) values ($1, $2, $3, $4, $5, $6)
-`
-
-type CreateRoleParams struct {
-	ID          int32   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Permissions []byte  `json:"permissions"`
-	WorkspaceID int32   `json:"workspace_id"`
-	CreatedByID int32   `json:"created_by_id"`
-}
-
-func (q *Queries) CreateRole(ctx context.Context, arg CreateRoleParams) error {
-	_, err := q.db.Exec(ctx, createRole,
-		arg.ID,
-		arg.Name,
-		arg.Description,
-		arg.Permissions,
-		arg.WorkspaceID,
-		arg.CreatedByID,
-	)
-	return err
-}
-
 const deleteRole = `-- name: DeleteRole :exec
-delete from roles where id = $1 and workspace_id = $2
+DELETE FROM roles WHERE id = $1 AND workspace_id = $2
 `
 
 type DeleteRoleParams struct {
@@ -75,7 +43,7 @@ func (q *Queries) DeleteRole(ctx context.Context, arg DeleteRoleParams) error {
 }
 
 const getAllRolesByWorkspaceId = `-- name: GetAllRolesByWorkspaceId :many
-select id, name, description, permissions, workspace_id, created_at, created_by_id from roles where workspace_id = $1 order by id desc
+SELECT id, name, description, permissions, workspace_id, created_at, created_by_id FROM roles WHERE workspace_id = $1 ORDER BY id DESC
 `
 
 func (q *Queries) GetAllRolesByWorkspaceId(ctx context.Context, workspaceID int32) ([]Role, error) {
@@ -107,7 +75,7 @@ func (q *Queries) GetAllRolesByWorkspaceId(ctx context.Context, workspaceID int3
 }
 
 const getRoleById = `-- name: GetRoleById :one
-select id, name, description, permissions, workspace_id, created_at, created_by_id from roles where id = $1 and workspace_id = $2
+SELECT id, name, description, permissions, workspace_id, created_at, created_by_id FROM roles WHERE id = $1 AND workspace_id = $2
 `
 
 type GetRoleByIdParams struct {
@@ -131,7 +99,7 @@ func (q *Queries) GetRoleById(ctx context.Context, arg GetRoleByIdParams) (Role,
 }
 
 const getRoleUsers = `-- name: GetRoleUsers :many
-select role_id, user_id, workspace_id from roles_users_relation where role_id = $1 and workspace_id = $2
+SELECT role_id, user_id, workspace_id FROM roles_users_relation WHERE role_id = $1 AND workspace_id = $2
 `
 
 type GetRoleUsersParams struct {
@@ -160,7 +128,7 @@ func (q *Queries) GetRoleUsers(ctx context.Context, arg GetRoleUsersParams) ([]R
 }
 
 const getRolesByUserId = `-- name: GetRolesByUserId :many
-select id, name, description, permissions, workspace_id, created_at, created_by_id from roles where id in (select role_id from roles_users_relation r where r.user_id = $1 and r.workspace_id = $2)
+SELECT id, name, description, permissions, workspace_id, created_at, created_by_id FROM roles WHERE id IN (SELECT role_id FROM roles_users_relation r WHERE r.user_id = $1 AND r.workspace_id = $2)
 `
 
 type GetRolesByUserIdParams struct {
@@ -197,7 +165,7 @@ func (q *Queries) GetRolesByUserId(ctx context.Context, arg GetRolesByUserIdPara
 }
 
 const getRolesByWorkspaceIdCount = `-- name: GetRolesByWorkspaceIdCount :one
-select count(id) from roles where workspace_id = $1
+SELECT COUNT(id) FROM roles WHERE workspace_id = $1
 `
 
 func (q *Queries) GetRolesByWorkspaceIdCount(ctx context.Context, workspaceID int32) (int64, error) {
@@ -208,7 +176,7 @@ func (q *Queries) GetRolesByWorkspaceIdCount(ctx context.Context, workspaceID in
 }
 
 const removeUserFromRole = `-- name: RemoveUserFromRole :exec
-delete from roles_users_relation where role_id = $1 and user_id = $2 and workspace_id = $3
+DELETE FROM roles_users_relation WHERE role_id = $1 AND user_id = $2 AND workspace_id = $3
 `
 
 type RemoveUserFromRoleParams struct {
@@ -223,19 +191,19 @@ func (q *Queries) RemoveUserFromRole(ctx context.Context, arg RemoveUserFromRole
 }
 
 const updateRole = `-- name: UpdateRole :exec
-update roles set
+UPDATE roles SET
 	name = $2,
 	description = $3,
 	permissions = $4
-where id = $1 and workspace_id = $5
+WHERE id = $1 AND workspace_id = $5
 `
 
 type UpdateRoleParams struct {
-	ID          int32   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Permissions []byte  `json:"permissions"`
-	WorkspaceID int32   `json:"workspace_id"`
+	ID          int32           `json:"id"`
+	Name        string          `json:"name"`
+	Description *string         `json:"description"`
+	Permissions RolePermissions `json:"permissions"`
+	WorkspaceID int32           `json:"workspace_id"`
 }
 
 func (q *Queries) UpdateRole(ctx context.Context, arg UpdateRoleParams) error {

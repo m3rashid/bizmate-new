@@ -12,7 +12,32 @@
           "sql_package": "pgx/v5",
           "emit_pointers_for_null_types": true,
           "emit_json_tags": true,
-          "overrides": []
+          "overrides": [
+            {
+              "db_type": "text",
+              "go_type": { "type": "string" }
+            },
+            {
+              "column": "bare_permissions.object_id",
+              "go_type": { "import": "github.com/google/uuid", "type": "UUID" }
+            },
+            {
+              "column": "bare_permissions.object_type",
+              "go_type": { "type": "ObjectType" }
+            },
+            {
+              "column": "bare_permissions.level",
+              "go_type": { "type": "PermissionLevel" }
+            },
+            {
+              "column": "roles.permissions",
+              "go_type": { "type": "RolePermissions" }
+            },
+            {
+              "column": "form_responses.response",
+              "go_type": { "type": "map[string]interface{}" }
+            }
+          ]
         }
       }
     }

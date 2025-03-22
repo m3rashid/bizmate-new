@@ -10,12 +10,12 @@ import (
 )
 
 const createWorkspace = `-- name: CreateWorkspace :one
-insert into workspaces (
+INSERT INTO workspaces (
 	name,
 	slug,
 	description,
 	created_by_id
-) values ($1, $2, $3, $4) returning id, name, slug, description, deleted, created_at, created_by_id
+) VALUES ($1, $2, $3, $4) RETURNING id, name, slug, description, deleted, created_at, created_by_id
 `
 
 type CreateWorkspaceParams struct {
@@ -46,11 +46,12 @@ func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams
 }
 
 const getCurrentUserWorkspaces = `-- name: GetCurrentUserWorkspaces :many
-select id, name, slug, description, deleted, created_at, created_by_id from workspaces 
-where deleted = false and 
-id in (
-	select workspace_id from users_workspaces_relation 
-	where user_id = $1 and deleted = false
+
+SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces 
+WHERE deleted = FALSE AND 
+id IN (
+	SELECT workspace_id FROM users_workspaces_relation 
+	WHERE user_id = $1 AND deleted = FALSE
 )
 `
 
@@ -83,7 +84,7 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID int32) ([
 }
 
 const getWorkspaceById = `-- name: GetWorkspaceById :one
-select id, name, slug, description, deleted, created_at, created_by_id from workspaces where id = $1 and deleted = false
+SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces WHERE id = $1 AND deleted = FALSE
 `
 
 func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
