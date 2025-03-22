@@ -24,9 +24,6 @@ dist-ssr
 *.sw?
 
 .data
-!.data/.gitkeep
-
 bin
-!bin/.gitkeep
 
 tmp

@@ -3,6 +3,7 @@ package main
 import (
 	"bizmate/middlewares"
 	"bizmate/modules/hello"
+	"bizmate/utils"
 	"log"
 	"net/http"
 )
@@ -10,9 +11,10 @@ import (
 const PORT = ":8000"
 
 func main() {
+	utils.SetupEnv()
 	router := http.NewServeMux()
 
-	router.Handle("/api/", http.StripPrefix("/api", hello.SetupHelloRoute()))
+	router.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupHelloRoute()))
 
 	server := http.Server{
 		Addr:    PORT,

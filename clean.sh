@@ -9,7 +9,6 @@ do
   find . -name "$i" -type d -prune -exec rm -rf '{}' + || true
 done
 
-mkdir bin && touch bin/.gitkeep 
 make gen
 
-sudo rm -rf .data && mkdir .data && touch .data/.gitkeep
+sudo rm -rf .data

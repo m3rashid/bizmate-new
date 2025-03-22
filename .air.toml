@@ -20,6 +20,8 @@ exclude_dir = [
 	"product",
 	"web",
 	"cli",
+	"db",
+	"infra",
 ]
 exclude_file = []
 exclude_regex = ["_test.go"]
