@@ -24,15 +24,13 @@ func jsonHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	body := Body{}
-	if err := utils.ParseBodyAndValidate(r, &body); err != nil {
+	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	fmt.Printf("Body: %+v\n", body)
-
 	w.Header().Set("Content-Type", "application/json")
-	w.Write([]byte(`{"message": "Hello, World!"}`))
+	w.Write(fmt.Appendf(nil, `{"message": "%s", "nested": {"number": %d}}`, body.Message, body.Nested.Number))
 }
 
 func queryHander(w http.ResponseWriter, r *http.Request) {
@@ -40,13 +38,15 @@ func queryHander(w http.ResponseWriter, r *http.Request) {
 		Query string `query:"q" validate:"required"`
 		Page  int    `query:"page" validate:"required"`
 	}
+
 	query := Query{}
-	utils.QueryParser(r, &query)
+	if err := utils.ParseQueryAndValidate(r, &query); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-	fmt.Printf("Query: %+v\n", query)
-
-	w.Header().Set("Content-Type", "text/plain")
-	w.Write([]byte("Query received"))
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(fmt.Appendf(nil, `{"query": "%s", "page": %d}`, query.Query, query.Page))
 }
 
 func SetupHelloRoute() *http.ServeMux {

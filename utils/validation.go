@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"strings"
 
@@ -17,6 +16,8 @@ const (
 	_max      string = "max"
 	_email    string = "email"
 	_phone    string = "phone"
+
+	ONE_MB = 1 << 20
 )
 
 func formatValidatorError(valErrors validator.ValidationErrors) string {
@@ -48,15 +49,15 @@ func formatValidatorError(valErrors validator.ValidationErrors) string {
 	return strings.Join(allErrors, "\n")
 }
 
-func ParseBodyAndValidate[T any](r *http.Request, validated *T) error {
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
-		return err
+func ParseBodyAndValidate[T any](w http.ResponseWriter, r *http.Request, validated *T) error {
+	contentType := r.Header.Get("Content-Type")
+	if !strings.Contains(contentType, "application/json") {
+		return errors.New("only application/json Content-Type is supported")
 	}
 
-	fmt.Println("body", string(body))
-	if err := json.Unmarshal(body, &validated); err != nil {
-		fmt.Println("json.Unmarshal error") // TODO: fix this
+	r.Body = http.MaxBytesReader(w, r.Body, ONE_MB) // Limit body size to 1MB
+	if err := json.NewDecoder(r.Body).Decode(&validated); err != nil {
+		http.Error(w, "Error Parsing JSON: "+err.Error(), http.StatusBadRequest)
 		return err
 	}
 

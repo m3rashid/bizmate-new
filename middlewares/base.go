@@ -37,7 +37,6 @@ func routerToMiddleware(router *http.ServeMux) Middleware {
 func CreateRouterStack(router *http.ServeMux) http.Handler {
 	return createStack(
 		corsMiddleware,
-		bodyParserMiddleware,
 		logingMiddleware,
 		routerToMiddleware(router),
 		spaFileServerMiddleware,

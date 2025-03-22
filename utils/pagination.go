@@ -22,7 +22,7 @@ type PaginationResponse[T any] struct {
 
 func (pgRes *PaginationResponse[T]) ParseQuery(r *http.Request, maxLimit int32) error {
 	reqQuery := PaginationRequestQuery{}
-	if err := QueryParser(r, &reqQuery); err != nil {
+	if err := parseQueries(r, &reqQuery); err != nil {
 		fmt.Println(err)
 	}
 

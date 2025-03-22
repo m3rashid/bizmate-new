@@ -1,24 +1,33 @@
 package utils
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"reflect"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/go-playground/validator/v10"
 )
 
-type SearchParams struct {
-	Query   string    `query:"q"`
-	Page    int       `query:"page"`
-	PerPage int       `query:"per_page"`
-	Sort    string    `query:"sort"`
-	Date    time.Time `query:"date"`
-	Active  bool      `query:"active"`
+func ParseQueryAndValidate(r *http.Request, dest any) error {
+	if err := parseQueries(r, dest); err != nil {
+		return err
+	}
+
+	validate := validator.New()
+	if err := validate.Struct(dest); err != nil {
+		if validationErrors, ok := err.(validator.ValidationErrors); ok {
+			return errors.New(formatValidatorError(validationErrors))
+		}
+		return errors.New("invalid data provided")
+	}
+	return nil
 }
 
-func QueryParser(r *http.Request, dest any) error {
+func parseQueries(r *http.Request, dest any) error {
 	queryParams := r.URL.Query()
 
 	// Check type of destination
