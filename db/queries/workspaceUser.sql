@@ -1,31 +1,24 @@
--- name: GetUserById :one
-select * from users where deleted = false and id = $1;
+-- name: AddUserToWorkspace :exec
+insert into users_workspaces_relation (
+	user_id,
+	workspace_id,
+	deleted
+) values ($1, $2, false)
+on conflict (user_id, workspace_id) do update set deleted = false;
 
--- name: GetUserByEmail :one
-select * from users where deleted = false and email = $1;
-
--- name: CreateUser :one
-insert into users (
-	id,
-	email,
-	password,
-	name,
-	provider,
-	refresh_token,
-	phone,
-	avatar
-) values ($1, $2, $3, $4, $5, $6, $7, $8) returning *;
+-- name: RemoveUserFromWorkspace :exec
+update users_workspaces_relation 
+	set deleted = true 
+	where user_id = $1 and workspace_id = $2;
 
 -- name: PaginateUsersInWorkspace :many
 select 
 	users.id,
 	users.name,
 	users.email,
-	users.phone,
-	users.avatar,
+	users.provider,
 	users.deactivated,
 	users.created_at,
-	users.provider,
 	roles.id as role_id,
 	roles.name as role_name
 from users

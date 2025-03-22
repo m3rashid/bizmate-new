@@ -1,15 +1,14 @@
 -- name: CreateWorkspaceInvite :exec
-insert into workspace_invites (id, workspace_id, email, created_by_id) values ($1, $2, $3, $4);
+insert into workspace_invites (workspace_id, email, created_by_id) values ($1, $2, $3);
 
 -- name: DeleteWorkspaceInvite :exec
-delete from workspace_invites where id = $1;
+delete from workspace_invites where workspace_id = $1 and email = $2;
 
 -- name: GetInviteById :one
-select * from workspace_invites where id = $1;
+select * from workspace_invites where workspace_id = $1 and email = $2;
 
 -- name: GetWorkspaceInviteByEmail :many
 select 
-	workspace_invites.id as invite_id,
 	workspaces.id as workspace_id,
 	workspaces.name as workspace_name,
 	workspace_invites.email as email,

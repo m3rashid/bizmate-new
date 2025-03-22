@@ -7,52 +7,28 @@ package repository
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
-
-const addUserToWorkspace = `-- name: AddUserToWorkspace :exec
-insert into users_workspaces_relation (
-	user_id,
-	workspace_id,
-	deleted
-) values ($1, $2, false)
-on conflict (user_id, workspace_id) do update set deleted = false
-`
-
-type AddUserToWorkspaceParams struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-}
-
-func (q *Queries) AddUserToWorkspace(ctx context.Context, arg AddUserToWorkspaceParams) error {
-	_, err := q.db.Exec(ctx, addUserToWorkspace, arg.UserID, arg.WorkspaceID)
-	return err
-}
 
 const createWorkspace = `-- name: CreateWorkspace :one
 insert into workspaces (
-	id,
 	name,
-	color,
+	slug,
 	description,
 	created_by_id
-) values ($1, $2, $3, $4, $5) returning id, name, description, deleted, color, created_at, created_by_id
+) values ($1, $2, $3, $4) returning id, name, slug, description, deleted, created_at, created_by_id
 `
 
 type CreateWorkspaceParams struct {
-	ID          pgtype.UUID `json:"id"`
-	Name        string      `json:"name"`
-	Color       string      `json:"color"`
-	Description *string     `json:"description"`
-	CreatedByID pgtype.UUID `json:"created_by_id"`
+	Name        string  `json:"name"`
+	Slug        string  `json:"slug"`
+	Description *string `json:"description"`
+	CreatedByID int32   `json:"created_by_id"`
 }
 
 func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams) (Workspace, error) {
 	row := q.db.QueryRow(ctx, createWorkspace,
-		arg.ID,
 		arg.Name,
-		arg.Color,
+		arg.Slug,
 		arg.Description,
 		arg.CreatedByID,
 	)
@@ -60,9 +36,9 @@ func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
+		&i.Slug,
 		&i.Description,
 		&i.Deleted,
-		&i.Color,
 		&i.CreatedAt,
 		&i.CreatedByID,
 	)
@@ -70,15 +46,15 @@ func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams
 }
 
 const getCurrentUserWorkspaces = `-- name: GetCurrentUserWorkspaces :many
-select id, name, description, deleted, color, created_at, created_by_id from workspaces 
-	where deleted = false and 
-	id in (
-		select workspace_id from users_workspaces_relation 
-		where user_id = $1 and deleted = false
-	)
+select id, name, slug, description, deleted, created_at, created_by_id from workspaces 
+where deleted = false and 
+id in (
+	select workspace_id from users_workspaces_relation 
+	where user_id = $1 and deleted = false
+)
 `
 
-func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID pgtype.UUID) ([]Workspace, error) {
+func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID int32) ([]Workspace, error) {
 	rows, err := q.db.Query(ctx, getCurrentUserWorkspaces, userID)
 	if err != nil {
 		return nil, err
@@ -90,9 +66,9 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID pgtype.UU
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,
+			&i.Slug,
 			&i.Description,
 			&i.Deleted,
-			&i.Color,
 			&i.CreatedAt,
 			&i.CreatedByID,
 		); err != nil {
@@ -107,36 +83,20 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID pgtype.UU
 }
 
 const getWorkspaceById = `-- name: GetWorkspaceById :one
-select id, name, description, deleted, color, created_at, created_by_id from workspaces where id = $1 and deleted = false
+select id, name, slug, description, deleted, created_at, created_by_id from workspaces where id = $1 and deleted = false
 `
 
-func (q *Queries) GetWorkspaceById(ctx context.Context, id pgtype.UUID) (Workspace, error) {
+func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
 	row := q.db.QueryRow(ctx, getWorkspaceById, id)
 	var i Workspace
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
+		&i.Slug,
 		&i.Description,
 		&i.Deleted,
-		&i.Color,
 		&i.CreatedAt,
 		&i.CreatedByID,
 	)
 	return i, err
-}
-
-const removeUserFromWorkspace = `-- name: RemoveUserFromWorkspace :exec
-update users_workspaces_relation 
-	set deleted = true 
-	where user_id = $1 and workspace_id = $2
-`
-
-type RemoveUserFromWorkspaceParams struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-}
-
-func (q *Queries) RemoveUserFromWorkspace(ctx context.Context, arg RemoveUserFromWorkspaceParams) error {
-	_, err := q.db.Exec(ctx, removeUserFromWorkspace, arg.UserID, arg.WorkspaceID)
-	return err
 }

@@ -9,65 +9,87 @@ import (
 )
 
 type BarePermission struct {
-	ID          pgtype.UUID `json:"id"`
-	ObjectType  string      `json:"object_type"`
-	ObjectID    pgtype.UUID `json:"object_id"`
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	Level       int32       `json:"level"`
+	ID          int32  `json:"id"`
+	ObjectType  string `json:"object_type"`
+	ObjectID    *int32 `json:"object_id"`
+	UserID      int32  `json:"user_id"`
+	WorkspaceID int32  `json:"workspace_id"`
+	Level       int32  `json:"level"`
+}
+
+type EmailVerification struct {
+	ID                int32              `json:"id"`
+	Email             string             `json:"email"`
+	VerificationToken string             `json:"verification_token"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+}
+
+type PasswordReset struct {
+	ID           int32              `json:"id"`
+	Email        string             `json:"email"`
+	ResetToken   string             `json:"reset_token"`
+	AttemptCount int32              `json:"attempt_count"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 }
 
 type Role struct {
-	ID          pgtype.UUID        `json:"id"`
+	ID          int32              `json:"id"`
 	Name        string             `json:"name"`
 	Description *string            `json:"description"`
 	Permissions []byte             `json:"permissions"`
-	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	WorkspaceID int32              `json:"workspace_id"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
-	CreatedByID pgtype.UUID        `json:"created_by_id"`
+	CreatedByID int32              `json:"created_by_id"`
 }
 
 type RolesUsersRelation struct {
-	RoleID      pgtype.UUID `json:"role_id"`
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	RoleID      int32 `json:"role_id"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 type User struct {
-	ID           pgtype.UUID        `json:"id"`
-	Deleted      *bool              `json:"deleted"`
-	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	ID           int32              `json:"id"`
 	Name         string             `json:"name"`
 	Email        string             `json:"email"`
-	Phone        string             `json:"phone"`
-	Avatar       string             `json:"avatar"`
-	Deactivated  *bool              `json:"deactivated"`
 	Provider     string             `json:"provider"`
 	Password     string             `json:"password"`
 	RefreshToken string             `json:"refresh_token"`
+	Deleted      *bool              `json:"deleted"`
+	Deactivated  *bool              `json:"deactivated"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+}
+
+type UserConfig struct {
+	UserID int32  `json:"user_id"`
+	Config []byte `json:"config"`
 }
 
 type UsersWorkspacesRelation struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	Deleted     *bool       `json:"deleted"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
+	Deleted     *bool `json:"deleted"`
 }
 
 type Workspace struct {
-	ID          pgtype.UUID        `json:"id"`
+	ID          int32              `json:"id"`
 	Name        string             `json:"name"`
+	Slug        string             `json:"slug"`
 	Description *string            `json:"description"`
 	Deleted     *bool              `json:"deleted"`
-	Color       string             `json:"color"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
-	CreatedByID pgtype.UUID        `json:"created_by_id"`
+	CreatedByID int32              `json:"created_by_id"`
+}
+
+type WorkspaceConfig struct {
+	WorkspaceID int32  `json:"workspace_id"`
+	Config      []byte `json:"config"`
 }
 
 type WorkspaceInvite struct {
-	ID          pgtype.UUID        `json:"id"`
-	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	WorkspaceID int32              `json:"workspace_id"`
 	Email       string             `json:"email"`
 	Status      int32              `json:"status"`
-	CreatedByID pgtype.UUID        `json:"created_by_id"`
+	CreatedByID int32              `json:"created_by_id"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }

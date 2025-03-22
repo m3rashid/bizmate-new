@@ -7,8 +7,6 @@ package repository
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const addBarePermissionToUser = `-- name: AddBarePermissionToUser :exec
@@ -23,12 +21,12 @@ insert into bare_permissions (
 `
 
 type AddBarePermissionToUserParams struct {
-	ID          pgtype.UUID `json:"id"`
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	ObjectType  string      `json:"object_type"`
-	ObjectID    pgtype.UUID `json:"object_id"`
-	Level       int32       `json:"level"`
+	ID          int32  `json:"id"`
+	UserID      int32  `json:"user_id"`
+	WorkspaceID int32  `json:"workspace_id"`
+	ObjectType  string `json:"object_type"`
+	ObjectID    *int32 `json:"object_id"`
+	Level       int32  `json:"level"`
 }
 
 func (q *Queries) AddBarePermissionToUser(ctx context.Context, arg AddBarePermissionToUserParams) error {
@@ -48,8 +46,8 @@ select id, object_type, object_id, user_id, workspace_id, level from bare_permis
 `
 
 type GetUserBarePermissionsParams struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) GetUserBarePermissions(ctx context.Context, arg GetUserBarePermissionsParams) ([]BarePermission, error) {
@@ -84,11 +82,11 @@ delete from bare_permissions where user_id = $1 and workspace_id = $2 and level 
 `
 
 type RemoveBarePermissionFromUserParams struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	Level       int32       `json:"level"`
-	ObjectType  string      `json:"object_type"`
-	ObjectID    pgtype.UUID `json:"object_id"`
+	UserID      int32  `json:"user_id"`
+	WorkspaceID int32  `json:"workspace_id"`
+	Level       int32  `json:"level"`
+	ObjectType  string `json:"object_type"`
+	ObjectID    *int32 `json:"object_id"`
 }
 
 func (q *Queries) RemoveBarePermissionFromUser(ctx context.Context, arg RemoveBarePermissionFromUserParams) error {

@@ -7,49 +7,50 @@ package repository
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createWorkspaceInvite = `-- name: CreateWorkspaceInvite :exec
-insert into workspace_invites (id, workspace_id, email, created_by_id) values ($1, $2, $3, $4)
+insert into workspace_invites (workspace_id, email, created_by_id) values ($1, $2, $3)
 `
 
 type CreateWorkspaceInviteParams struct {
-	ID          pgtype.UUID `json:"id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	Email       string      `json:"email"`
-	CreatedByID pgtype.UUID `json:"created_by_id"`
+	WorkspaceID int32  `json:"workspace_id"`
+	Email       string `json:"email"`
+	CreatedByID int32  `json:"created_by_id"`
 }
 
 func (q *Queries) CreateWorkspaceInvite(ctx context.Context, arg CreateWorkspaceInviteParams) error {
-	_, err := q.db.Exec(ctx, createWorkspaceInvite,
-		arg.ID,
-		arg.WorkspaceID,
-		arg.Email,
-		arg.CreatedByID,
-	)
+	_, err := q.db.Exec(ctx, createWorkspaceInvite, arg.WorkspaceID, arg.Email, arg.CreatedByID)
 	return err
 }
 
 const deleteWorkspaceInvite = `-- name: DeleteWorkspaceInvite :exec
-delete from workspace_invites where id = $1
+delete from workspace_invites where workspace_id = $1 and email = $2
 `
 
-func (q *Queries) DeleteWorkspaceInvite(ctx context.Context, id pgtype.UUID) error {
-	_, err := q.db.Exec(ctx, deleteWorkspaceInvite, id)
+type DeleteWorkspaceInviteParams struct {
+	WorkspaceID int32  `json:"workspace_id"`
+	Email       string `json:"email"`
+}
+
+func (q *Queries) DeleteWorkspaceInvite(ctx context.Context, arg DeleteWorkspaceInviteParams) error {
+	_, err := q.db.Exec(ctx, deleteWorkspaceInvite, arg.WorkspaceID, arg.Email)
 	return err
 }
 
 const getInviteById = `-- name: GetInviteById :one
-select id, workspace_id, email, status, created_by_id, created_at from workspace_invites where id = $1
+select workspace_id, email, status, created_by_id, created_at from workspace_invites where workspace_id = $1 and email = $2
 `
 
-func (q *Queries) GetInviteById(ctx context.Context, id pgtype.UUID) (WorkspaceInvite, error) {
-	row := q.db.QueryRow(ctx, getInviteById, id)
+type GetInviteByIdParams struct {
+	WorkspaceID int32  `json:"workspace_id"`
+	Email       string `json:"email"`
+}
+
+func (q *Queries) GetInviteById(ctx context.Context, arg GetInviteByIdParams) (WorkspaceInvite, error) {
+	row := q.db.QueryRow(ctx, getInviteById, arg.WorkspaceID, arg.Email)
 	var i WorkspaceInvite
 	err := row.Scan(
-		&i.ID,
 		&i.WorkspaceID,
 		&i.Email,
 		&i.Status,
@@ -61,7 +62,6 @@ func (q *Queries) GetInviteById(ctx context.Context, id pgtype.UUID) (WorkspaceI
 
 const getWorkspaceInviteByEmail = `-- name: GetWorkspaceInviteByEmail :many
 select 
-	workspace_invites.id as invite_id,
 	workspaces.id as workspace_id,
 	workspaces.name as workspace_name,
 	workspace_invites.email as email,
@@ -73,12 +73,11 @@ where email = $1
 `
 
 type GetWorkspaceInviteByEmailRow struct {
-	InviteID      pgtype.UUID `json:"invite_id"`
-	WorkspaceID   pgtype.UUID `json:"workspace_id"`
-	WorkspaceName string      `json:"workspace_name"`
-	Email         string      `json:"email"`
-	Status        int32       `json:"status"`
-	CreatedByID   pgtype.UUID `json:"created_by_id"`
+	WorkspaceID   int32  `json:"workspace_id"`
+	WorkspaceName string `json:"workspace_name"`
+	Email         string `json:"email"`
+	Status        int32  `json:"status"`
+	CreatedByID   int32  `json:"created_by_id"`
 }
 
 func (q *Queries) GetWorkspaceInviteByEmail(ctx context.Context, email string) ([]GetWorkspaceInviteByEmailRow, error) {
@@ -91,7 +90,6 @@ func (q *Queries) GetWorkspaceInviteByEmail(ctx context.Context, email string) (
 	for rows.Next() {
 		var i GetWorkspaceInviteByEmailRow
 		if err := rows.Scan(
-			&i.InviteID,
 			&i.WorkspaceID,
 			&i.WorkspaceName,
 			&i.Email,

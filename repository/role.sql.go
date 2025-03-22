@@ -7,8 +7,6 @@ package repository
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const addUserToRole = `-- name: AddUserToRole :exec
@@ -20,9 +18,9 @@ insert into roles_users_relation (
 `
 
 type AddUserToRoleParams struct {
-	RoleID      pgtype.UUID `json:"role_id"`
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	RoleID      int32 `json:"role_id"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) AddUserToRole(ctx context.Context, arg AddUserToRoleParams) error {
@@ -42,12 +40,12 @@ insert into roles (
 `
 
 type CreateRoleParams struct {
-	ID          pgtype.UUID `json:"id"`
-	Name        string      `json:"name"`
-	Description *string     `json:"description"`
-	Permissions []byte      `json:"permissions"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	CreatedByID pgtype.UUID `json:"created_by_id"`
+	ID          int32   `json:"id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description"`
+	Permissions []byte  `json:"permissions"`
+	WorkspaceID int32   `json:"workspace_id"`
+	CreatedByID int32   `json:"created_by_id"`
 }
 
 func (q *Queries) CreateRole(ctx context.Context, arg CreateRoleParams) error {
@@ -67,8 +65,8 @@ delete from roles where id = $1 and workspace_id = $2
 `
 
 type DeleteRoleParams struct {
-	ID          pgtype.UUID `json:"id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ID          int32 `json:"id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) DeleteRole(ctx context.Context, arg DeleteRoleParams) error {
@@ -80,7 +78,7 @@ const getAllRolesByWorkspaceId = `-- name: GetAllRolesByWorkspaceId :many
 select id, name, description, permissions, workspace_id, created_at, created_by_id from roles where workspace_id = $1 order by id desc
 `
 
-func (q *Queries) GetAllRolesByWorkspaceId(ctx context.Context, workspaceID pgtype.UUID) ([]Role, error) {
+func (q *Queries) GetAllRolesByWorkspaceId(ctx context.Context, workspaceID int32) ([]Role, error) {
 	rows, err := q.db.Query(ctx, getAllRolesByWorkspaceId, workspaceID)
 	if err != nil {
 		return nil, err
@@ -113,8 +111,8 @@ select id, name, description, permissions, workspace_id, created_at, created_by_
 `
 
 type GetRoleByIdParams struct {
-	ID          pgtype.UUID `json:"id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ID          int32 `json:"id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) GetRoleById(ctx context.Context, arg GetRoleByIdParams) (Role, error) {
@@ -137,8 +135,8 @@ select role_id, user_id, workspace_id from roles_users_relation where role_id = 
 `
 
 type GetRoleUsersParams struct {
-	RoleID      pgtype.UUID `json:"role_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	RoleID      int32 `json:"role_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) GetRoleUsers(ctx context.Context, arg GetRoleUsersParams) ([]RolesUsersRelation, error) {
@@ -166,8 +164,8 @@ select id, name, description, permissions, workspace_id, created_at, created_by_
 `
 
 type GetRolesByUserIdParams struct {
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) GetRolesByUserId(ctx context.Context, arg GetRolesByUserIdParams) ([]Role, error) {
@@ -202,7 +200,7 @@ const getRolesByWorkspaceIdCount = `-- name: GetRolesByWorkspaceIdCount :one
 select count(id) from roles where workspace_id = $1
 `
 
-func (q *Queries) GetRolesByWorkspaceIdCount(ctx context.Context, workspaceID pgtype.UUID) (int64, error) {
+func (q *Queries) GetRolesByWorkspaceIdCount(ctx context.Context, workspaceID int32) (int64, error) {
 	row := q.db.QueryRow(ctx, getRolesByWorkspaceIdCount, workspaceID)
 	var count int64
 	err := row.Scan(&count)
@@ -214,9 +212,9 @@ delete from roles_users_relation where role_id = $1 and user_id = $2 and workspa
 `
 
 type RemoveUserFromRoleParams struct {
-	RoleID      pgtype.UUID `json:"role_id"`
-	UserID      pgtype.UUID `json:"user_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	RoleID      int32 `json:"role_id"`
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
 }
 
 func (q *Queries) RemoveUserFromRole(ctx context.Context, arg RemoveUserFromRoleParams) error {
@@ -233,11 +231,11 @@ where id = $1 and workspace_id = $5
 `
 
 type UpdateRoleParams struct {
-	ID          pgtype.UUID `json:"id"`
-	Name        string      `json:"name"`
-	Description *string     `json:"description"`
-	Permissions []byte      `json:"permissions"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ID          int32   `json:"id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description"`
+	Permissions []byte  `json:"permissions"`
+	WorkspaceID int32   `json:"workspace_id"`
 }
 
 func (q *Queries) UpdateRole(ctx context.Context, arg UpdateRoleParams) error {
