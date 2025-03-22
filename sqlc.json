@@ -3,7 +3,7 @@
   "sql": [
     {
       "engine": "postgresql",
-      "queries": "./db/queries/*.sql",
+      "queries": "./db/queries/**/*.sql",
       "schema": "./db/migrations",
       "gen": {
         "go": {

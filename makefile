@@ -30,10 +30,28 @@ external-deps:
 	@echo "================== Install air for hot reload ==================" 
 	@echo "Use 'go install github.com/air-verse/air@latest'"
 	@echo ""
+	@echo "================= Install nodejs for web app ==================="
+	@echo "Use 'curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt-get install -y nodejs'"
+	@echo ""
+	@echo "=================== Install pnpm for web app ===================="
+	@echo "Use 'npm install -g pnpm'"
+	@echo ""
 
 build:
-	@echo "Building bizmate"
+	@echo "Checking if dependencies are met"
+	@command -v sqlc > /dev/null || (echo "sqlc not found. Run 'make external-deps' to ensure all external dependencies" && exit 1)
+	@command -v goose > /dev/null || (echo "goose not found. Run 'make external-deps' to ensure all external dependencies" && exit 1)
+	@command -v air > /dev/null || (echo "air not found. Run 'make external-deps' to ensure all external dependencies" && exit 1)
+	@command -v node > /dev/null || (echo "node not found. Run 'curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt-get install -y nodejs' to ensure all external dependencies" && exit 1)
+	@command -v pnpm > /dev/null || (echo "pnpm not found. Run 'npm install -g pnpm' to ensure all external dependencies" && exit 1)
+	@echo "All dependencies are met. Proceeding with build"
+	@echo ""
+	@echo "Building web app"
 	cd web && pnpm i && pnpm build && cd ..
+	@echo ""
+	@command go mod tidy
+	@echo ""
+	@echo "Building bizmate server"
 	(rm -rf bin/bizmate || true) && go build -o bin/bizmate .
 
 new-migration:
