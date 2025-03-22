@@ -52,7 +52,7 @@ func queryHander(w http.ResponseWriter, r *http.Request) {
 func SetupHelloRoute() *http.ServeMux {
 	router := http.NewServeMux()
 
-	router.Handle("POST /", http.HandlerFunc(sayHello))
+	router.Handle("GET /", http.HandlerFunc(sayHello))
 
 	router.Handle("POST /panic", http.HandlerFunc(panicHandler))
 

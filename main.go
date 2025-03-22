@@ -12,13 +12,13 @@ const PORT = ":8000"
 
 func main() {
 	utils.SetupEnv()
-	router := http.NewServeMux()
+	apiRouter := http.NewServeMux()
 
-	router.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupHelloRoute()))
+	apiRouter.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupHelloRoute()))
 
 	server := http.Server{
 		Addr:    PORT,
-		Handler: middlewares.Stack(router),
+		Handler: middlewares.CreateRouterStack(apiRouter),
 	}
 
 	log.Printf("Server is running at http://localhost%s", PORT)
