@@ -1,44 +1,43 @@
--- name: CreateRole :exec
-insert into roles (
+INSERT INTO roles (
 	id,
 	name,
 	description,
 	permissions,
 	workspace_id,
 	created_by_id
-) values ($1, $2, $3, $4, $5, $6);
+) VALUES ($1, $2, $3, $4, $5, $6);
 
 -- name: GetRoleById :one
-select * from roles where id = $1 and workspace_id = $2;
+SELECT * FROM roles WHERE id = $1 AND workspace_id = $2;
 
 -- name: GetAllRolesByWorkspaceId :many
-select * from roles where workspace_id = $1 order by id desc;
+SELECT * FROM roles WHERE workspace_id = $1 ORDER BY id DESC;
 
 -- name: GetRolesByWorkspaceIdCount :one
-select count(id) from roles where workspace_id = $1;
+SELECT COUNT(id) FROM roles WHERE workspace_id = $1;
 
 -- name: UpdateRole :exec
-update roles set
+UPDATE roles SET
 	name = $2,
 	description = $3,
 	permissions = $4
-where id = $1 and workspace_id = $5;
+WHERE id = $1 AND workspace_id = $5;
 
 -- name: DeleteRole :exec
-delete from roles where id = $1 and workspace_id = $2;
+DELETE FROM roles WHERE id = $1 AND workspace_id = $2;
 
 -- name: AddUserToRole :exec
-insert into roles_users_relation (
+INSERT INTO roles_users_relation (
 	role_id,
 	user_id,
 	workspace_id
-) values ($1, $2, $3);
+) VALUES ($1, $2, $3);
 
 -- name: RemoveUserFromRole :exec
-delete from roles_users_relation where role_id = $1 and user_id = $2 and workspace_id = $3;
+DELETE FROM roles_users_relation WHERE role_id = $1 AND user_id = $2 AND workspace_id = $3;
 
 -- name: GetRoleUsers :many
-select * from roles_users_relation where role_id = $1 and workspace_id = $2;
+SELECT * FROM roles_users_relation WHERE role_id = $1 AND workspace_id = $2;
 
 -- name: GetRolesByUserId :many
-select * from roles where id in (select role_id from roles_users_relation r where r.user_id = $1 and r.workspace_id = $2);
+SELECT * FROM roles WHERE id IN (SELECT role_id FROM roles_users_relation r WHERE r.user_id = $1 AND r.workspace_id = $2);

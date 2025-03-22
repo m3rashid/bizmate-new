@@ -1,38 +1,38 @@
 -- name: AddUserToWorkspace :exec
-insert into users_workspaces_relation (
+INSERT INTO users_workspaces_relation (
 	user_id,
 	workspace_id,
 	deleted
-) values ($1, $2, false)
-on conflict (user_id, workspace_id) do update set deleted = false;
+) VALUES ($1, $2, false)
+ON CONFLICT (user_id, workspace_id) DO UPDATE SET deleted = false;
 
 -- name: RemoveUserFromWorkspace :exec
-update users_workspaces_relation 
-	set deleted = true 
-	where user_id = $1 and workspace_id = $2;
+UPDATE users_workspaces_relation 
+	SET deleted = true 
+	WHERE user_id = $1 AND workspace_id = $2;
 
 -- name: PaginateUsersInWorkspace :many
-select 
+SELECT 
 	users.id,
 	users.name,
 	users.email,
 	users.provider,
 	users.deactivated,
 	users.created_at,
-	roles.id as role_id,
-	roles.name as role_name
-from users
-inner join users_workspaces_relation 
-	on users.id = users_workspaces_relation.user_id
-full outer join roles_users_relation
-	on users.id = roles_users_relation.user_id
-full outer join roles
-	on roles.id = roles_users_relation.role_id
-where users_workspaces_relation.workspace_id = $1 and users.deleted = false and users_workspaces_relation.deleted = false
-order by users.id desc limit $2 offset $3;
+	roles.id AS role_id,
+	roles.name AS role_name
+FROM users
+INNER JOIN users_workspaces_relation 
+	ON users.id = users_workspaces_relation.user_id
+FULL OUTER JOIN roles_users_relation
+	ON users.id = roles_users_relation.user_id
+FULL OUTER JOIN roles
+	ON roles.id = roles_users_relation.role_id
+WHERE users_workspaces_relation.workspace_id = $1 AND users.deleted = false AND users_workspaces_relation.deleted = false
+ORDER BY users.id DESC LIMIT $2 OFFSET $3;
 
 -- name: GetAllUsersInWorkspaceCount :one
-select count(users.id) from users
-	inner join users_workspaces_relation 
-	on users.id = users_workspaces_relation.user_id
-	where users_workspaces_relation.workspace_id = $1 and users.deleted = false;
+SELECT COUNT(users.id) FROM users
+	INNER JOIN users_workspaces_relation 
+	ON users.id = users_workspaces_relation.user_id
+	WHERE users_workspaces_relation.workspace_id = $1 AND users.deleted = false;

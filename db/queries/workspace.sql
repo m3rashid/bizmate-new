@@ -1,18 +1,19 @@
 -- name: GetCurrentUserWorkspaces :many
-select * from workspaces 
-where deleted = false and 
-id in (
-	select workspace_id from users_workspaces_relation 
-	where user_id = $1 and deleted = false
+
+SELECT * FROM workspaces 
+WHERE deleted = FALSE AND 
+id IN (
+	SELECT workspace_id FROM users_workspaces_relation 
+	WHERE user_id = $1 AND deleted = FALSE
 );
 
 -- name: CreateWorkspace :one
-insert into workspaces (
+INSERT INTO workspaces (
 	name,
 	slug,
 	description,
 	created_by_id
-) values ($1, $2, $3, $4) returning *;
+) VALUES ($1, $2, $3, $4) RETURNING *;
 
 -- name: GetWorkspaceById :one
-select * from workspaces where id = $1 and deleted = false;
+SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE;

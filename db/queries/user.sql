@@ -1,14 +1,14 @@
 -- name: GetUserById :one
-select * from users where deleted = false and id = $1;
+SELECT * FROM users WHERE deleted = false AND id = $1;
 
 -- name: GetUserByEmail :one
-select * from users where deleted = false and email = $1;
+SELECT * FROM users WHERE deleted = false AND email = $1;
 
 -- name: CreateUser :one
-insert into users (
+INSERT INTO users (
 	name,
 	email,
 	provider,
 	password,
 	refresh_token
-) values ($1, $2, $3, $4, $5) returning *;
+) VALUES ($1, $2, $3, $4, $5) RETURNING *;
