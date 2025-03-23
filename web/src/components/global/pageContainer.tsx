@@ -1,8 +1,8 @@
-import { children, JSX } from 'solid-js';
+import { children, JSXElement } from 'solid-js';
 
 import { Header } from './header';
 
-export function PageContainer(props: { children: JSX.Element }) {
+export function PageContainer(props: { children: JSXElement }) {
   const ch = children(() => props.children);
 
   return (

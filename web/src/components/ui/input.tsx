@@ -11,7 +11,7 @@ export interface InputProps extends JSX.InputHTMLAttributes<any> {
 export function Input(props: InputProps) {
   const [local, inputProps] = splitProps(props, ['label', 'errorText', 'labelClass', 'descriptionText']);
 
-  const [inputType, setInputType] = createSignal(props.type);
+  const [inputType, _] = createSignal(props.type);
 
   return (
     <div class={twMerge('w-full')}>

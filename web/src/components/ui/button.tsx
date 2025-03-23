@@ -20,8 +20,8 @@ export const buttonSizes = {
 } as const;
 
 export interface ButtonProps extends JSX.ButtonHTMLAttributes<any> {
-  // LeftIcon?: JSX.Element;
-  // RightIcon?: JSX.Element;
+  // LeftIcon?: JSXElement;
+  // RightIcon?: JSXElement;
   variant?: ButtonVariant;
   size?: ButtonSize;
 }

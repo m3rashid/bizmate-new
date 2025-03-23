@@ -1,11 +1,10 @@
 import { Portal } from 'solid-js/web';
 import { useNavigate } from '@tanstack/solid-router';
-import { createSignal, For, JSX, onCleanup, onMount, Show } from 'solid-js';
+import { createSignal, For, JSXElement, onCleanup, onMount, Show } from 'solid-js';
 import { logout } from '@/stores/auth';
-import { twMerge } from 'tailwind-merge';
 
 type UserOption = {
-  label: JSX.Element;
+  label: JSXElement;
   onClick: () => void;
 };
 
