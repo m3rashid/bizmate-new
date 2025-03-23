@@ -36,11 +36,11 @@ INSERT INTO users (
 `
 
 type CreateUserParams struct {
-	Name         string `json:"name"`
-	Email        string `json:"email"`
-	Provider     string `json:"provider"`
-	Password     string `json:"password"`
-	RefreshToken string `json:"refresh_token"`
+	Name         string       `json:"name"`
+	Email        string       `json:"email"`
+	Provider     AuthProvider `json:"provider"`
+	Password     string       `json:"password"`
+	RefreshToken string       `json:"refresh_token"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {

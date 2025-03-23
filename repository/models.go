@@ -53,7 +53,7 @@ type User struct {
 	ID           int32              `json:"id"`
 	Name         string             `json:"name"`
 	Email        string             `json:"email"`
-	Provider     string             `json:"provider"`
+	Provider     AuthProvider       `json:"provider"`
 	Password     string             `json:"password"`
 	RefreshToken string             `json:"refresh_token"`
 	Deleted      *bool              `json:"deleted"`

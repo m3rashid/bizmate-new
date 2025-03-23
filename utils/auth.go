@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"bizmate/repository"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -10,10 +12,14 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-type Claims struct {
+type PartialUser struct {
 	UserId int32  `json:"id"`
 	Name   string `json:"name"`
 	Email  string `json:"email"`
+}
+
+type Claims struct {
+	PartialUser
 	jwt.RegisteredClaims
 }
 
@@ -59,11 +65,10 @@ func GetClaimsFromRequest(r *http.Request) (*Claims, error) {
 	return &claims, nil
 }
 
-func GenerateJWT(userId int32, name, email string) (string, error) {
+func GenerateJWT(user PartialUser) (string, error) {
 	expirationTime := time.Now().Add(24 * time.Hour)
 	claims := &Claims{
-		Email:  email,
-		UserId: userId,
+		PartialUser: user,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -76,7 +81,7 @@ func GenerateJWT(userId int32, name, email string) (string, error) {
 		return "", err
 	}
 
-	return tokenString, nil
+	return "Bearer " + tokenString, nil
 }
 
 // This does not check auth token.
@@ -89,4 +94,17 @@ func GetWorkspaceFromRequest(r *http.Request) (int32, error) {
 
 	i32, err := strconv.ParseInt(workspaceId, 10, 32)
 	return int32(i32), err
+}
+
+func ToPartialUser(user repository.User) PartialUser {
+	return PartialUser{
+		UserId: user.ID,
+		Name:   user.Name,
+		Email:  user.Email,
+	}
+}
+
+func ToJson(data any) []byte {
+	val, _ := json.Marshal(data)
+	return val
 }

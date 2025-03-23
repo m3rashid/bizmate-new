@@ -22,6 +22,10 @@
               "go_type": { "type": "string" }
             },
             {
+              "column": "users.provider",
+              "go_type": { "type": "AuthProvider" }
+            },
+            {
               "column": "bare_permissions.object_id",
               "go_type": { "import": "github.com/google/uuid", "type": "UUID" }
             },
