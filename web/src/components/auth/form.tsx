@@ -3,6 +3,8 @@ import { createForm } from '@tanstack/solid-form';
 import { Link, useNavigate } from '@tanstack/solid-router';
 
 import { loginUser, registerUser } from '@/stores/auth';
+import { Input } from '../ui/input';
+import { Button } from '../ui/button';
 
 export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
   const navigate = useNavigate();
@@ -29,7 +31,7 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
 
   return (
     <div class='min-w-80 shadow-md border border-gray-100  rounded-lg p-6'>
-      <form onSubmit={handleSubmit} class='flex flex-col gap-4'>
+      <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
         <Show when={props.type === 'register'}>
           <div class='flex flex-col'>
             <form.Field
@@ -39,19 +41,15 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
               }}
             >
               {(field) => (
-                <>
-                  <label for='name'>Name</label>
-                  <input
-                    id='name'
-                    type='name'
-                    name={field().name}
-                    value={field().state.value}
-                    onBlur={field().handleBlur}
-                    onInput={(e) => field().handleChange(e.target.value)}
-                    class='border'
-                  />
-                  {field().state.meta.errors ? <em role='alert'>{field().state.meta.errors.join(', ')}</em> : null}
-                </>
+                <Input
+                  type='text'
+                  label='Name'
+                  name={field().name}
+                  value={field().state.value}
+                  onBlur={field().handleBlur}
+                  onInput={(e) => field().handleChange(e.target.value)}
+                  {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
+                />
               )}
             </form.Field>
           </div>
@@ -65,19 +63,15 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
             }}
           >
             {(field) => (
-              <>
-                <label for='email'>Email</label>
-                <input
-                  id='email'
-                  type='email'
-                  name={field().name}
-                  value={field().state.value}
-                  onBlur={field().handleBlur}
-                  onInput={(e) => field().handleChange(e.target.value)}
-                  class='border'
-                />
-                {field().state.meta.errors ? <em role='alert'>{field().state.meta.errors.join(', ')}</em> : null}
-              </>
+              <Input
+                type='email'
+                label='Email'
+                name={field().name}
+                value={field().state.value}
+                onBlur={field().handleBlur}
+                onInput={(e) => field().handleChange(e.target.value)}
+                {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
+              />
             )}
           </form.Field>
         </div>
@@ -90,33 +84,36 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
             }}
           >
             {(field) => (
-              <>
-                <label for='password'>Password</label>
-                <input
-                  id='password'
-                  type='password'
-                  name={field().name}
-                  value={field().state.value}
-                  onBlur={field().handleBlur}
-                  onInput={(e) => field().handleChange(e.target.value)}
-                  class='border'
-                />
-                {field().state.meta.errors ? <em role='alert'>{field().state.meta.errors.join(', ')}</em> : null}
-              </>
+              <Input
+                type='password'
+                label='Password'
+                name={field().name}
+                value={field().state.value}
+                onBlur={field().handleBlur}
+                onInput={(e) => field().handleChange(e.target.value)}
+                {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
+              />
             )}
           </form.Field>
         </div>
-        <button type='submit'>{props.type === 'login' ? 'Login' : 'Register'}</button>
+
+        <Button type='submit'>{props.type === 'login' ? 'Login' : 'Register'}</Button>
       </form>
 
-      <Switch>
-        <Match when={props.type === 'login'}>
-          <Link to='/auth/register'>Don't have an account, Register here</Link>
-        </Match>
-        <Match when={props.type === 'register'}>
-          <Link to='/auth/login'>Already have an account, Login here</Link>
-        </Match>
-      </Switch>
+      <div class='flex items-center justify-center'>
+        <Switch>
+          <Match when={props.type === 'login'}>
+            <Link to='/auth/register' class='text-sm hover:text-linkunvisited'>
+              Don't have an account, Register here
+            </Link>
+          </Match>
+          <Match when={props.type === 'register'}>
+            <Link to='/auth/login' class='text-sm hover:text-linkunvisited'>
+              Already have an account, Login here
+            </Link>
+          </Match>
+        </Switch>
+      </div>
     </div>
   );
 }
