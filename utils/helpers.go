@@ -14,8 +14,9 @@ import (
 func Ternary[T any](condition bool, trueVal T, falseVal T) T {
 	if condition {
 		return trueVal
+	} else {
+		return falseVal
 	}
-	return falseVal
 }
 
 func CapitalizeFirstLetter(str string) string {

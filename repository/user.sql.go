@@ -9,6 +9,22 @@ import (
 	"context"
 )
 
+const checkUserExistsForTheWorkspace = `-- name: CheckUserExistsForTheWorkspace :one
+SELECT user_id, workspace_id, deleted from users_workspaces_relation WHERE user_id = $1 AND workspace_id = $2 AND deleted = false
+`
+
+type CheckUserExistsForTheWorkspaceParams struct {
+	UserID      int32 `json:"user_id"`
+	WorkspaceID int32 `json:"workspace_id"`
+}
+
+func (q *Queries) CheckUserExistsForTheWorkspace(ctx context.Context, arg CheckUserExistsForTheWorkspaceParams) (UsersWorkspacesRelation, error) {
+	row := q.db.QueryRow(ctx, checkUserExistsForTheWorkspace, arg.UserID, arg.WorkspaceID)
+	var i UsersWorkspacesRelation
+	err := row.Scan(&i.UserID, &i.WorkspaceID, &i.Deleted)
+	return i, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (
 	name,

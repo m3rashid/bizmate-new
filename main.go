@@ -8,14 +8,16 @@ import (
 	"net/http"
 )
 
-const PORT = ":8000"
+func init() {
+	utils.SetupEnv()
+}
 
 func main() {
-	utils.SetupEnv()
 	apiRouter := http.NewServeMux()
 
 	apiRouter.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupHelloRoute()))
 
+	PORT := ":" + utils.Env.Port
 	server := http.Server{
 		Addr:    PORT,
 		Handler: middlewares.CreateRouterStack(apiRouter),

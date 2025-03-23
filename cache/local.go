@@ -1,34 +1,34 @@
-package utils
+package cache
 
 import "time"
 
-type LocalCacheItem[Value any] struct {
+type localCacheItem[Value any] struct {
 	value      Value
 	expiration time.Time
 }
 
-type LocalCache[Key comparable, Value any] struct {
+type localCache[Key comparable, Value any] struct {
 	Name    string
 	maxSize int
 	ttl     time.Duration
 	evictFn func(k Key, v Value)
-	items   map[Key]*LocalCacheItem[Value]
-	ops     chan func(map[Key]*LocalCacheItem[Value])
+	items   map[Key]*localCacheItem[Value]
+	ops     chan func(map[Key]*localCacheItem[Value])
 }
 
-func NewLocalCache[Key comparable, Value any](
+func newLocalCache[Key comparable, Value any](
 	name string,
 	maxSize int,
 	ttl time.Duration,
 	evictFn func(k Key, v Value),
-) *LocalCache[Key, Value] {
-	cache := &LocalCache[Key, Value]{
+) *localCache[Key, Value] {
+	cache := &localCache[Key, Value]{
 		Name:    name,
 		maxSize: maxSize,
 		ttl:     ttl,
 		evictFn: evictFn,
-		items:   make(map[Key]*LocalCacheItem[Value]),
-		ops:     make(chan func(map[Key]*LocalCacheItem[Value]), maxSize),
+		items:   make(map[Key]*localCacheItem[Value]),
+		ops:     make(chan func(map[Key]*localCacheItem[Value]), maxSize),
 	}
 
 	go cache.run()
@@ -37,16 +37,16 @@ func NewLocalCache[Key comparable, Value any](
 	return cache
 }
 
-func (c *LocalCache[Key, Value]) run() {
+func (c *localCache[Key, Value]) run() {
 	for op := range c.ops {
 		op(c.items)
 	}
 }
 
-func (c *LocalCache[Key, Value]) startCleanupTicker() {
+func (c *localCache[Key, Value]) startCleanupTicker() {
 	ticker := time.NewTicker(c.ttl / 2)
 	for range ticker.C {
-		c.ops <- func(items map[Key]*LocalCacheItem[Value]) {
+		c.ops <- func(items map[Key]*localCacheItem[Value]) {
 			now := time.Now()
 			for key, item := range items {
 				if now.After(item.expiration) {
@@ -65,10 +65,10 @@ type getResult[Value any] struct {
 	found bool
 }
 
-func (c *LocalCache[Key, Value]) Get(key Key) (Value, bool) {
+func (c *localCache[Key, Value]) Get(key Key) (Value, bool) {
 	result := make(chan getResult[Value])
 
-	c.ops <- func(items map[Key]*LocalCacheItem[Value]) {
+	c.ops <- func(items map[Key]*localCacheItem[Value]) {
 		item, found := items[key]
 		if found && time.Now().Before(item.expiration) {
 			result <- getResult[Value]{item.value, true}
@@ -84,8 +84,8 @@ func (c *LocalCache[Key, Value]) Get(key Key) (Value, bool) {
 	return res.value, res.found
 }
 
-func (c *LocalCache[Key, Value]) Set(key Key, value Value) {
-	c.ops <- func(items map[Key]*LocalCacheItem[Value]) {
+func (c *localCache[Key, Value]) Set(key Key, value Value) {
+	c.ops <- func(items map[Key]*localCacheItem[Value]) {
 		expiration := time.Now().Add(c.ttl)
 
 		if item, found := items[key]; found {
@@ -119,14 +119,14 @@ func (c *LocalCache[Key, Value]) Set(key Key, value Value) {
 			}
 		}
 
-		items[key] = &LocalCacheItem[Value]{value: value, expiration: expiration}
+		items[key] = &localCacheItem[Value]{value: value, expiration: expiration}
 	}
 }
 
-func (c *LocalCache[Key, Value]) Close() {
+func (c *localCache[Key, Value]) Close() {
 	close(c.ops)
 }
 
-func (c *LocalCache[Key, Value]) Len() int {
+func (c *localCache[Key, Value]) Len() int {
 	return len(c.items)
 }

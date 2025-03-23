@@ -1,6 +1,7 @@
 package hello
 
 import (
+	"bizmate/middlewares"
 	"bizmate/utils"
 	"fmt"
 	"net/http"
@@ -49,6 +50,11 @@ func queryHander(w http.ResponseWriter, r *http.Request) {
 	w.Write(fmt.Appendf(nil, `{"query": "%s", "page": %d}`, query.Query, query.Page))
 }
 
+func authHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain")
+	w.Write([]byte("Authenticated!"))
+}
+
 func SetupHelloRoute() *http.ServeMux {
 	router := http.NewServeMux()
 
@@ -59,6 +65,8 @@ func SetupHelloRoute() *http.ServeMux {
 	router.Handle("POST /json", http.HandlerFunc(jsonHandler))
 
 	router.Handle("POST /query", http.HandlerFunc(queryHander))
+
+	router.Handle("POST /auth", middlewares.AuthMiddleware(http.HandlerFunc(authHandler)))
 
 	return router
 }

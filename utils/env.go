@@ -59,11 +59,11 @@ func SetupEnv() {
 
 	serverEnv := Environment{
 		Port:                getEnv("PORT", "4000"),
-		AppName:             getEnv("APP_NAME", "bizMate"),
+		AppName:             getEnv("APP_NAME", "Bizmate"),
 		ServerMode:          serverMode,
 		IsProduction:        &isProduction,
 		SeedDefaultPassword: getEnv("SEED_DEFAULT_PASSWORD"),
-		SessionSecret:       getEnv("SESSION_SECRET"),
+		SessionSecret:       getEnv("SESSION_SECRET", "dev_secret_key"),
 
 		PostgresUrl: getEnv("POSTGRES_URI", "postgres://genos:genos@postgresdb:5432/bizmatedb"),
 
