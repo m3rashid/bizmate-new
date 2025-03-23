@@ -45,12 +45,30 @@ func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams
 	return i, err
 }
 
-const getCurrentUserWorkspaces = `-- name: GetCurrentUserWorkspaces :many
+const deleteWorkspaceById = `-- name: DeleteWorkspaceById :one
+UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING id, name, slug, description, deleted, created_at, created_by_id
+`
 
-SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces 
-WHERE deleted = FALSE AND 
+func (q *Queries) DeleteWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
+	row := q.db.QueryRow(ctx, deleteWorkspaceById, id)
+	var i Workspace
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.Description,
+		&i.Deleted,
+		&i.CreatedAt,
+		&i.CreatedByID,
+	)
+	return i, err
+}
+
+const getCurrentUserWorkspaces = `-- name: GetCurrentUserWorkspaces :many
+SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces
+WHERE deleted = FALSE AND
 id IN (
-	SELECT workspace_id FROM users_workspaces_relation 
+	SELECT workspace_id FROM users_workspaces_relation
 	WHERE user_id = $1 AND deleted = FALSE
 )
 `

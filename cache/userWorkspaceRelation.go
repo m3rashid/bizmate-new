@@ -12,7 +12,7 @@ var workspaceUserRelationCache *localCache[int32, []int32] = newLocalCache[int32
 	nil,
 )
 
-func CheckIfUserBelongsToThisWorkspace(userId, workspaceId int32) bool {
+func CheckIfUserExistsInThisWorkspace(userId, workspaceId int32) bool {
 	cacheItem, found := workspaceUserRelationCache.Get(workspaceId)
 	if !found {
 		return false

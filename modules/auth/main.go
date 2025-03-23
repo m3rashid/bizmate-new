@@ -14,5 +14,42 @@ func SetupRoute() *http.ServeMux {
 
 	router.Handle("POST /register", http.HandlerFunc(credentialsRegisterHandler))
 
+	router.Handle(
+		"GET /check-user-workspace",
+		middlewares.AuthAndWorkspaceMiddleware(
+			http.HandlerFunc(checkIfUserExistsInWorkspaceHandler),
+		),
+	)
+
+	router.Handle(
+		"GET /user-workspaces",
+		middlewares.AuthMiddleware(http.HandlerFunc(getCurrentUserWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"GET /workspace-users",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(paginateUsersInCurrentWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"POST /create-workspace",
+		middlewares.AuthMiddleware(http.HandlerFunc(createWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"DELETE /delete-workspace",
+		middlewares.AuthMiddleware(http.HandlerFunc(deleteWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"POST /add-user-to-workspace",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(addUserToWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"POST /remove-user-from-workspace",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(removeUserFromWorkspaceHandler)),
+	)
+
 	return router
 }

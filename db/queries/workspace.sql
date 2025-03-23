@@ -1,9 +1,8 @@
 -- name: GetCurrentUserWorkspaces :many
-
-SELECT * FROM workspaces 
-WHERE deleted = FALSE AND 
+SELECT * FROM workspaces
+WHERE deleted = FALSE AND
 id IN (
-	SELECT workspace_id FROM users_workspaces_relation 
+	SELECT workspace_id FROM users_workspaces_relation
 	WHERE user_id = $1 AND deleted = FALSE
 );
 
@@ -17,3 +16,6 @@ INSERT INTO workspaces (
 
 -- name: GetWorkspaceById :one
 SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE;
+
+-- name: DeleteWorkspaceById :one
+UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING *;

@@ -16,6 +16,20 @@ type credentialsRegisterBody struct {
 	Name string `json:"name" validate:"required"`
 }
 
+type updateUserToWorkspaceBody struct {
+	WorkspaceId int32 `json:"workspace_id" validate:"required"`
+	UserId      int32 `json:"user_id" validate:"required"`
+}
+
+type createWorkspaceBody struct {
+	Name        string `json:"name" validate:"required"`
+	Description string `json:"description"`
+}
+
+type deleteWorkspaceBody struct {
+	WorkspaceId int32 `json:"workspace_id" validate:"required"`
+}
+
 func comparePassword(plain, hash string) bool {
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)); err != nil {
 		fmt.Println(err)

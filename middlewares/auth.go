@@ -56,7 +56,7 @@ func AuthAndWorkspaceMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		if err := checkIfUserBelongsToThisWorkspace(r.Context(), claims.UserId, workspaceId); err != nil {
+		if err := checkIfUserExistsInThisWorkspace(r.Context(), claims.UserId, workspaceId); err != nil {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -68,8 +68,8 @@ func AuthAndWorkspaceMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func checkIfUserBelongsToThisWorkspace(ctx context.Context, userId, workspaceId int32) error {
-	if cache.CheckIfUserBelongsToThisWorkspace(userId, workspaceId) {
+func checkIfUserExistsInThisWorkspace(ctx context.Context, userId, workspaceId int32) error {
+	if cache.CheckIfUserExistsInThisWorkspace(userId, workspaceId) {
 		return nil
 	}
 
