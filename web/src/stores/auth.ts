@@ -2,7 +2,6 @@ import { toast } from 'solid-sonner';
 import { createSignal } from 'solid-js';
 
 import { apiClient } from '@/api/base';
-import { useNavigate } from '@tanstack/solid-router';
 
 export interface User {
   id: string;
@@ -67,9 +66,7 @@ export async function registerUser(email: string, password: string, name: string
 }
 
 export function logout() {
-  const navigate = useNavigate();
-
   localStorage.removeItem('token');
   toast.success('Logged out successfully');
-  navigate({ to: '/auth/login', search: { next: window.location.pathname } });
+  window.location.href = `/auth/login?next=${window.location.pathname}`;
 }

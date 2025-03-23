@@ -13,8 +13,10 @@
 import { Route as rootRoute } from './routes/__root'
 import { Route as IndexImport } from './routes/index'
 import { Route as AuthIndexImport } from './routes/auth/index'
+import { Route as AppIndexImport } from './routes/app/index'
 import { Route as AuthRegisterImport } from './routes/auth/register'
 import { Route as AuthLoginImport } from './routes/auth/login'
+import { Route as AppWorkspaceIdIndexImport } from './routes/app/$workspaceId/index'
 
 // Create/Update Routes
 
@@ -30,6 +32,12 @@ const AuthIndexRoute = AuthIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const AppIndexRoute = AppIndexImport.update({
+  id: '/app/',
+  path: '/app/',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/app/index.lazy').then((d) => d.Route))
+
 const AuthRegisterRoute = AuthRegisterImport.update({
   id: '/auth/register',
   path: '/auth/register',
@@ -41,6 +49,14 @@ const AuthLoginRoute = AuthLoginImport.update({
   path: '/auth/login',
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/auth/login.lazy').then((d) => d.Route))
+
+const AppWorkspaceIdIndexRoute = AppWorkspaceIdIndexImport.update({
+  id: '/app/$workspaceId/',
+  path: '/app/$workspaceId/',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() =>
+  import('./routes/app/$workspaceId/index.lazy').then((d) => d.Route),
+)
 
 // Populate the FileRoutesByPath interface
 
@@ -67,11 +83,25 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof AuthRegisterImport
       parentRoute: typeof rootRoute
     }
+    '/app/': {
+      id: '/app/'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/auth/': {
       id: '/auth/'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/app/$workspaceId/': {
+      id: '/app/$workspaceId/'
+      path: '/app/$workspaceId'
+      fullPath: '/app/$workspaceId'
+      preLoaderRoute: typeof AppWorkspaceIdIndexImport
       parentRoute: typeof rootRoute
     }
   }
@@ -83,14 +113,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/app': typeof AppIndexRoute
   '/auth': typeof AuthIndexRoute
+  '/app/$workspaceId': typeof AppWorkspaceIdIndexRoute
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/app': typeof AppIndexRoute
   '/auth': typeof AuthIndexRoute
+  '/app/$workspaceId': typeof AppWorkspaceIdIndexRoute
 }
 
 export interface FileRoutesById {
@@ -98,15 +132,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/app/': typeof AppIndexRoute
   '/auth/': typeof AuthIndexRoute
+  '/app/$workspaceId/': typeof AppWorkspaceIdIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth/login' | '/auth/register' | '/auth'
+  fullPaths:
+    | '/'
+    | '/auth/login'
+    | '/auth/register'
+    | '/app'
+    | '/auth'
+    | '/app/$workspaceId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth/login' | '/auth/register' | '/auth'
-  id: '__root__' | '/' | '/auth/login' | '/auth/register' | '/auth/'
+  to:
+    | '/'
+    | '/auth/login'
+    | '/auth/register'
+    | '/app'
+    | '/auth'
+    | '/app/$workspaceId'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth/login'
+    | '/auth/register'
+    | '/app/'
+    | '/auth/'
+    | '/app/$workspaceId/'
   fileRoutesById: FileRoutesById
 }
 
@@ -114,14 +169,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
+  AppIndexRoute: typeof AppIndexRoute
   AuthIndexRoute: typeof AuthIndexRoute
+  AppWorkspaceIdIndexRoute: typeof AppWorkspaceIdIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
+  AppIndexRoute: AppIndexRoute,
   AuthIndexRoute: AuthIndexRoute,
+  AppWorkspaceIdIndexRoute: AppWorkspaceIdIndexRoute,
 }
 
 export const routeTree = rootRoute
@@ -137,7 +196,9 @@ export const routeTree = rootRoute
         "/",
         "/auth/login",
         "/auth/register",
-        "/auth/"
+        "/app/",
+        "/auth/",
+        "/app/$workspaceId/"
       ]
     },
     "/": {
@@ -149,8 +210,14 @@ export const routeTree = rootRoute
     "/auth/register": {
       "filePath": "auth/register.tsx"
     },
+    "/app/": {
+      "filePath": "app/index.tsx"
+    },
     "/auth/": {
       "filePath": "auth/index.tsx"
+    },
+    "/app/$workspaceId/": {
+      "filePath": "app/$workspaceId/index.tsx"
     }
   }
 }
