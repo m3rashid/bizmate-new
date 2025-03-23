@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+* {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 @theme {
   --color-primary: #a78bfa; /* violet-400 */
   --color-primarylight: #ddd6fe; /* violet-200 */
@@ -16,7 +20,7 @@
   --color-success: #4ade80; /* green-400 */
   --color-successlight: #bbf7d0; /* green-200 */
 
-  --color-pagebg: #e5e7eb; /* gray-200 */
+  --color-pagebg: #f3f4f6; /* gray-100 */
   --color-bordercolor: #e5e7eb; /* gray-200 */
 
   --color-textcolor: #111827; /* gray-900 */
@@ -27,6 +31,10 @@
 
   --color-skeletonlight: #e5e7eb; /* gray-200 */
   --color-skeletondark: #d1d5db; /* gray-300 */
+}
+
+body {
+  background-color: var(--color-pagebg);
 }
 
 *::-webkit-scrollbar {

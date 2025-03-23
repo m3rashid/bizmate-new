@@ -1,13 +1,5 @@
 import { createRootRoute, Outlet } from '@tanstack/solid-router';
 
 export const Route = createRootRoute({
-  component: RootRoute,
+  component: Outlet,
 });
-
-function RootRoute() {
-  return (
-    <main class=''>
-      <Outlet />
-    </main>
-  );
-}
