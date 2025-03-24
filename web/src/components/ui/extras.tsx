@@ -1,4 +1,4 @@
-import { JSX, splitProps } from 'solid-js';
+import { JSX } from 'solid-js';
 import { twMerge } from 'tailwind-merge';
 
 export type ParagraphProps = Omit<JSX.HTMLAttributes<HTMLParagraphElement>, 'children'> & {
@@ -42,17 +42,17 @@ export const textVariants: Record<TextType, string> = {
   p: 'my-1 text-md',
 } as const;
 export type HeadingProps = Omit<JSX.HTMLAttributes<HTMLHeadingElement>, 'children'> & { text: string; type?: TextType };
-export const Text = (textProps: HeadingProps) => {
-  const [local, props] = splitProps(textProps, ['text', 'type', 'class']);
+// export const Text = (textProps: HeadingProps) => {
+// const [local, props] = splitProps(textProps, ['text', 'type', 'class']);
 
-  const _type = local.type && textTypes.includes(local.type) ? local.type : textTypes[0];
+// const _type = local.type && textTypes.includes(local.type) ? local.type : textTypes[0];
 
-  // return createElement(_type, {
-  //   ...props,
-  //   className: cn('mx-0 block', textVariants[_type], className),
-  //   ...{ ...props, children: text },
-  // });
-};
+// return createElement(_type, {
+//   ...props,
+//   className: cn('mx-0 block', textVariants[_type], className),
+//   ...{ ...props, children: text },
+// });
+// };
 
 export type CodeProps = { code: string; className?: string };
 export function Code(props: CodeProps) {

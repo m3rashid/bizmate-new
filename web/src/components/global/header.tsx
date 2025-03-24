@@ -1,7 +1,8 @@
-import { Portal } from 'solid-js/web';
+import { For, JSXElement } from 'solid-js';
 import { useNavigate } from '@tanstack/solid-router';
-import { createSignal, For, JSXElement, onCleanup, onMount, Show } from 'solid-js';
+
 import { logout } from '@/stores/auth';
+import { Popover } from '@/components/ui/popover';
 
 type UserOption = {
   label: JSXElement;
@@ -14,49 +15,26 @@ const userOptions: Array<UserOption> = [
 ];
 
 function Avatar() {
-  let avatarRef;
-  let portalRef;
-  const [open, setOpen] = createSignal(false);
-
-  onMount(() => {
-    function clickListener(e: MouseEvent) {
-      if (!open()) return;
-      if ((avatarRef as any).contains(e.target) || (portalRef as any).contains(e.target)) return;
-      setOpen(false);
-    }
-
-    window.addEventListener('click', clickListener);
-    onCleanup(() => {
-      window.removeEventListener('click', clickListener);
-    });
-  });
+  let triggerRef: HTMLDivElement | undefined;
 
   return (
     <>
-      <div
-        ref={avatarRef}
-        class='size-8 rounded-full cursor-pointer flex items-center justify-center'
-        onClick={() => setOpen(true)}
-      >
-        <div class='bg-primary rounded-full size-7'></div>
+      <div ref={triggerRef} class='size-8 rounded-full cursor-pointer flex items-center justify-center'>
+        <div class='bg-primary rounded-full size-7' />
       </div>
 
-      <Show when={open()}>
-        <Portal>
-          <div
-            ref={portalRef}
-            class='absolute top-10 right-2 w-72 p-2 rounded-md bg-white border border-gray-100 shadow-sm'
-          >
-            <For each={userOptions}>
-              {(item) => (
-                <div onClick={item.onClick} class='px-3 py-1.5 text-sm rounded-sm cursor-pointer hover:bg-gray-100'>
-                  {item.label}
-                </div>
-              )}
-            </For>
-          </div>
-        </Portal>
-      </Show>
+      <Popover triggerRef={triggerRef!} class='w-72 p-2 rounded-md bg-white border border-gray-100 shadow-sm'>
+        <For each={userOptions}>
+          {(item) => (
+            <div
+              onClick={item.onClick}
+              class='px-3 py-1.5 text-sm rounded-sm cursor-pointer hover:bg-gray-100 pointer-events-auto'
+            >
+              {item.label}
+            </div>
+          )}
+        </For>
+      </Popover>
     </>
   );
 }

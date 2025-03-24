@@ -13,6 +13,12 @@ function RouteComponent() {
   return (
     <PageContainer>
       <h1>Route Component</h1>
+      <h1>Route Component</h1>
+      <h1>Route Component</h1>
+      <h1>Route Component</h1>
+      <h1>Route Component</h1>
+      <h1>Route Component</h1>
+      <h1>Route Component</h1>
     </PageContainer>
   );
 }
