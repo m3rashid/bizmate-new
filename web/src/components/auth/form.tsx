@@ -1,6 +1,6 @@
 import { Match, Show, Switch } from 'solid-js';
 import { createForm } from '@tanstack/solid-form';
-import { Link, useNavigate } from '@tanstack/solid-router';
+import { useNavigate } from '@solidjs/router';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
           : await registerUser(value.email, value.password, value.name);
 
       if (success) {
-        navigate({ to: props.next, replace: true });
+        navigate(props.next, { replace: true });
       }
     },
   }));
@@ -109,14 +109,14 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
       <div class='flex items-center justify-center'>
         <Switch>
           <Match when={props.type === 'login'}>
-            <Link to='/auth/register' class='text-sm hover:text-linkunvisited'>
+            <a href='/auth/register' class='text-sm hover:text-linkactive visited:text-linkvisited'>
               Don't have an account, Register here
-            </Link>
+            </a>
           </Match>
           <Match when={props.type === 'register'}>
-            <Link to='/auth/login' class='text-sm hover:text-linkunvisited'>
+            <a href='/auth/login' class='text-sm hover:text-linkunvisited'>
               Already have an account, Login here
-            </Link>
+            </a>
           </Match>
         </Switch>
       </div>

@@ -1,8 +1,9 @@
 /* @refresh reload */
 
-import './index.css';
-import { App } from './app';
 import { render } from 'solid-js/web';
+
+import './index.css';
+import { App } from '@/app';
 
 const root = document.getElementById('root');
 

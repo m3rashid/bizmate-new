@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/solid-router';
 import { JSXElement } from 'solid-js';
 import { ArrowDownWideNarrow } from 'lucide-solid';
 
@@ -25,17 +24,17 @@ export function NotFound({ ...props }: NotFoundProps) {
 
         {!props.hideExtras ? (
           <div class='mt-10 flex items-center justify-center gap-x-6'>
-            <Link
-              to='/'
+            <a
+              href='/'
               class='rounded-md bg-primary px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primaryLight focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primaryLight'
             >
               Go back home
-            </Link>
+            </a>
 
-            <Link to='/support' class='flex items-center justify-center gap-2 text-sm font-semibold leading-6'>
+            <a href='/support' class='flex items-center justify-center gap-2 text-sm font-semibold leading-6'>
               <span>Contact support</span>
               <ArrowDownWideNarrow class='h-4 animate-pulse rotate-90' />
-            </Link>
+            </a>
           </div>
         ) : null}
 

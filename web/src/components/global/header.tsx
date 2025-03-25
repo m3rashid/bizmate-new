@@ -1,5 +1,4 @@
 import { For, JSXElement } from 'solid-js';
-import { useNavigate } from '@tanstack/solid-router';
 
 import { logout } from '@/stores/auth';
 import { Popover } from '@/components/ui/popover';
@@ -41,13 +40,11 @@ function Avatar() {
 }
 
 export function AppLogo() {
-  const navigate = useNavigate();
-
   return (
-    <div class='flex items-center gap-2' onClick={() => navigate({ to: '/' })}>
+    <a href='/' class='flex items-center gap-2'>
       <BrandLogo imgClass='h-7 w-7' />
       <div class='hidden sm:block text-lg font-semibold'>Bizmate</div>
-    </div>
+    </a>
   );
 }
 
