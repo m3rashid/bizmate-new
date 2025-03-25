@@ -1,9 +1,6 @@
 package middlewares
 
-import (
-	"net/http"
-	"strings"
-)
+import "net/http"
 
 type Middleware func(http.Handler) http.Handler
 
@@ -17,29 +14,8 @@ func createStack(middlewares ...Middleware) Middleware {
 	}
 }
 
-func routerToMiddleware(router *http.ServeMux) Middleware {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if strings.HasPrefix(r.URL.Path, "/api") {
-				router.ServeHTTP(w, r)
-				return
-			}
-
-			if next != nil {
-				next.ServeHTTP(w, r)
-			} else {
-				http.NotFound(w, r)
-			}
-		})
-	}
-}
-
-func CreateRouterStack(router *http.ServeMux) http.Handler {
-	return createStack(
-		corsMiddleware,
-		logingMiddleware,
-		routerToMiddleware(router),
-		spaFileServerMiddleware,
-		globalErrorHandlerMiddleware,
-	)(nil)
-}
+var Stack = createStack(
+	corsMiddleware,
+	logingMiddleware,
+	globalErrorHandlerMiddleware,
+)

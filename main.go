@@ -22,7 +22,7 @@ func main() {
 	PORT := ":" + utils.Env.Port
 	server := http.Server{
 		Addr:    PORT,
-		Handler: middlewares.CreateRouterStack(apiRouter),
+		Handler: middlewares.Stack(apiRouter),
 	}
 
 	log.Printf("Server is running at http://localhost%s", PORT)
