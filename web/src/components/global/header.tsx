@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/solid-router';
 
 import { logout } from '@/stores/auth';
 import { Popover } from '@/components/ui/popover';
+import { BrandLogo } from '@/components/ui/brandLogo';
 
 type UserOption = {
   label: JSXElement;
@@ -44,7 +45,7 @@ export function AppLogo() {
 
   return (
     <div class='flex items-center gap-2' onClick={() => navigate({ to: '/' })}>
-      <img src='/logo.png' class='h-6' />
+      <BrandLogo imgClass='h-7 w-7' />
       <div class='hidden sm:block text-lg font-semibold'>Bizmate</div>
     </div>
   );

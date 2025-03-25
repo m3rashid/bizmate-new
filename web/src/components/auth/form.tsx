@@ -2,9 +2,10 @@ import { Match, Show, Switch } from 'solid-js';
 import { createForm } from '@tanstack/solid-form';
 import { Link, useNavigate } from '@tanstack/solid-router';
 
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { BrandLogo } from '@/components/ui/brandLogo';
 import { loginUser, registerUser } from '@/stores/auth';
-import { Input } from '../ui/input';
-import { Button } from '../ui/button';
 
 export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
   const navigate = useNavigate();
@@ -30,7 +31,12 @@ export function AuthForm(props: { type: 'login' | 'register'; next: string }) {
   }
 
   return (
-    <div class='min-w-80 shadow-md border border-gray-100  rounded-lg p-6'>
+    <div class='w-full min-w-80 max-w-96 shadow-md border border-gray-100 rounded-lg p-6 relative px-6 pb-12 pt-[90px] bg-white'>
+      <BrandLogo class='absolute -top-6 left-6' />
+      <h2 class='absolute left-[132px] top-6 text-xl font-semibold'>
+        {props.type === 'login' ? 'Login to Continue' : 'Register to get Started'}
+      </h2>
+
       <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
         <Show when={props.type === 'register'}>
           <div class='flex flex-col'>
