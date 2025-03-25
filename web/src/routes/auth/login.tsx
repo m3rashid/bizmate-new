@@ -1,9 +1,11 @@
-import { auth } from '@/stores/auth';
-import { createFileRoute, Outlet, redirect } from '@tanstack/solid-router';
+import { AuthForm } from '@/components/auth/form';
 
-export const Route = createFileRoute('/auth/login')({
-  component: Outlet,
-  beforeLoad: (ctx) => {
-    if (auth().isAuthenticated) throw redirect({ to: (ctx.search as any).next || '/' });
-  },
-});
+export default function Login() {
+  const search = { next: '/' }; // TODO: parse query string
+
+  return (
+    <div class='flex items-center justify-center h-screen'>
+      <AuthForm next={(search as any).next || '/'} type='login' />
+    </div>
+  );
+}
