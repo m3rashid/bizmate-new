@@ -4,6 +4,7 @@ import (
 	"bizmate/repository"
 	"bizmate/utils"
 	"net/http"
+	"time"
 )
 
 func credentialsRegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +62,8 @@ func credentialsLoginHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+
+	time.Sleep(5 * time.Second) // set 5 seconds sleep
 
 	pgConn, err := utils.GetPostgresDB()
 	if err != nil {

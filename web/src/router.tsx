@@ -6,14 +6,18 @@ const Home = lazy(() => import('./routes/home'));
 // Auth routes
 const Login = lazy(() => import('./routes/auth/login'));
 const Register = lazy(() => import('./routes/auth/register'));
+const ResetPassword = lazy(() => import('./routes/auth/reset-password'));
+const ForgotPassword = lazy(() => import('./routes/auth/forgot-password'));
 
 // App routes
 const AppWrapper = lazy(() => import('./routes/app/wrapper'));
 
 // Workspace routes
-const WorkspaceIdWrapper = lazy(() => import('./routes/app/workspace/wrapper'));
 const WorkspaceHome = lazy(() => import('./routes/app/workspace/home'));
 const ChooseWorkspace = lazy(() => import('./routes/app/choose-workspace'));
+const WorkspaceIdWrapper = lazy(() => import('./routes/app/workspace/wrapper'));
+
+const NotFound = lazy(() => import('./routes/notFound'));
 
 export function AppRouter() {
   return (
@@ -23,6 +27,8 @@ export function AppRouter() {
       <Route path='/auth'>
         <Route path='/login' component={Login} />
         <Route path='/register' component={Register} />
+        <Route path='/reset-password' component={ResetPassword} />
+        <Route path='/forgot-password' component={ForgotPassword} />
       </Route>
 
       <Route path='/app' component={AppWrapper}>
@@ -32,6 +38,8 @@ export function AppRouter() {
           <Route path='/' component={WorkspaceHome} />
         </Route>
       </Route>
+
+      <Route path='*' component={NotFound} />
     </Router>
   );
 }

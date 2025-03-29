@@ -65,6 +65,15 @@ export async function registerUser(email: string, password: string, name: string
   }
 }
 
+export async function forgotPassword(email: string) {
+  // TODO: implement forgot password
+  try {
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 export function logout() {
   localStorage.removeItem('token');
   toast.success('Logged out successfully');

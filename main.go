@@ -15,7 +15,6 @@ func init() {
 
 func main() {
 	apiRouter := http.NewServeMux()
-
 	apiRouter.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupRoute()))
 	apiRouter.Handle("/api/auth/", http.StripPrefix("/api/auth", auth.SetupRoute()))
 

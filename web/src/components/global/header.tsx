@@ -2,9 +2,9 @@ import { For, JSXElement } from 'solid-js';
 
 import { logout } from '@/stores/auth';
 import { Popover } from '@/components/ui/popover';
-import { BrandLogo } from '@/components/ui/brandLogo';
+import { AppLogo } from '@/components/ui/brandLogo';
 
-type UserOption = {
+interface UserOption {
   label: JSXElement;
   onClick: () => void;
 };
@@ -39,14 +39,7 @@ function Avatar() {
   );
 }
 
-export function AppLogo() {
-  return (
-    <a href='/' class='flex items-center gap-2'>
-      <BrandLogo imgClass='h-7 w-7' />
-      <div class='hidden sm:block text-lg font-semibold'>Bizmate</div>
-    </a>
-  );
-}
+
 
 export function Header() {
   return (

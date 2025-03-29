@@ -18,6 +18,8 @@ gen:
 	sqlc generate
 
 clean:
+	@command mkdir .data
+	@command sudo chown -R $(shell whoami):$(shell whoami) .data
 	./clean.sh
 
 external-deps:

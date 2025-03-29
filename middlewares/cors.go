@@ -1,16 +1,31 @@
 package middlewares
 
 import (
+	"bizmate/utils"
 	"net/http"
 	"slices"
 )
 
-var allowedOrigins = []string{
-	"https://bizmate.m3rashid.in",
+var allowedDevOrigins = []string{
+	"", // origin referring self
 	"http://localhost:3000",
+	"http://localhost:4000",
+	"http://localhost:5173",
+}
+
+var allowedProdOrigins = []string{
+	"", // origin referring self
+	"https://bizmate.m3rashid.in",
 }
 
 func corsMiddleware(next http.Handler) http.Handler {
+	var allowedOrigins []string
+	if *utils.Env.IsProduction {
+		allowedOrigins = allowedProdOrigins
+	} else {
+		allowedOrigins = allowedDevOrigins
+	}
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")

@@ -2,7 +2,7 @@
 
 make down
 
-declare -a folders=( "node_modules" "coverage" "build" "dist" ".swc" "tmp" "prod" ".next" "tmp" "bin" )
+declare -a folders=( "node_modules" "coverage" "build" "dist" ".swc" "tmp" "prod" ".next" "tmp" "bin" ".data" )
 
 for i in "${folders[@]}"
 do
@@ -10,5 +10,3 @@ do
 done
 
 make gen
-
-sudo rm -rf .data

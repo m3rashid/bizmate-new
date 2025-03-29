@@ -1,11 +1,16 @@
-import { AuthForm } from '@/components/auth/form';
+import { useSearchParams } from '@solidjs/router';
+
+import { AuthForm } from '@/components/auth/authForm';
+import { AuthContainer } from '@/components/auth/container';
 
 export default function Register() {
-  const search = { next: '/' }; // TODO: parse query string
+  const [searchParams] = useSearchParams<Record<string, string>>();
 
   return (
     <div class='flex items-center justify-center h-screen'>
-      <AuthForm next={(search as any).next || '/'} type='register' />
+      <AuthContainer type='register'>
+        <AuthForm next={searchParams.next || '/'} type='register' />
+      </AuthContainer>
     </div>
   );
 }
