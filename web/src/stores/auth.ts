@@ -33,39 +33,54 @@ export async function checkAuth() {
 
 export async function loginUser(email: string, password: string) {
   try {
-    const res = await apiClient<{ token: string; user: User }>('/api/auth/login', {
-      method: 'POST',
-      requireAuth: false,
-      body: { email, password },
-    });
+    const res = await apiClient<{ token: string; user: User }>(
+      '/api/auth/login',
+      {
+        method: 'POST',
+        requireAuth: false,
+        body: { email, password },
+      }
+    );
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('You are logged in');
     return true;
   } catch (err) {
-    toast.error('Could not log you in', { description: 'Please try again later' });
+    toast.error('Could not log you in', {
+      description: 'Please try again later',
+    });
     return false;
   }
 }
 
-export async function registerUser(email: string, password: string, name: string) {
+export async function registerUser(
+  email: string,
+  password: string,
+  name: string
+) {
   try {
-    const res = await apiClient<{ token: string; user: User }>('/api/auth/register', {
-      method: 'POST',
-      requireAuth: false,
-      body: { email, password, name },
-    });
+    const res = await apiClient<{ token: string; user: User }>(
+      '/api/auth/register',
+      {
+        method: 'POST',
+        requireAuth: false,
+        body: { email, password, name },
+      }
+    );
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('You account was created');
     return true;
   } catch (err) {
-    toast.error('Could not create your account', { description: 'Please try again later' });
+    toast.error('Could not create your account', {
+      description: 'Please try again later',
+    });
     return false;
   }
 }
 
-export async function forgotPassword(email: string) {
+export async function forgotPassword() {
+// email: string
   // TODO: implement forgot password
   try {
     return true;
