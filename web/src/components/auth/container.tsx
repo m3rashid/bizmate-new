@@ -1,6 +1,7 @@
 import { children, JSXElement, Match, Switch } from 'solid-js';
 
 import { BrandLogo } from '@/components/ui/brandLogo';
+import { LoginWithGoogleButton } from './loginWithGoogle';
 
 const bottomLinkClass = 'text-sm hover:text-linkactive visited:text-linkvisited';
 
@@ -8,6 +9,7 @@ export type AuthType = 'login' | 'register' | 'forgotPassword' | 'resetPassword'
 
 export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
   const c = children(() => props.children);
+
   return (
     <div class='w-full min-w-80 max-w-96 shadow-md border border-gray-100 rounded-lg p-6 relative px-6 pb-12 pt-[90px] bg-white'>
       <BrandLogo class='absolute -top-6 left-6' />
@@ -23,17 +25,26 @@ export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
             <a href='/auth/register' class={bottomLinkClass}>
               Don't have an account, Register here
             </a>
+
             <a href='/auth/forgot-password' class={bottomLinkClass}>
               Forgot Password?
             </a>
           </Match>
 
-          <Match when={props.type === 'forgotPassword' || props.type === 'resetPassword' || props.type === 'register'}>
+          <Match
+            when={
+              props.type === 'forgotPassword' ||
+              props.type === 'resetPassword' ||
+              props.type === 'register'
+            }
+          >
             <a href='/auth/login' class={bottomLinkClass}>
               Already have an account, Login here
             </a>
           </Match>
         </Switch>
+
+        <LoginWithGoogleButton />
       </div>
     </div>
   );

@@ -33,14 +33,11 @@ export async function checkAuth() {
 
 export async function loginUser(email: string, password: string) {
   try {
-    const res = await apiClient<{ token: string; user: User }>(
-      '/api/auth/login',
-      {
-        method: 'POST',
-        requireAuth: false,
-        body: { email, password },
-      }
-    );
+    const res = await apiClient<{ token: string; user: User }>('/api/auth/login', {
+      method: 'POST',
+      requireAuth: false,
+      body: { email, password },
+    });
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('You are logged in');
@@ -53,20 +50,13 @@ export async function loginUser(email: string, password: string) {
   }
 }
 
-export async function registerUser(
-  email: string,
-  password: string,
-  name: string
-) {
+export async function registerUser(email: string, password: string, name: string) {
   try {
-    const res = await apiClient<{ token: string; user: User }>(
-      '/api/auth/register',
-      {
-        method: 'POST',
-        requireAuth: false,
-        body: { email, password, name },
-      }
-    );
+    const res = await apiClient<{ token: string; user: User }>('/api/auth/register', {
+      method: 'POST',
+      requireAuth: false,
+      body: { email, password, name },
+    });
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('You account was created');
@@ -79,8 +69,17 @@ export async function registerUser(
   }
 }
 
+export async function getGoogleOauthAuthorizeUrl() {
+  try {
+    const res = await apiClient<{ authorizeUrl: string }>('/api/auth/google/get-url', {
+      requireAuth: false,
+    });
+    return res.authorizeUrl;
+  } catch (err: any) {}
+}
+
 export async function forgotPassword() {
-// email: string
+  // email: string
   // TODO: implement forgot password
   try {
     return true;

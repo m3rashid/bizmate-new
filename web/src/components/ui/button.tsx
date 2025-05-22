@@ -7,7 +7,8 @@ export const buttonVariants = {
   secondary: 'bg-secondary hover:bg-secondary focus-visible:outline-secondary',
   disabled: 'bg-disabled hover:bg-disabled focus-visible:outline-disabled',
   sucess: 'bg-success hover:bg-success focus-visible:outline-success',
-  simple: 'bg-white text-gray-700 hover:bg-gray-50 focus-visible:outline-gray-200 border border-gray-300',
+  simple:
+    'bg-white text-gray-700 hover:bg-gray-50 focus-visible:outline-gray-200 border border-gray-300',
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;
@@ -34,7 +35,7 @@ export function Button(props: ButtonProps) {
     <button
       {...buttonProps}
       class={twMerge(
-        'inline-flex items-center justify-center gap-x-2 cursor-pointer rounded-md font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-offset-2',
+        'inline-flex items-center justify-center gap-x-2 cursor-pointer rounded-md font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-offset-2 select-none',
         buttonVariants[local.variant ?? 'primary'],
         buttonSizes[local.size ?? 'medium'],
         props.disabled ? `${buttonVariants.disabled} cursor-not-allowed` : '',

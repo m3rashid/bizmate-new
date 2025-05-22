@@ -1,5 +1,5 @@
 import { JSXElement } from 'solid-js';
-import { ArrowDownWideNarrow } from 'lucide-solid';
+import ArrowDownWideNarrow from 'lucide-solid/icons/arrow-down-wide-narrow';
 
 export type NotFoundProps = {
   title?: string;
@@ -14,7 +14,9 @@ export function NotFound({ ...props }: NotFoundProps) {
   return (
     <main class='grid min-h-full place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8'>
       <div class='text-center'>
-        {!props.hideCode ? <p class='text-base font-semibold text-primary'>{props.code || '404'}</p> : null}
+        {!props.hideCode ? (
+          <p class='text-base font-semibold text-primary'>{props.code || '404'}</p>
+        ) : null}
         <h1 class='mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl'>
           {props.title || 'Page not found'}
         </h1>
@@ -31,7 +33,10 @@ export function NotFound({ ...props }: NotFoundProps) {
               Go back home
             </a>
 
-            <a href='/support' class='flex items-center justify-center gap-2 text-sm font-semibold leading-6'>
+            <a
+              href='/support'
+              class='flex items-center justify-center gap-2 text-sm font-semibold leading-6'
+            >
               <span>Contact support</span>
               <ArrowDownWideNarrow class='h-4 animate-pulse rotate-90' />
             </a>

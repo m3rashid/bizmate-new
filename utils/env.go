@@ -17,6 +17,10 @@ type Environment struct {
 
 	PostgresUrl string
 
+	GoogleOauthClientId     string
+	GoogleOauthClientSecret string
+	GoogleOauthRedirectUri  string
+
 	// RedisUrl          string
 	// MongoUrl          string
 	// MongoDatabaseName string
@@ -66,6 +70,10 @@ func SetupEnv() {
 		SessionSecret:       getEnv("SESSION_SECRET", "dev_secret_key"),
 
 		PostgresUrl: getEnv("POSTGRES_URI", "postgres://genos:genos@postgresdb:5432/bizmatedb"),
+
+		GoogleOauthClientId:     getEnv("GOOGLE_OAUTH_CLIENT_ID"),
+		GoogleOauthClientSecret: getEnv("GOOGLE_OAUTH_CLIENT_SECRET"),
+		GoogleOauthRedirectUri:  getEnv("GOOGLE_OAUTH_REDIRECT_URI"),
 
 		// RedisUrl:          getEnv("REDIS_URL", "redis::6379"),
 		// MongoUrl:          getEnv("MONGO_URI", "mongodb://genos:genos@mongodb:27017/bizmatedb?ssl=false&authSource=admin"),

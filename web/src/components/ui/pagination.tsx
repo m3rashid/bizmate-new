@@ -1,6 +1,6 @@
-import { Button } from './button';
-import { Chip } from './chip';
-import { PaginationType } from '../../../utils/types';
+import { Chip } from '@/components/ui/chip';
+import { Button } from '@/components/ui/button';
+import { type PaginationType } from '@/utils/types';
 
 type PaginationProps = PaginationType & {
   onPreviousClick: () => void;
@@ -11,7 +11,10 @@ export function Pagination(props: PaginationProps) {
   if (!props.limit || !props.count) return null;
 
   return (
-    <nav class='flex items-center justify-between border-b-2 border-pageBg bg-white p-2' aria-label='Pagination'>
+    <nav
+      class='flex items-center justify-between border-b-2 border-pageBg bg-white p-2'
+      aria-label='Pagination'
+    >
       <div class='hidden sm:block'>
         <p class='text-sm text-gray-700'>
           {'Showing '}&nbsp;
@@ -23,7 +26,12 @@ export function Pagination(props: PaginationProps) {
         </p>
       </div>
       <div class='flex flex-1 justify-between gap-4 sm:justify-end'>
-        <Button size='small' variant='simple' disabled={!props.hasPreviousPage} onClick={props.onPreviousClick}>
+        <Button
+          size='small'
+          variant='simple'
+          disabled={!props.hasPreviousPage}
+          onClick={props.onPreviousClick}
+        >
           Previous
         </Button>
 
@@ -31,7 +39,12 @@ export function Pagination(props: PaginationProps) {
           {props.page}
         </Chip>
 
-        <Button size='small' variant='simple' disabled={!props.hasNextPage} onClick={props.onNextClick}>
+        <Button
+          size='small'
+          variant='simple'
+          disabled={!props.hasNextPage}
+          onClick={props.onNextClick}
+        >
           'Next'
         </Button>
       </div>

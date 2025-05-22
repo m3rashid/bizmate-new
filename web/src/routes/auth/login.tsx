@@ -1,7 +1,7 @@
 import { useSearchParams } from '@solidjs/router';
 
-import { AuthContainer } from '@/components/auth/container';
 import { AuthForm } from '@/components/auth/authForm';
+import { AuthContainer } from '@/components/auth/container';
 
 export default function Login() {
   const [searchParams] = useSearchParams<Record<string, string>>();

@@ -1,114 +1,76 @@
+import { safeParse } from 'valibot';
+import { toast } from 'solid-sonner';
+import Eye from 'lucide-solid/icons/eye';
 import { createSignal, Show } from 'solid-js';
-import { Eye, EyeClosed } from 'lucide-solid';
 import { useNavigate } from '@solidjs/router';
-import { createForm } from '@tanstack/solid-form';
+import EyeClosed from 'lucide-solid/icons/eye-closed';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { AuthType } from '@/components/auth/container';
 import { loginUser, registerUser } from '@/stores/auth';
+import { LoginData, loginSchema, RegisterData, registerSchema } from '@/components/auth/validators';
+import { formatValidationIssues } from '@/utils/validator';
 
 export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>; next: string }) {
   const navigate = useNavigate();
   const [loading, setLoading] = createSignal(false);
   const [showPassword, setShowPassword] = createSignal(false);
+  const [errors, setErrors] =
+    createSignal<Partial<(typeof props)['type'] extends 'login' ? LoginData : RegisterData>>();
 
-  const form = createForm(() => ({
-    defaultValues: { email: '', password: '', name: '' },
-    onSubmit: async ({ value }) => {
-      setLoading(true);
-      const success =
-        props.type === 'login'
-          ? await loginUser(value.email, value.password)
-          : await registerUser(value.email, value.password, value.name);
-
-      setLoading(false);
-      if (success) {
-        navigate(props.next, { replace: true });
-      }
-    },
-  }));
-
-  function handleSubmit(e: SubmitEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     e.stopPropagation();
-    form.handleSubmit();
+
+    try {
+      setLoading(true);
+      const formValues = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
+
+      const res = safeParse(props.type === 'login' ? loginSchema : registerSchema, formValues);
+      if (!res.success) {
+        const issues = formatValidationIssues(res.issues);
+        if (issues) setErrors(issues as any);
+        toast.warning('Invalid values', { description: 'Please resolve the issues' });
+        return;
+      }
+
+      const success =
+        props.type === 'login'
+          ? await loginUser(res.output.email, res.output.password)
+          : await registerUser(res.output.email, res.output.password, (res.output as any).name);
+
+      if (success) navigate(props.next, { replace: true });
+    } catch (err: any) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
       <Show when={props.type === 'register'}>
-        <div class='flex flex-col'>
-          <form.Field
-            name='name'
-            validators={{
-              onSubmit: ({ value }) => (value ? undefined : 'Name is required'),
-            }}
-          >
-            {(field) => (
-              <Input
-                type='text'
-                label='Name'
-                name={field().name}
-                value={field().state.value}
-                onBlur={field().handleBlur}
-                onInput={(e) => field().handleChange(e.target.value)}
-                {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
-              />
-            )}
-          </form.Field>
-        </div>
+        <Input type='text' label='Name' name='name' errorText={errors()?.name} />
       </Show>
 
-      <div class='flex flex-col'>
-        <form.Field
-          name='email'
-          validators={{
-            onSubmit: ({ value }) => (value ? undefined : 'Email is required'),
-          }}
-        >
-          {(field) => (
-            <Input
-              type='email'
-              label='Email'
-              name={field().name}
-              value={field().state.value}
-              onBlur={field().handleBlur}
-              onInput={(e) => field().handleChange(e.target.value)}
-              {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
-            />
-          )}
-        </form.Field>
-      </div>
+      <Input type='email' label='Email' name='email' errorText={errors()?.email} />
 
-      <div class='flex items-end gap-2'>
-        <form.Field
-          name='password'
-          validators={{
-            onSubmit: ({ value }) => (value ? undefined : 'Password is required'),
-          }}
-        >
-          {(field) => (
-            <Input
-              label='Password'
-              name={field().name}
-              value={field().state.value}
-              onBlur={field().handleBlur}
-              type={showPassword() ? 'text' : 'password'}
-              onInput={(e) => field().handleChange(e.target.value)}
-              {...(field().state.meta.errors ? { errorText: field().state.meta.errors.join(', ') } : {})}
-            />
-          )}
-        </form.Field>
-
-        <div class='mb-1.5 cursor-pointer text-gray-600 hover:text-black'>
-          {showPassword() ? (
-            <Eye onClick={() => setShowPassword(false)} />
-          ) : (
-            <EyeClosed onClick={() => setShowPassword(true)} />
-          )}
-        </div>
-      </div>
+      <Input
+        name='password'
+        label='Password'
+        type={showPassword() ? 'text' : 'password'}
+        errorText={errors()?.password}
+        iconAfter={
+          <div class='cursor-pointer text-gray-600 hover:text-black'>
+            {showPassword() ? (
+              <Eye onClick={() => setShowPassword(false)} />
+            ) : (
+              <EyeClosed onClick={() => setShowPassword(true)} />
+            )}
+          </div>
+        }
+      />
 
       <Button disabled={loading()} type='submit'>
         {props.type === 'login' ? 'Login' : 'Register'}

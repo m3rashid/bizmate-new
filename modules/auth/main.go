@@ -51,5 +51,9 @@ func SetupRoute() *http.ServeMux {
 		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(removeUserFromWorkspaceHandler)),
 	)
 
+	router.Handle("GET /google/get-url", http.HandlerFunc(getGoogleAuthorizeUrl))
+
+	router.Handle("GET /google/callback", http.HandlerFunc(googleOauthCallback))
+
 	return router
 }
