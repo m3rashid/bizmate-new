@@ -2,12 +2,26 @@ import { toast } from 'solid-sonner';
 import { createSignal } from 'solid-js';
 
 import { apiClient } from '@/api/base';
+import {
+  email,
+  InferOutput,
+  minValue,
+  nonEmpty,
+  number,
+  object,
+  parse,
+  pipe,
+  string,
+} from 'valibot';
+import { useNavigate } from '@solidjs/router';
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-}
+const userSchema = object({
+  id: pipe(number(), minValue(1)),
+  email: pipe(string(), nonEmpty(), email()),
+  name: pipe(string(), nonEmpty()),
+});
+
+export type User = InferOutput<typeof userSchema>;
 
 export interface Auth {
   isAuthenticated: boolean | undefined;
@@ -50,6 +64,25 @@ export async function loginUser(email: string, password: string) {
   }
 }
 
+export function getUserAfterOauthSuccess(token: string) {
+  const navigate = useNavigate();
+
+  try {
+    const jsonStr = atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const user = JSON.parse(jsonStr);
+    const res = parse(userSchema, user);
+
+    localStorage.setItem('token', token);
+    setAuth({ isAuthenticated: true, user: res });
+    navigate('/', { replace: true });
+  } catch (err) {
+    localStorage.removeItem('token');
+    setAuth({ isAuthenticated: false, user: null });
+    navigate('/auth/failure', { replace: true });
+    console.error(err);
+  }
+}
+
 export async function registerUser(email: string, password: string, name: string) {
   try {
     const res = await apiClient<{ token: string; user: User }>('/api/auth/register', {
@@ -69,14 +102,9 @@ export async function registerUser(email: string, password: string, name: string
   }
 }
 
-export async function getGoogleOauthAuthorizeUrl() {
-  try {
-    const res = await apiClient<{ authorizeUrl: string }>('/api/auth/google/get-url', {
-      requireAuth: false,
-    });
-    return res.authorizeUrl;
-  } catch (err: any) {}
-}
+export const oAuthApps = ['github', 'google'] as const;
+
+export type OAuthApp = (typeof oAuthApps)[number];
 
 export async function forgotPassword() {
   // email: string

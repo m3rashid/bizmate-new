@@ -9,7 +9,7 @@ type ImageProps = {
 
 export function Image(props: ImageProps) {
   function addDefaultSource(e: Event & { currentTarget: HTMLImageElement; target: DOMElement }) {
-    (e.target as any).src = props.defaultImgUrl || '/logo.png'; // TODO: give a better default placeholder image here
+    (e.target as any).src = props.defaultImgUrl || '/logos/bizmate.png'; // TODO: give a better default placeholder image here
   }
 
   // eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element
@@ -19,5 +19,10 @@ export function Image(props: ImageProps) {
 const avatarSizevariants = { small: 'h-6 w-6', medium: 'h-9 w-9', large: 'h-12 w-12' } as const;
 export function Avatar(props: ImageProps & { size?: keyof typeof avatarSizevariants }) {
   // eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element
-  return <img {...props} class={twMerge('rounded-full', avatarSizevariants[props.size || 'medium'], props.class)} />;
+  return (
+    <img
+      {...props}
+      class={twMerge('rounded-full', avatarSizevariants[props.size || 'medium'], props.class)}
+    />
+  );
 }

@@ -49,6 +49,18 @@ func formatValidatorError(valErrors validator.ValidationErrors) string {
 	return strings.Join(allErrors, "\n")
 }
 
+func ValidateData[T any](validated *T) error {
+	validate := validator.New()
+	if err := validate.Struct(validated); err != nil {
+		if validationErrors, ok := err.(validator.ValidationErrors); ok {
+			return errors.New(formatValidatorError(validationErrors))
+		}
+		return errors.New("invalid data provided")
+	}
+
+	return nil
+}
+
 func ParseBodyAndValidate[T any](w http.ResponseWriter, r *http.Request, validated *T) error {
 	contentType := r.Header.Get("Content-Type")
 	if !strings.Contains(contentType, "application/json") {
@@ -61,13 +73,5 @@ func ParseBodyAndValidate[T any](w http.ResponseWriter, r *http.Request, validat
 		return err
 	}
 
-	validate := validator.New()
-	if err := validate.Struct(validated); err != nil {
-		if validationErrors, ok := err.(validator.ValidationErrors); ok {
-			return errors.New(formatValidatorError(validationErrors))
-		}
-		return errors.New("invalid data provided")
-	}
-
-	return nil
+	return ValidateData(validated)
 }

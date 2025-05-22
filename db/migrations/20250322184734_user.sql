@@ -4,11 +4,13 @@ CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   name VARCHAR(50) NOT NULL,
   email VARCHAR(50) UNIQUE NOT NULL,
-  provider TEXT NOT NULL CHECK(provider IN ('google', 'credentials')),
+  provider TEXT NOT NULL CHECK(provider IN ('google', 'credentials', 'github')),
   password TEXT NOT NULL,
   refresh_token TEXT NOT NULL,
   deleted BOOLEAN DEFAULT false,
   deactivated BOOLEAN DEFAULT false,
+	avatar_url TEXT, -- nullable
+	oauth_username TEXT, -- nullable
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

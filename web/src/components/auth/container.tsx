@@ -1,7 +1,7 @@
-import { children, JSXElement, Match, Switch } from 'solid-js';
+import { children, JSXElement, Match, Show, Switch } from 'solid-js';
 
 import { BrandLogo } from '@/components/ui/brandLogo';
-import { LoginWithGoogleButton } from './loginWithGoogle';
+import { LoginWithGithub, LoginWithGoogle } from '@/components/auth/oauthLoginButtons';
 
 const bottomLinkClass = 'text-sm hover:text-linkactive visited:text-linkvisited';
 
@@ -44,7 +44,13 @@ export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
           </Match>
         </Switch>
 
-        <LoginWithGoogleButton />
+        <Show when={props.type === 'login' || props.type === 'register'}>
+          <p class='mt-1 text-gray-600 text-sm'>OR</p>
+          <div class='w-full mt-2 flex flex-col gap-2'>
+            <LoginWithGoogle />
+            <LoginWithGithub />
+          </div>
+        </Show>
       </div>
     </div>
   );

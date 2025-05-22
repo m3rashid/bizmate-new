@@ -10,8 +10,10 @@ INSERT INTO users (
 	email,
 	provider,
 	password,
-	refresh_token
-) VALUES ($1, $2, $3, $4, $5) RETURNING *;
+	avatar_url,
+	refresh_token,
+	oauth_username
+) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
 
 -- name: CheckUserExistsForTheWorkspace :one
 SELECT * from users_workspaces_relation WHERE user_id = $1 AND workspace_id = $2 AND deleted = false;

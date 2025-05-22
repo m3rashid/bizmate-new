@@ -51,16 +51,29 @@ export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>;
   return (
     <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
       <Show when={props.type === 'register'}>
-        <Input type='text' label='Name' name='name' errorText={errors()?.name} />
+        <Input
+          type='text'
+          name='name'
+          label='Name'
+          placeholder='John Doe'
+          errorText={errors()?.name}
+        />
       </Show>
 
-      <Input type='email' label='Email' name='email' errorText={errors()?.email} />
+      <Input
+        type='email'
+        name='email'
+        label='Email'
+        errorText={errors()?.email}
+        placeholder='johndoe@bizmate.com'
+      />
 
       <Input
         name='password'
         label='Password'
-        type={showPassword() ? 'text' : 'password'}
+        placeholder='Shhhh....'
         errorText={errors()?.password}
+        type={showPassword() ? 'text' : 'password'}
         iconAfter={
           <div class='cursor-pointer text-gray-600 hover:text-black'>
             {showPassword() ? (

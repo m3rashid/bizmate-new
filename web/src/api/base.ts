@@ -5,6 +5,8 @@ interface ApiClientOptions {
   body?: any;
 }
 
+export const baseUrl = import.meta.env.DEV ? 'http://localhost:4000' : '';
+
 export async function apiClient<T = unknown>(endpoint: string, options?: ApiClientOptions) {
   const token = localStorage.getItem('token');
   const requireAuth = options?.requireAuth ?? true;
@@ -15,7 +17,6 @@ export async function apiClient<T = unknown>(endpoint: string, options?: ApiClie
     return Promise.reject(new Error(details.error));
   }
 
-  const baseUrl = import.meta.env.DEV ? 'http://localhost:4000' : '';
   const res = await fetch(baseUrl + endpoint, {
     headers: {
       Accept: 'application/json',

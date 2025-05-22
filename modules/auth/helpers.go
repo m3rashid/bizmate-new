@@ -1,6 +1,11 @@
 package auth
 
 import (
+	"bizmate/repository"
+	"bizmate/utils"
+	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"golang.org/x/crypto/bcrypt"
@@ -30,6 +35,25 @@ type deleteWorkspaceBody struct {
 	WorkspaceId int32 `json:"workspace_id" validate:"required"`
 }
 
+type googleOauthUserBody struct {
+	Email     string `json:"email" validate:"required,email"`
+	Name      string `json:"name" validate:"required"`
+	AvatarUrl string `json:"picture"`
+}
+
+type githubOauthUserBody struct {
+	Email     string `json:"email" validate:"required,email"`
+	Name      string `json:"name" validate:"required"`
+	AvatarUrl string `json:"avatar_url"`
+	Username  string `json:"login"`
+}
+
+type githubOauthEmail struct {
+	Email    string `json:"email" validate:"required,email"`
+	Primary  bool   `json:"primary"`
+	Verified bool   `json:"verified"`
+}
+
 func comparePassword(plain, hash string) bool {
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)); err != nil {
 		fmt.Println(err)
@@ -45,4 +69,49 @@ func hashPassword(password string) (string, error) {
 	}
 
 	return string(bytes), nil
+}
+
+type NewUserBody struct {
+	email         string
+	name          string
+	provider      repository.AuthProvider
+	avatarUrl     string
+	oauthUsername string
+}
+
+func createUserAfterOauth(ctx context.Context, userBody NewUserBody) (string, error) {
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		return "", err
+	}
+
+	var user repository.User
+	queries := repository.New(pgConn)
+
+	dbUser, err := queries.GetUserByEmail(ctx, userBody.email)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+
+	if dbUser.ID != 0 { // user was found
+		user = dbUser
+	} else { // user not found: create a new user
+		newUser, err := queries.CreateUser(ctx, repository.CreateUserParams{
+			Password:      "",
+			RefreshToken:  "",
+			Name:          userBody.name,
+			Email:         userBody.email,
+			Provider:      userBody.provider,
+			AvatarUrl:     &userBody.avatarUrl,
+			OauthUsername: &userBody.oauthUsername,
+		})
+		if err != nil {
+			return "", err
+		}
+
+		user = newUser
+	}
+
+	partialUser := utils.ToPartialUser(user)
+	return utils.GenerateJWT(partialUser)
 }

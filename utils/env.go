@@ -14,6 +14,7 @@ type Environment struct {
 	IsProduction        *bool
 	SeedDefaultPassword string
 	SessionSecret       string
+	ClientUrl           string
 
 	PostgresUrl string
 
@@ -21,16 +22,12 @@ type Environment struct {
 	GoogleOauthClientSecret string
 	GoogleOauthRedirectUri  string
 
-	// RedisUrl          string
-	// MongoUrl          string
-	// MongoDatabaseName string
+	GithubOauthClientId     string
+	GithubOauthClientSecret string
+	GithubOauthRedirectUri  string
 
 	// GmailPassword           string
 	// GmailAddress            string
-	// GoogleOauthCallbackUrl  string
-	// GoogleOauthClientId     string
-	// GoogleOauthClientSecret string
-	// AuthClientCallback      string
 
 	// StripePublicKey  string
 	// StripePrivateKey string
@@ -68,23 +65,20 @@ func SetupEnv() {
 		IsProduction:        &isProduction,
 		SeedDefaultPassword: getEnv("SEED_DEFAULT_PASSWORD"),
 		SessionSecret:       getEnv("SESSION_SECRET", "dev_secret_key"),
+		ClientUrl:           getEnv("WEB_CLIENT_ORIGIN", "http://localhost:3000"),
 
-		PostgresUrl: getEnv("POSTGRES_URI", "postgres://genos:genos@postgresdb:5432/bizmatedb"),
+		PostgresUrl: getEnv("POSTGRES_URI", "postgres://genos:password@localhost:5432/bizmatedb"),
 
 		GoogleOauthClientId:     getEnv("GOOGLE_OAUTH_CLIENT_ID"),
 		GoogleOauthClientSecret: getEnv("GOOGLE_OAUTH_CLIENT_SECRET"),
 		GoogleOauthRedirectUri:  getEnv("GOOGLE_OAUTH_REDIRECT_URI"),
 
-		// RedisUrl:          getEnv("REDIS_URL", "redis::6379"),
-		// MongoUrl:          getEnv("MONGO_URI", "mongodb://genos:genos@mongodb:27017/bizmatedb?ssl=false&authSource=admin"),
-		// MongoDatabaseName: getEnv("MONGO_DATABASE_NAME", "bizmatedb"),
+		GithubOauthClientId:     getEnv("GITHUB_OAUTH_CLIENT_ID"),
+		GithubOauthClientSecret: getEnv("GITHUB_OAUTH_CLIENT_SECRET"),
+		GithubOauthRedirectUri:  getEnv("GITHUB_OAUTH_REDIRECT_URI"),
 
 		// GmailPassword:           getEnv("GMAIL_PASSWORD"),
 		// GmailAddress:            getEnv("GMAIL_ADDRESS"),
-		// GoogleOauthCallbackUrl:  getEnv("GOOGLE_OAUTH_CALLBACK_URL", "http://localhost:4000/auth/google/callback"),
-		// GoogleOauthClientId:     getEnv("GOOGLE_OAUTH_CLIENT_ID"),
-		// GoogleOauthClientSecret: getEnv("GOOGLE_OAUTH_CLIENT_SECRET"),
-		// AuthClientCallback:      getEnv("AUTH_CLIENT_CALLBACK", "http://localhost:3000/auth/login"),
 
 		// StripePublicKey:  getEnv("STRIPE_PUBLIC_KEY"),
 		// StripePrivateKey: getEnv("STRIPE_PRIVATE_KEY"),

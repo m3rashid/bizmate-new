@@ -50,15 +50,17 @@ type RolesUsersRelation struct {
 }
 
 type User struct {
-	ID           int32              `json:"id"`
-	Name         string             `json:"name"`
-	Email        string             `json:"email"`
-	Provider     AuthProvider       `json:"provider"`
-	Password     string             `json:"password"`
-	RefreshToken string             `json:"refresh_token"`
-	Deleted      *bool              `json:"deleted"`
-	Deactivated  *bool              `json:"deactivated"`
-	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	ID            int32              `json:"id"`
+	Name          string             `json:"name"`
+	Email         string             `json:"email"`
+	Provider      AuthProvider       `json:"provider"`
+	Password      string             `json:"password"`
+	RefreshToken  string             `json:"refresh_token"`
+	Deleted       *bool              `json:"deleted"`
+	Deactivated   *bool              `json:"deactivated"`
+	AvatarUrl     *string            `json:"avatar_url"`
+	OauthUsername *string            `json:"oauth_username"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
 }
 
 type UserConfig struct {

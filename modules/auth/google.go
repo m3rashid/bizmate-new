@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"bizmate/repository"
 	"bizmate/utils"
 	"encoding/json"
 	"net/http"
@@ -28,11 +29,11 @@ func getGoogleAuthorizeUrl(w http.ResponseWriter, r *http.Request) {
 	authURL := googleOauthConfig.AuthCodeURL("state-token", oauth2.AccessTypeOffline, oauth2.SetAuthURLParam("prompt", "consent"))
 	w.Header().Set("Content-Type", "application/json")
 
-	json.NewEncoder(w).Encode(map[string]string{"authorizeUrl": authURL})
+	http.Redirect(w, r, authURL, http.StatusTemporaryRedirect)
 }
 
 func googleOauthCallback(w http.ResponseWriter, r *http.Request) {
-	baseUri := "http://localhost:3000/auth"
+	baseUri := utils.Env.ClientUrl + "/auth"
 
 	state := r.URL.Query().Get("state")
 	if state != "state-token" {
@@ -45,31 +46,36 @@ func googleOauthCallback(w http.ResponseWriter, r *http.Request) {
 
 	token, err := googleOauthConfig.Exchange(r.Context(), code)
 	if err != nil {
-		http.Redirect(w, r, baseUri+"/failure?error=exchange_failed", http.StatusInternalServerError)
+		http.Redirect(w, r, baseUri+"/failure?error=exchange_failed", http.StatusTemporaryRedirect)
 		return
 	}
 
 	userInfoResp, err := http.Get("https://www.googleapis.com/oauth2/v2/userinfo?access_token=" + token.AccessToken)
 	if err != nil {
-		http.Redirect(w, r, baseUri+"/failure?error=exchange_failed", http.StatusInternalServerError)
+		http.Redirect(w, r, baseUri+"/failure?error=exchange_failed", http.StatusTemporaryRedirect)
 		return
 	}
 	defer userInfoResp.Body.Close()
 
-	var userInfo struct {
-		Email string `json:"email"`
-		Name  string `json:"name"`
-	}
-	if err := json.NewDecoder(userInfoResp.Body).Decode(&userInfo); err != nil {
-		http.Redirect(w, r, baseUri+"/failure?error=user_not_found", http.StatusInternalServerError)
+	googleOauthUser := googleOauthUserBody{}
+	if err := json.NewDecoder(userInfoResp.Body).Decode(&googleOauthUser); err != nil {
+		http.Redirect(w, r, baseUri+"/failure?error=user_not_found", http.StatusTemporaryRedirect)
 		return
 	}
 
-	// TODO: check the user in the database, if not exists: create user
+	if err := utils.ValidateData(&googleOauthUser); err != nil {
+		http.Redirect(w, r, baseUri+"/failure?error=user_not_found", http.StatusTemporaryRedirect)
+		return
+	}
 
-	jwtToken, err := utils.GenerateJWT(utils.PartialUser{UserId: 1, Name: userInfo.Name, Email: userInfo.Email})
+	jwtToken, err := createUserAfterOauth(r.Context(), NewUserBody{
+		name:      googleOauthUser.Name,
+		email:     googleOauthUser.Email,
+		avatarUrl: googleOauthUser.AvatarUrl,
+		provider:  repository.AuthProviderGoogle,
+	})
 	if err != nil {
-		http.Redirect(w, r, baseUri+"/failure?error=error", http.StatusInternalServerError)
+		http.Redirect(w, r, baseUri+"/failure?error=error", http.StatusTemporaryRedirect)
 		return
 	}
 
