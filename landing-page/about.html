@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script type="module" defer src="scripts/index.js"></script>
+    <script type="module" defer src="scripts/heroBg.js"></script>
+    <title>About Bizmate</title>
+  </head>
+
+  <body>
+    <!-- Hero section -->
+    <hero-bg>
+      <div class="mx-auto max-w-7xl px-6 pb-32 pt-16 sm:pt-6 lg:px-8">
+        <div class="mx-auto max-w-2xl gap-x-14 flex flex-col gap-8 md:flex-row items-center justify-center max-w-none py-10 md:py-36">
+          <div class="w-full max-w-xl lg:shrink-0 xl:max-w-2xl">
+            <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">We&apos;re changing the way people manage business</h1>
+            <p class="relative mt-6 text-lg leading-8 text-gray-600 sm:max-w-md lg:max-w-none">
+              Managing a business is hard. Bizmate makes it easy. From project management, teams management, forms and surveys, to analytics, and much more. We&apos;ve got you covered.
+            </p>
+          </div>
+
+          <div>
+            <img class="rounded-md" src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&h=528&q=80" />
+          </div>
+        </div>
+      </div>
+    </hero-bg>
+
+    <!-- Vision and Mission -->
+    <div class="mx-auto mt-16 flex max-w-7xl flex-col gap-8 px-6 sm:mt-24 md:flex-row lg:px-8">
+      <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl lg:mx-0">
+          <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Our Vision</h2>
+          <p class="mt-6 text-lg leading-8 text-gray-600">To empower businesses of all sizes with a unified platform that simplifies management, enhances productivity, and drives growth through intuitive tools and actionable insights.</p>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl lg:mx-0">
+          <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Our mission</h2>
+          <div class="mt-6 lg:w-full lg:max-w-2xl lg:flex-auto">
+            <p class="text-xl leading-8 text-gray-600">Our mission is to deliver an all-in-one business management solution that evolves with your needs.</p>
+            <div class="mt-10 max-w-xl text-base leading-7 text-gray-700">
+              <p>We provide powerful tools for form creation, response management, and analytics, project management, team collaboration, HR, and CRM. Everything you need to run your business in one place.</p>
+              <p class="mt-10">We strive to make business operations seamless, enabling our customers to focus on what truly matters—growing their business.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 sm:mt-24 xl:mx-auto xl:max-w-7xl xl:px-8">
+      <img alt="" class="aspect-[5/2] w-full object-cover xl:rounded-3xl" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=2832&q=80" />
+    </div>
+
+    <!-- Footer section -->
+    <footer>
+      <div class="mx-auto max-w-7xl overflow-hidden px-6 py-12 sm:py-16 lg:px-8">
+        <nav aria-label="Footer" class="-mb-6 columns-2 flex justify-center space-x-4 sm:space-x-12">
+          <footer-link href="/" text="Home"></footer-link>
+          <footer-link href="/changelog" text="Changelog"></footer-link>
+        </nav>
+        <p id="footerDate" class="mt-8 text-center text-xs leading-5 text-gray-500"></p>
+      </div>
+    </footer>
+  </body>
+</html>

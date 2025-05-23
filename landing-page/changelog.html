@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script type="module" defer src="scripts/index.js"></script>
+    <script type="module" defer src="scripts/changelog.js"></script>
+    <title>Bizmate Changelogs</title>
+  </head>
+
+  <body class="bg-white p-2 sm:p-4 flex items-center flex-col">
+    <div class="flow-root">
+      <h1 class="mb-8 text-2xl font-semibold">Changelog</h1>
+      <ul role="list" class="-mb-8" id="changelogContainer"></ul>
+    </div>
+
+    <footer>
+      <div class="mx-auto max-w-7xl overflow-hidden px-6 py-12 sm:py-16 lg:px-8">
+        <nav aria-label="Footer" class="-mb-6 columns-2 flex justify-center space-x-4 sm:space-x-12">
+          <footer-link href="/" text="Home"></footer-link>
+          <footer-link href="/about" text="About"></footer-link>
+        </nav>
+        <p id="footerDate" class="mt-8 text-center text-xs leading-5 text-gray-500"></p>
+      </div>
+    </footer>
+  </body>
+</html>
