@@ -1,9 +1,9 @@
 import { For, JSXElement, Show } from 'solid-js';
 
+import { cn } from '@/utils/style';
 import { auth, logout } from '@/stores/auth';
 import { Popover } from '@/components/ui/popover';
 import { AppLogo } from '@/components/ui/brandLogo';
-import { twMerge } from 'tailwind-merge';
 
 interface UserOption {
   label: JSXElement;
@@ -19,7 +19,7 @@ function PopoverElement(props: Readonly<UserOption>) {
   return (
     <div
       onClick={props.onClick}
-      class={twMerge(
+      class={cn(
         'py-1.5 px-3 text-sm rounded-sm',
         'onClick' in props
           ? 'cursor-pointer hover:bg-gray-100 pointer-events-auto'

@@ -1,5 +1,6 @@
 import { For } from 'solid-js';
-import { twMerge } from 'tailwind-merge';
+
+import { cn } from '@/utils/style';
 
 export type LoaderProps = {
   class?: string;
@@ -8,7 +9,7 @@ export type LoaderProps = {
 export function PingLoader(props: LoaderProps) {
   return (
     <div
-      class={twMerge(
+      class={cn(
         'flex h-4 w-4 animate-ping items-center justify-center rounded-full border-4 border-primaryLight bg-primary',
         props.class
       )}
@@ -23,7 +24,7 @@ export function LogoLoader(props: LoaderProps) {
       width={80}
       alt='Loading icon'
       src='/logos/bizmate.png'
-      class={twMerge('h-20 w-20 animate-bounce', props.class)}
+      class={cn('h-20 w-20 animate-bounce', props.class)}
     />
   );
 }

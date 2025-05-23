@@ -1,5 +1,6 @@
 import { children, JSXElement } from 'solid-js';
-import { twMerge } from 'tailwind-merge';
+
+import { cn } from '@/utils/style';
 
 const chipVariants = {
   primary: 'bg-primary',
@@ -27,7 +28,7 @@ export function Chip(props: ChipProps) {
   const c = children(() => props.children);
   return (
     <div
-      class={twMerge(
+      class={cn(
         'flex select-none items-center justify-center rounded-lg text-white',
         chipVariants[props.variant || 'primary'],
         chipSizes[props.size || 'medium'],

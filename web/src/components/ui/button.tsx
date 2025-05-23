@@ -1,5 +1,6 @@
 import { children, JSX, splitProps } from 'solid-js';
-import { twMerge } from 'tailwind-merge';
+
+import { cn } from '@/utils/style';
 
 export const buttonVariants = {
   primary: 'bg-primary hover:bg-primary focus-visible:outline-primary',
@@ -34,7 +35,7 @@ export function Button(props: ButtonProps) {
   return (
     <button
       {...buttonProps}
-      class={twMerge(
+      class={cn(
         'inline-flex items-center justify-center gap-x-2 cursor-pointer rounded-md font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-offset-2 select-none',
         buttonVariants[local.variant ?? 'primary'],
         buttonSizes[local.size ?? 'medium'],

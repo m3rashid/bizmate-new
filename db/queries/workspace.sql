@@ -10,9 +10,21 @@ id IN (
 INSERT INTO workspaces (
 	name,
 	slug,
+	color,
 	description,
 	created_by_id
-) VALUES ($1, $2, $3, $4) RETURNING *;
+) VALUES ($1, $2, $3, $4, $5) RETURNING id;
+
+-- name: UpdateWorkspace :one
+UPDATE workspaces 
+SET 
+	name = COALESCE($2, name),
+	slug = COALESCE($3, slug),
+	color = COALESCE($4, color),
+	description = COALESCE($5, description)
+WHERE id = $1 AND deleted = FALSE 
+RETURNING *;
+
 
 -- name: GetWorkspaceById :one
 SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE;

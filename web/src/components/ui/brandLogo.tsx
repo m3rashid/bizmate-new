@@ -1,4 +1,4 @@
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/utils/style';
 
 export type BrandLogoProps = {
   class?: string;
@@ -7,12 +7,12 @@ export type BrandLogoProps = {
 
 export function BrandLogo(props: BrandLogoProps) {
   return (
-    <div class={twMerge('flex items-center justify-center', props.class)}>
+    <div class={cn('flex items-center justify-center', props.class)}>
       <img
         src='/logos/bizmate.png'
         alt='Bizmate Logo'
         style={{ 'view-transition-name': 'brandLogoImage' }}
-        class={twMerge('h-24 w-24 rounded-lg', props.imgClass)}
+        class={cn('h-24 w-24 rounded-lg', props.imgClass)}
       />
     </div>
   );

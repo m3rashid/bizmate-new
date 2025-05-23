@@ -13,40 +13,35 @@ const createWorkspace = `-- name: CreateWorkspace :one
 INSERT INTO workspaces (
 	name,
 	slug,
+	color,
 	description,
 	created_by_id
-) VALUES ($1, $2, $3, $4) RETURNING id, name, slug, description, deleted, created_at, created_by_id
+) VALUES ($1, $2, $3, $4, $5) RETURNING id
 `
 
 type CreateWorkspaceParams struct {
 	Name        string  `json:"name"`
 	Slug        string  `json:"slug"`
+	Color       string  `json:"color"`
 	Description *string `json:"description"`
 	CreatedByID int32   `json:"created_by_id"`
 }
 
-func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams) (Workspace, error) {
+func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams) (int32, error) {
 	row := q.db.QueryRow(ctx, createWorkspace,
 		arg.Name,
 		arg.Slug,
+		arg.Color,
 		arg.Description,
 		arg.CreatedByID,
 	)
-	var i Workspace
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Slug,
-		&i.Description,
-		&i.Deleted,
-		&i.CreatedAt,
-		&i.CreatedByID,
-	)
-	return i, err
+	var id int32
+	err := row.Scan(&id)
+	return id, err
 }
 
 const deleteWorkspaceById = `-- name: DeleteWorkspaceById :one
-UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING id, name, slug, description, deleted, created_at, created_by_id
+UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING id, name, slug, description, color, deleted, created_at, created_by_id
 `
 
 func (q *Queries) DeleteWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
@@ -57,6 +52,7 @@ func (q *Queries) DeleteWorkspaceById(ctx context.Context, id int32) (Workspace,
 		&i.Name,
 		&i.Slug,
 		&i.Description,
+		&i.Color,
 		&i.Deleted,
 		&i.CreatedAt,
 		&i.CreatedByID,
@@ -65,7 +61,7 @@ func (q *Queries) DeleteWorkspaceById(ctx context.Context, id int32) (Workspace,
 }
 
 const getCurrentUserWorkspaces = `-- name: GetCurrentUserWorkspaces :many
-SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces
+SELECT id, name, slug, description, color, deleted, created_at, created_by_id FROM workspaces
 WHERE deleted = FALSE AND
 id IN (
 	SELECT workspace_id FROM users_workspaces_relation
@@ -87,6 +83,7 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID int32) ([
 			&i.Name,
 			&i.Slug,
 			&i.Description,
+			&i.Color,
 			&i.Deleted,
 			&i.CreatedAt,
 			&i.CreatedByID,
@@ -102,7 +99,7 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID int32) ([
 }
 
 const getWorkspaceById = `-- name: GetWorkspaceById :one
-SELECT id, name, slug, description, deleted, created_at, created_by_id FROM workspaces WHERE id = $1 AND deleted = FALSE
+SELECT id, name, slug, description, color, deleted, created_at, created_by_id FROM workspaces WHERE id = $1 AND deleted = FALSE
 `
 
 func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
@@ -113,6 +110,48 @@ func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, er
 		&i.Name,
 		&i.Slug,
 		&i.Description,
+		&i.Color,
+		&i.Deleted,
+		&i.CreatedAt,
+		&i.CreatedByID,
+	)
+	return i, err
+}
+
+const updateWorkspace = `-- name: UpdateWorkspace :one
+UPDATE workspaces 
+SET 
+	name = COALESCE($2, name),
+	slug = COALESCE($3, slug),
+	color = COALESCE($4, color),
+	description = COALESCE($5, description)
+WHERE id = $1 AND deleted = FALSE 
+RETURNING id, name, slug, description, color, deleted, created_at, created_by_id
+`
+
+type UpdateWorkspaceParams struct {
+	ID          int32   `json:"id"`
+	Name        string  `json:"name"`
+	Slug        string  `json:"slug"`
+	Color       string  `json:"color"`
+	Description *string `json:"description"`
+}
+
+func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams) (Workspace, error) {
+	row := q.db.QueryRow(ctx, updateWorkspace,
+		arg.ID,
+		arg.Name,
+		arg.Slug,
+		arg.Color,
+		arg.Description,
+	)
+	var i Workspace
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.Description,
+		&i.Color,
 		&i.Deleted,
 		&i.CreatedAt,
 		&i.CreatedByID,

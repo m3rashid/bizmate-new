@@ -1,5 +1,6 @@
 import { JSX } from 'solid-js';
-import { twMerge } from 'tailwind-merge';
+
+import { cn } from '@/utils/style';
 
 export type ParagraphProps = Omit<JSX.HTMLAttributes<HTMLParagraphElement>, 'children'> & {
   text: string;
@@ -11,7 +12,7 @@ export function Paragraph(props: ParagraphProps) {
 export type ImageProps = JSX.ImgHTMLAttributes<HTMLImageElement>;
 export function Image(props: ImageProps) {
   // eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element
-  return <img {...props} class={twMerge('inline-block', props.class)} />;
+  return <img {...props} class={cn('inline-block', props.class)} />;
 }
 
 export type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & { text?: string };
@@ -19,7 +20,7 @@ export function Link(props: LinkProps) {
   return (
     <a
       {...props}
-      class={twMerge(
+      class={cn(
         'visited:cursor-auto visited:text-linkVisited visited:underline hover:cursor-pointer hover:text-linkActive active:cursor-pointer active:text-linkActive active:underline visited:active:text-linkActive',
         props.class
       )}
@@ -41,7 +42,10 @@ export const textVariants: Record<TextType, string> = {
   h6: 'my-1 text-md font-bold',
   p: 'my-1 text-md',
 } as const;
-export type HeadingProps = Omit<JSX.HTMLAttributes<HTMLHeadingElement>, 'children'> & { text: string; type?: TextType };
+export type HeadingProps = Omit<JSX.HTMLAttributes<HTMLHeadingElement>, 'children'> & {
+  text: string;
+  type?: TextType;
+};
 // export const Text = (textProps: HeadingProps) => {
 // const [local, props] = splitProps(textProps, ['text', 'type', 'class']);
 
@@ -58,7 +62,7 @@ export type CodeProps = { code: string; className?: string };
 export function Code(props: CodeProps) {
   return (
     <pre
-      class={twMerge(
+      class={cn(
         'mx-0 my-2 block overflow-hidden whitespace-pre rounded-md bg-gray-800 p-2 font-mono text-gray-50 hover:overflow-auto',
         props.className
       )}

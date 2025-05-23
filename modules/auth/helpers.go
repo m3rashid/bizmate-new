@@ -28,6 +28,7 @@ type updateUserToWorkspaceBody struct {
 
 type createWorkspaceBody struct {
 	Name        string `json:"name" validate:"required"`
+	Color       string `json:"color" validate:"required"`
 	Description string `json:"description"`
 }
 
@@ -52,6 +53,10 @@ type githubOauthEmail struct {
 	Email    string `json:"email" validate:"required,email"`
 	Primary  bool   `json:"primary"`
 	Verified bool   `json:"verified"`
+}
+
+func createUniqueWorkspaceSlug() string {
+	return ""
 }
 
 func comparePassword(plain, hash string) bool {

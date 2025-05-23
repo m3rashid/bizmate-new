@@ -1,5 +1,6 @@
-import { twMerge } from 'tailwind-merge';
 import { DOMElement } from 'solid-js/jsx-runtime';
+
+import { cn } from '@/utils/style';
 
 type ImageProps = {
   src: string;
@@ -22,7 +23,7 @@ export function Avatar(props: ImageProps & { size?: keyof typeof avatarSizevaria
   return (
     <img
       {...props}
-      class={twMerge('rounded-full', avatarSizevariants[props.size || 'medium'], props.class)}
+      class={cn('rounded-full', avatarSizevariants[props.size || 'medium'], props.class)}
     />
   );
 }

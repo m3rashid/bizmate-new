@@ -1,6 +1,16 @@
+import {
+  Show,
+  onMount,
+  children,
+  onCleanup,
+  JSXElement,
+  mergeProps,
+  createSignal,
+  createEffect,
+} from 'solid-js';
 import { Portal } from 'solid-js/web';
-import { twMerge } from 'tailwind-merge';
-import { children, createEffect, createSignal, JSXElement, mergeProps, onCleanup, onMount, Show } from 'solid-js';
+
+import { cn } from '@/utils/style';
 
 type Alignment = 'start' | 'center' | 'end';
 type Position = 'top' | 'right' | 'bottom' | 'left';
@@ -15,7 +25,10 @@ export interface PopoverProps {
 }
 
 export function Popover(popoverProps: PopoverProps) {
-  const props = mergeProps({ offset: 2, position: 'bottom' as Position, alignment: 'end' as Alignment }, popoverProps);
+  const props = mergeProps(
+    { offset: 2, position: 'bottom' as Position, alignment: 'end' as Alignment },
+    popoverProps
+  );
 
   const c = children(() => props.children);
   let popoverRef: HTMLDivElement | undefined;
@@ -136,8 +149,12 @@ export function Popover(popoverProps: PopoverProps) {
         <div
           ref={popoverRef}
           onClick={(e) => e.stopPropagation()}
-          class={twMerge('pointer-events-none', props.class)}
-          style={{ position: 'absolute', top: `${calculatedPosition().top}px`, left: `${calculatedPosition().left}px` }}
+          class={cn('pointer-events-none', props.class)}
+          style={{
+            position: 'absolute',
+            top: `${calculatedPosition().top}px`,
+            left: `${calculatedPosition().left}px`,
+          }}
         >
           {c()}
         </div>

@@ -1,5 +1,6 @@
-import { twMerge } from 'tailwind-merge';
 import { createSignal, JSX, splitProps } from 'solid-js';
+
+import { cn } from '@/utils/style';
 
 export interface InputProps extends JSX.InputHTMLAttributes<any> {
   label?: string;
@@ -23,14 +24,11 @@ export function Input(props: InputProps) {
   const [inputType, _] = createSignal(props.type);
 
   return (
-    <div class={twMerge('w-full')}>
+    <div class={cn('w-full')}>
       {local.label ? (
         <label
           for={props.id ?? props.name}
-          class={twMerge(
-            'block text-sm font-medium leading-6 text-gray-900 mb-0.5',
-            local.labelClass
-          )}
+          class={cn('block text-sm font-medium leading-6 text-gray-900 mb-0.5', local.labelClass)}
         >
           {local.label}&nbsp;
           <span class='text-danger'>{props.required ? '*' : ''}</span>
@@ -40,7 +38,7 @@ export function Input(props: InputProps) {
       {local.errorText ? <p class='my-1 text-sm text-red-500'>{local.errorText}</p> : null}
 
       <div
-        class={twMerge(
+        class={cn(
           'rounded-md shadow-sm flex items-center justify-center gap-1 ring-1 ring-inset ring-gray-300 px-3 py-1.5 focus-within:outline-1',
           local.errorText
             ? 'text-red-500 ring-1 ring-inset ring-red-300 placeholder:text-red-300'

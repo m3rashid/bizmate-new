@@ -79,6 +79,7 @@ type Workspace struct {
 	Name        string             `json:"name"`
 	Slug        string             `json:"slug"`
 	Description *string            `json:"description"`
+	Color       string             `json:"color"`
 	Deleted     *bool              `json:"deleted"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	CreatedByID int32              `json:"created_by_id"`
