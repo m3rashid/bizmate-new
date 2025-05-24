@@ -3,7 +3,6 @@
 CREATE TABLE IF NOT EXISTS workspaces (
   id SERIAL PRIMARY KEY,
   name VARCHAR(50) NOT NULL,
-	slug VARCHAR(50) UNIQUE NOT NULL,
 	description VARCHAR(500),
 	color VARCHAR(15) NOT NULL, 
   deleted boolean DEFAULT false,

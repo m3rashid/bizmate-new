@@ -5,7 +5,7 @@ INSERT INTO roles (
 	permissions,
 	workspace_id,
 	created_by_id
-) VALUES ($1, $2, $3, $4, $5, $6);
+) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;
 
 -- name: GetRoleById :one
 SELECT * FROM roles WHERE id = $1 AND workspace_id = $2;

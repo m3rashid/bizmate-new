@@ -49,7 +49,7 @@ export function Modal(props: ModalProps) {
           role='dialog'
           ref={dialogRef!}
           aria-modal='true'
-          class='relative z-10'
+          class='relative z-[9999]'
           aria-labelledby={props.title ? 'modal-title' : undefined}
         >
           {/* Backdrop */}

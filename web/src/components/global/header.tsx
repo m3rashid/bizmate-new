@@ -1,3 +1,4 @@
+import User from 'lucide-solid/icons/user';
 import { For, JSXElement, Show } from 'solid-js';
 
 import { cn } from '@/utils/style';
@@ -38,18 +39,27 @@ function Avatar() {
     <>
       <div
         ref={triggerRef}
-        class='size-8 rounded-full cursor-pointer flex items-center justify-center'
+        class='size-8 rounded-full cursor-pointer flex items-center justify-center bg-primary p-1.5 border border-gray-800'
       >
-        <div class='bg-primary rounded-full size-7' />
+        <User class='size-6 text-gray-800' />
       </div>
 
       <Popover
         triggerRef={triggerRef!}
-        class='w-72 p-2 rounded-md bg-white border border-gray-100 shadow-sm'
+        class='w-64 py-2 rounded-md bg-white border border-gray-100 shadow-sm'
       >
         <Show when={!!auth().user}>
-          <PopoverElement label={`${auth().user?.name}\n${auth().user?.email}`} />
+          <PopoverElement
+            label={
+              <>
+                {auth().user?.name}
+                <br />
+                {auth().user?.email}
+              </>
+            }
+          />
         </Show>
+
         <For each={userOptions}>
           {(item) => <PopoverElement label={item.label} onClick={item.onClick} />}
         </For>

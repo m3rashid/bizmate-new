@@ -50,7 +50,7 @@ func formatValidatorError(valErrors validator.ValidationErrors) string {
 }
 
 func ValidateData[T any](validated *T) error {
-	validate := validator.New()
+	validate := validator.New(validator.WithRequiredStructEnabled())
 	if err := validate.Struct(validated); err != nil {
 		if validationErrors, ok := err.(validator.ValidationErrors); ok {
 			return errors.New(formatValidatorError(validationErrors))

@@ -1,5 +1,7 @@
-import { CreateWorkspace, WorkspaceList } from '@/components/workspaceCard';
+import { WorkspaceList } from '@/components/workspace/list';
+import { CreateWorkspace } from '@/components/workspace/create';
 import { PageContainer } from '@/components/global/pageContainer';
+import { WorkspaceInvites } from '@/components/workspace/invites';
 
 export default function Home() {
   return (
@@ -11,9 +13,7 @@ export default function Home() {
           <CreateWorkspace />
         </div>
 
-        <div class='m-1 flex h-full max-h-[500px] min-w-72 items-center justify-center overflow-hidden overflow-x-hidden rounded-lg bg-white p-4 shadow-lg ring-2 ring-gray-100 hover:overflow-auto hover:ring-primary sm:min-w-96 md:max-w-lg'>
-          {/* <WorkspaceInvites currentUserId={user?.userId} /> */}
-        </div>
+        <WorkspaceInvites />
       </div>
     </PageContainer>
   );

@@ -7,33 +7,28 @@ package repository
 
 import (
 	"context"
-
-	"github.com/google/uuid"
 )
 
 const addBarePermissionToUser = `-- name: AddBarePermissionToUser :exec
 INSERT INTO bare_permissions (
-	id,
 	user_id,
 	workspace_id,
 	object_type,
 	object_id,
 	level
-) VALUES ($1, $2, $3, $4, $5, $6)
+) VALUES ($1, $2, $3, $4, $5)
 `
 
 type AddBarePermissionToUserParams struct {
-	ID          int32           `json:"id"`
 	UserID      int32           `json:"user_id"`
 	WorkspaceID int32           `json:"workspace_id"`
 	ObjectType  ObjectType      `json:"object_type"`
-	ObjectID    uuid.UUID       `json:"object_id"`
+	ObjectID    *int32          `json:"object_id"`
 	Level       PermissionLevel `json:"level"`
 }
 
 func (q *Queries) AddBarePermissionToUser(ctx context.Context, arg AddBarePermissionToUserParams) error {
 	_, err := q.db.Exec(ctx, addBarePermissionToUser,
-		arg.ID,
 		arg.UserID,
 		arg.WorkspaceID,
 		arg.ObjectType,
@@ -88,7 +83,7 @@ type RemoveBarePermissionFromUserParams struct {
 	WorkspaceID int32           `json:"workspace_id"`
 	Level       PermissionLevel `json:"level"`
 	ObjectType  ObjectType      `json:"object_type"`
-	ObjectID    uuid.UUID       `json:"object_id"`
+	ObjectID    *int32          `json:"object_id"`
 }
 
 func (q *Queries) RemoveBarePermissionFromUser(ctx context.Context, arg RemoveBarePermissionFromUserParams) error {

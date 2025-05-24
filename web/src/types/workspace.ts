@@ -1,9 +1,7 @@
 import {
   type InferOutput,
   minLength,
-  minValue,
   nonEmpty,
-  number,
   object,
   pipe,
   string,
@@ -21,12 +19,19 @@ export type CreateWorkspaceData = InferOutput<typeof createWorkspaceSchema>;
 
 export const updateWorkspaceSchema = object({
   ...createWorkspaceSchema.entries,
-  id: pipe(number(), minValue(1)),
+  id: pipe(string(), nonEmpty()),
 });
 
 export type Workspace = InferOutput<typeof updateWorkspaceSchema> & {
-  slug: string;
   deleted: boolean;
   created_at: Date;
-  created_by_id: number;
+  created_by_id: string;
+};
+
+export type WorkspaceInvite = {
+  workspace_id: string;
+  workspace_name: string;
+  email: string;
+  status: number;
+  created_by_id: string;
 };

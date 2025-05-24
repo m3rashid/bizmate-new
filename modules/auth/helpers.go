@@ -27,7 +27,7 @@ type updateUserToWorkspaceBody struct {
 }
 
 type createWorkspaceBody struct {
-	Name        string `json:"name" validate:"required"`
+	Name        string `json:"name" validate:"required,min=3,max=15"`
 	Color       string `json:"color" validate:"required"`
 	Description string `json:"description"`
 }
@@ -55,8 +55,9 @@ type githubOauthEmail struct {
 	Verified bool   `json:"verified"`
 }
 
-func createUniqueWorkspaceSlug() string {
-	return ""
+type acceptOrRejectWorkspaceInviteReq struct {
+	WorkspaceID int32 `json:"workspaceId" validate:"required"`
+	Accepted    *bool `json:"accepted" validate:"required"`
 }
 
 func comparePassword(plain, hash string) bool {

@@ -12,12 +12,11 @@ const OAuthSuccess = lazy(() => import('@/routes/auth/success'));
 const OAuthFailure = lazy(() => import('@/routes/auth/failure'));
 
 // App routes
-const AppWrapper = lazy(() => import('@/routes/app/wrapper'));
+const AppWrapper = lazy(() => import('@/routes/workspace/wrapper'));
 
 // Workspace routes
-const WorkspaceHome = lazy(() => import('@/routes/app/workspace/home'));
-const ChooseWorkspace = lazy(() => import('@/routes/app/choose-workspace'));
-const WorkspaceIdWrapper = lazy(() => import('@/routes/app/workspace/wrapper'));
+const WorkspaceHome = lazy(() => import('@/routes/workspace/workspace/home'));
+const WorkspaceIdWrapper = lazy(() => import('@/routes/workspace/workspace/wrapper'));
 
 const NotFound = lazy(() => import('@/routes/notFound'));
 
@@ -35,10 +34,8 @@ export function AppRouter() {
         <Route path='/failure' component={OAuthFailure} />
       </Route>
 
-      <Route path='/app' component={AppWrapper}>
-        <Route path='/choose-workspace' component={ChooseWorkspace} />
-
-        <Route path='/:workspaceId' component={WorkspaceIdWrapper}>
+      <Route path='/workspace' component={AppWrapper}>
+        <Route path='/:workspaceSlug' component={WorkspaceIdWrapper}>
           <Route path='/' component={WorkspaceHome} />
         </Route>
       </Route>

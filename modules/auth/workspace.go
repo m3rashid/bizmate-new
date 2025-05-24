@@ -4,38 +4,52 @@ import (
 	"bizmate/repository"
 	"bizmate/utils"
 	"context"
-	"fmt"
 	"net/http"
 )
 
-func createWorkspace(ctx context.Context, ws repository.CreateWorkspaceParams) (repository.Workspace, error) {
+func createWorkspace(ctx context.Context, body repository.CreateWorkspaceParams) (int32, error) {
 	pgConn, err := utils.GetPostgresDB()
 	if err != nil {
-		return repository.Workspace{}, err
+		return 0, err
 	}
-
-	tx, err := pgConn.Begin(ctx)
-	if err != nil {
-		return repository.Workspace{}, err
-	}
-	defer tx.Rollback(ctx)
 
 	queries := repository.New(pgConn)
-	qtx := queries.WithTx(tx)
-
-	workspaceId, err := qtx.CreateWorkspace(ctx, ws)
+	tx, err := pgConn.Begin(ctx)
 	if err != nil {
-		return repository.Workspace{}, err
+		return 0, err
 	}
 
-	wsSlug := createUniqueWorkspaceSlug()
-	workspace, err := qtx.UpdateWorkspace(ctx, repository.UpdateWorkspaceParams{Slug: wsSlug, ID: workspaceId})
+	txQueries := queries.WithTx(tx)
+
+	workspaceId, err := txQueries.CreateWorkspace(ctx, body)
 	if err != nil {
-		return repository.Workspace{}, err
+		tx.Rollback(ctx)
+		return 0, err
 	}
 
-	tx.Commit(ctx)
-	return workspace, nil
+	if err := txQueries.AddUserToWorkspace(ctx, repository.AddUserToWorkspaceParams{
+		UserID:      body.CreatedByID,
+		WorkspaceID: workspaceId,
+	}); err != nil {
+		tx.Rollback(ctx)
+		return 0, err
+	}
+
+	if err := txQueries.AddBarePermissionToUser(ctx, repository.AddBarePermissionToUserParams{
+		WorkspaceID: workspaceId,
+		UserID:      body.CreatedByID,
+		ObjectType:  repository.WorkspaceObjectType,
+		Level:       repository.PermissionLevelAdmin,
+	}); err != nil {
+		tx.Rollback(ctx)
+		return 0, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
+	}
+
+	return workspaceId, nil
 }
 
 func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
@@ -51,21 +65,17 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workspace, err := createWorkspace(r.Context(), repository.CreateWorkspaceParams{
-		Slug:        "",
+	if _, err := createWorkspace(r.Context(), repository.CreateWorkspaceParams{
 		Name:        body.Name,
 		Color:       body.Color,
 		Description: &body.Description,
 		CreatedByID: user.UserId,
-	})
-	if err != nil {
-		fmt.Println(err)
-		http.Error(w, "Could not create workspace", http.StatusInternalServerError)
+	}); err != nil {
+		http.Error(w, "Failed to create workspace", http.StatusInternalServerError)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.Write(utils.ToJson(workspace))
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
@@ -96,4 +106,4 @@ func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func updateWorkspaceHandler(w http.ResponseWriter, r *http.Request) {}
+// func updateWorkspaceHandler(w http.ResponseWriter, r *http.Request) {}

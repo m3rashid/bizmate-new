@@ -1,7 +1,5 @@
 package repository
 
-import "github.com/google/uuid"
-
 type PermissionLevel int32
 
 const (
@@ -26,8 +24,8 @@ const (
 
 type SingleRolePermission struct {
 	ObjectType ObjectType      `json:"object_type" validate:"required"`
-	ObjectID   uuid.UUID       `json:"object_id"`
-	UserID     uuid.UUID       `json:"user_id"`
+	ObjectID   int32           `json:"object_id"`
+	UserID     int32           `json:"user_id"`
 	Level      PermissionLevel `json:"level" validate:"required"`
 }
 

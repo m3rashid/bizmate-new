@@ -1,18 +1,40 @@
-import { Workspace, CreateWorkspaceData } from '@/types/workspace';
-import { apiClient } from './base';
+import { useMutation, useQuery } from '@tanstack/solid-query';
 
-export async function getWorkspaces() {
-  try {
-    const res = await apiClient<Workspace[]>('/api/auth/user-workspaces');
-    return res ?? [];
-  } catch (err) {
-    return [];
-  }
+import { apiClient } from '@/api/base';
+import { queryClient, queryKeys } from '@/api/client';
+import { Workspace, CreateWorkspaceData, WorkspaceInvite } from '@/types/workspace';
+
+export function useGetWorkspacesQuery() {
+  return useQuery(() => ({
+    queryKey: [queryKeys.workspaces],
+    queryFn: () => apiClient<Workspace[]>('/api/auth/user-workspaces'),
+  }));
 }
 
-export async function createWorkspace(data: CreateWorkspaceData) {
-  try {
-    const res = await apiClient('/api/auth/create-workspace', { method: 'POST', body: data });
-    return res;
-  } catch (err) {}
+export function useCreateWorkspaceMutation() {
+  return useMutation(() => ({
+    mutationKey: [queryKeys.workspaces],
+    mutationFn: (data: CreateWorkspaceData) =>
+      apiClient('/api/auth/create-workspace', { method: 'POST', body: data, noJsonParse: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [queryKeys.workspaces] });
+    },
+  }));
+}
+
+export function useGetWorkspaceInvitesQuery() {
+  return useQuery(() => ({
+    queryKey: [queryKeys.workspaceInvites],
+    queryFn: () => apiClient<WorkspaceInvite[]>('/api/auth/workspace-invites'),
+  }));
+}
+
+export function useAcceptOrRejectWorkspaceInviteMutation() {
+  return useMutation(() => ({
+    mutationKey: [queryKeys.workspaceInvites],
+    mutationFn: async (data: { accepted: boolean; workspaceId: string }) => {
+      const res = await apiClient('/api/auth/accept-reject-workspace-invite', { body: data });
+      console.log(res);
+    },
+  }));
 }

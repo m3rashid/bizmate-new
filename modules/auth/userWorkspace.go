@@ -2,6 +2,7 @@ package auth
 
 import (
 	"bizmate/repository"
+	"bizmate/transformers"
 	"bizmate/utils"
 	"net/http"
 )
@@ -38,8 +39,14 @@ func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	formatted, err := transformers.TransformWorkspaces(workspaces)
+	if err != nil {
+		http.Error(w, "Internal server Error", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	w.Write(utils.ToJson(workspaces))
+	w.Write(utils.ToJson(formatted))
 }
 
 func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {

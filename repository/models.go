@@ -5,14 +5,13 @@
 package repository
 
 import (
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type BarePermission struct {
 	ID          int32           `json:"id"`
 	ObjectType  ObjectType      `json:"object_type"`
-	ObjectID    uuid.UUID       `json:"object_id"`
+	ObjectID    *int32          `json:"object_id"`
 	UserID      int32           `json:"user_id"`
 	WorkspaceID int32           `json:"workspace_id"`
 	Level       PermissionLevel `json:"level"`
@@ -77,7 +76,6 @@ type UsersWorkspacesRelation struct {
 type Workspace struct {
 	ID          int32              `json:"id"`
 	Name        string             `json:"name"`
-	Slug        string             `json:"slug"`
 	Description *string            `json:"description"`
 	Color       string             `json:"color"`
 	Deleted     *bool              `json:"deleted"`

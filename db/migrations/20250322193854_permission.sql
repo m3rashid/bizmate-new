@@ -3,9 +3,9 @@
 CREATE TABLE IF NOT EXISTS bare_permissions (
 	id SERIAL PRIMARY KEY,
 	object_type VARCHAR(50) NOT NULL,
-	object_id SERIAL,
-	user_id SERIAL NOT NULL,
-	workspace_id SERIAL NOT NULL,
+	object_id INTEGER,
+	user_id INTEGER NOT NULL,
+	workspace_id INTEGER NOT NULL,
 	level INTEGER NOT NULL DEFAULT 1 -- 1=none, 2=read, 4=write, 8=delete, 16=admin
 );
 
@@ -14,15 +14,15 @@ CREATE TABLE IF NOT EXISTS roles (
 	name VARCHAR(50) NOT NULL,
 	description VARCHAR(500),
 	permissions JSONB NOT NULL DEFAULT '[]'::JSONB,
-	workspace_id SERIAL NOT NULL,
+	workspace_id INTEGER NOT NULL,
 	created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-	created_by_id SERIAL NOT NULL
+	created_by_id INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS roles_users_relation (
-	role_id SERIAL NOT NULL,
-	user_id SERIAL NOT NULL,
-	workspace_id SERIAL NOT NULL,
+	role_id INTEGER NOT NULL,
+	user_id INTEGER NOT NULL,
+	workspace_id INTEGER NOT NULL,
 	PRIMARY KEY (role_id, user_id, workspace_id)
 );
 
