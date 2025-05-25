@@ -2,7 +2,6 @@ import { children, JSXElement, Match, Show, Switch } from 'solid-js';
 
 import { BrandLogo } from '@/components/ui/brandLogo';
 import { LoginWithGithub, LoginWithGoogle } from '@/components/auth/oauthLoginButtons';
-import { Transition } from 'solid-transition-group';
 
 const bottomLinkClass = 'select-none text-sm hover:text-linkactive visited:text-linkvisited';
 

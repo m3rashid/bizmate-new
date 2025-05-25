@@ -2,7 +2,7 @@ import { createSignal, JSX, JSXElement, splitProps } from 'solid-js';
 
 import { cn } from '@/utils/style';
 
-export interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps<T> extends JSX.InputHTMLAttributes<T> {
   label?: string;
   errorText?: string;
   labelClass?: string;
@@ -11,7 +11,7 @@ export interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
   iconAfter?: JSXElement;
 }
 
-export function Input(props: InputProps) {
+export function Input(props: InputProps<HTMLInputElement>) {
   const [local, inputProps] = splitProps(props, [
     'label',
     'errorText',

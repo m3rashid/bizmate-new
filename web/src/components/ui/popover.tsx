@@ -11,7 +11,6 @@ import {
 import { Portal } from 'solid-js/web';
 
 import { cn } from '@/utils/style';
-import { Transition } from 'solid-transition-group';
 
 type Alignment = 'start' | 'center' | 'end';
 type Position = 'top' | 'right' | 'bottom' | 'left';
@@ -145,23 +144,21 @@ export function Popover(popoverProps: PopoverProps) {
   });
 
   return (
-    <Transition>
-      <Show when={open()}>
-        <Portal>
-          <div
-            ref={popoverRef}
-            onClick={(e) => e.stopPropagation()}
-            class={cn('pointer-events-none', props.class)}
-            style={{
-              position: 'absolute',
-              top: `${calculatedPosition().top}px`,
-              left: `${calculatedPosition().left}px`,
-            }}
-          >
-            {c()}
-          </div>
-        </Portal>
-      </Show>
-    </Transition>
+    <Show when={open()}>
+      <Portal>
+        <div
+          ref={popoverRef}
+          onClick={(e) => e.stopPropagation()}
+          class={cn('pointer-events-none', props.class)}
+          style={{
+            position: 'absolute',
+            top: `${calculatedPosition().top}px`,
+            left: `${calculatedPosition().left}px`,
+          }}
+        >
+          {c()}
+        </div>
+      </Portal>
+    </Show>
   );
 }

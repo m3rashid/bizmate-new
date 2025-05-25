@@ -3,7 +3,7 @@ import { splitProps } from 'solid-js';
 import { cn } from '@/utils/style';
 import { type InputProps } from '@/components/ui/input';
 
-export function TextAreaInput(props: InputProps) {
+export function TextAreaInput(props: InputProps<HTMLTextAreaElement>) {
   const [local, inputProps] = splitProps(props, [
     'label',
     'errorText',

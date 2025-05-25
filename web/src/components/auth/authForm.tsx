@@ -3,7 +3,6 @@ import { toast } from 'solid-sonner';
 import Eye from 'lucide-solid/icons/eye';
 import { createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { Transition } from 'solid-transition-group';
 import EyeClosed from 'lucide-solid/icons/eye-closed';
 
 import { Input } from '@/components/ui/input';
@@ -41,9 +40,16 @@ export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>;
           ? await loginUser(res.output.email, res.output.password)
           : await registerUser(res.output.email, res.output.password, (res.output as any).name);
 
-      if (success) navigate(props.next, { replace: true });
+      if (success) {
+        props.type === 'login'
+          ? toast.success('Welcome', { description: 'You are logged in' })
+          : toast.success('You account was created');
+        navigate(props.next, { replace: true });
+      }
     } catch (err: any) {
-      console.error(err);
+      props.type === 'login'
+        ? toast.error('Could not log you in', { description: 'Please try again later' })
+        : toast.error('Could not create your account', { description: 'Please try again later' });
     } finally {
       setLoading(false);
     }
@@ -51,17 +57,15 @@ export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>;
 
   return (
     <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
-      <Transition>
-        <Show when={props.type === 'register'}>
-          <Input
-            type='text'
-            name='name'
-            label='Name'
-            placeholder='John Doe'
-            errorText={errors()?.name}
-          />
-        </Show>
-      </Transition>
+      <Show when={props.type === 'register'}>
+        <Input
+          type='text'
+          name='name'
+          label='Name'
+          placeholder='John Doe'
+          errorText={errors()?.name}
+        />
+      </Show>
 
       <Input
         type='email'

@@ -1,3 +1,4 @@
+import { toast } from 'solid-sonner';
 import User from 'lucide-solid/icons/user';
 import { JSXElement, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
@@ -59,7 +60,13 @@ function Avatar() {
           />
         </Show>
 
-        <PopoverElement label='Logout' onClick={logout} />
+        <PopoverElement
+          label='Logout'
+          onClick={() => {
+            logout();
+            toast.success('Logged out successfully');
+          }}
+        />
 
         <Show when={params.workspaceSlug}>
           <PopoverElement

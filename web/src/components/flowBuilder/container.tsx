@@ -1,5 +1,4 @@
 import { Node } from 'solid-flow';
-import { Transition } from 'solid-transition-group';
 import { children, For, JSXElement, Show } from 'solid-js';
 
 import { Button } from '@/components/ui/button';
@@ -64,14 +63,12 @@ export function FlowBuilderContainer(props: Readonly<{ children: JSXElement }>) 
         </div>
 
         {/* rigth sidebar */}
-        <Transition>
-          <Show when={activeNode()}>
-            <div class='rounded-tl-md bg-white min-w-80 py-2'>
-              <h2 class='px-2 text-lg font-semibold'>Node Details</h2>
-              <div class='px-2 overflow-y-auto'></div>
-            </div>
-          </Show>
-        </Transition>
+        <Show when={activeNode()}>
+          <div class='rounded-tl-md bg-white min-w-80 py-2'>
+            <h2 class='px-2 text-lg font-semibold'>Node Details</h2>
+            <div class='px-2 overflow-y-auto'></div>
+          </div>
+        </Show>
       </div>
     </main>
   );

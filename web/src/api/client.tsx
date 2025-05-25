@@ -21,6 +21,6 @@ export const queryKeys = {
   workspaceDashboard: 'workspaceDashboard',
 } as const;
 
-export function GlobalApiWrapper(props: Readonly<{ children: JSXElement }>) {
+export function ApiWrapper(props: Readonly<{ children: JSXElement }>) {
   return <QueryClientProvider client={queryClient}>{props.children}</QueryClientProvider>;
 }
