@@ -1,20 +1,14 @@
 import User from 'lucide-solid/icons/user';
-import { For, JSXElement, Show } from 'solid-js';
+import { JSXElement, Show } from 'solid-js';
+import { useNavigate, useParams } from '@solidjs/router';
 
 import { cn } from '@/utils/style';
 import { auth, logout } from '@/stores/auth';
 import { Popover } from '@/components/ui/popover';
 import { AppLogo } from '@/components/ui/brandLogo';
+import { WorkspaceSelector } from '../workspace/selector';
 
-interface UserOption {
-  label: JSXElement;
-  onClick?: () => void;
-}
-
-const userOptions: Array<UserOption> = [
-  { label: 'Change Workspace', onClick: () => {} },
-  { label: 'Logout', onClick: logout },
-];
+type UserOption = { label: JSXElement; onClick?: () => void };
 
 function PopoverElement(props: Readonly<UserOption>) {
   return (
@@ -33,10 +27,15 @@ function PopoverElement(props: Readonly<UserOption>) {
 }
 
 function Avatar() {
+  const params = useParams();
+  const navigate = useNavigate();
+
   let triggerRef: HTMLDivElement | undefined;
 
   return (
-    <>
+    <div class='flex items-center justify-center gap-2'>
+      <WorkspaceSelector />
+
       <div
         ref={triggerRef}
         class='size-8 rounded-full cursor-pointer flex items-center justify-center bg-primary p-1.5 border border-gray-800'
@@ -60,11 +59,16 @@ function Avatar() {
           />
         </Show>
 
-        <For each={userOptions}>
-          {(item) => <PopoverElement label={item.label} onClick={item.onClick} />}
-        </For>
+        <PopoverElement label='Logout' onClick={logout} />
+
+        <Show when={params.workspaceSlug}>
+          <PopoverElement
+            label='Workspace Settings'
+            onClick={() => navigate(`/${params.workspaceSlug}/settings`)}
+          />
+        </Show>
       </Popover>
-    </>
+    </div>
   );
 }
 

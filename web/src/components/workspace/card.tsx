@@ -21,7 +21,7 @@ export function WorkspaceCard(props: Readonly<{ workspace: Workspace }>) {
   const navigate = useNavigate();
 
   function handleSelectWorkspace() {
-    navigate(`/workspace/${props.workspace.id}`);
+    navigate(`/${props.workspace.id}`);
   }
 
   return (

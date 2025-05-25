@@ -3,14 +3,15 @@ import { toast } from 'solid-sonner';
 import Eye from 'lucide-solid/icons/eye';
 import { createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
+import { Transition } from 'solid-transition-group';
 import EyeClosed from 'lucide-solid/icons/eye-closed';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { AuthType } from '@/components/auth/container';
 import { loginUser, registerUser } from '@/stores/auth';
-import { LoginData, loginSchema, RegisterData, registerSchema } from '@/components/auth/validators';
 import { formatValidationIssues } from '@/utils/validator';
+import { LoginData, loginSchema, RegisterData, registerSchema } from '@/components/auth/validators';
 
 export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>; next: string }) {
   const navigate = useNavigate();
@@ -50,15 +51,17 @@ export function AuthForm(props: { type: Extract<AuthType, 'login' | 'register'>;
 
   return (
     <form onSubmit={handleSubmit} class='flex flex-col gap-4 mb-4'>
-      <Show when={props.type === 'register'}>
-        <Input
-          type='text'
-          name='name'
-          label='Name'
-          placeholder='John Doe'
-          errorText={errors()?.name}
-        />
-      </Show>
+      <Transition>
+        <Show when={props.type === 'register'}>
+          <Input
+            type='text'
+            name='name'
+            label='Name'
+            placeholder='John Doe'
+            errorText={errors()?.name}
+          />
+        </Show>
+      </Transition>
 
       <Input
         type='email'

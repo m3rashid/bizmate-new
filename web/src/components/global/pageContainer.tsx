@@ -15,7 +15,7 @@ export function PageContainer(props: { children: JSXElement }) {
   return (
     <>
       <Header />
-      <main class='px-2 sm:px-4'>{ch()}</main>
+      {ch()}
     </>
   );
 }

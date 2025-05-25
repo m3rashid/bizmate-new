@@ -1,4 +1,4 @@
-import { JSX } from 'solid-js';
+import { children, JSX } from 'solid-js';
 
 import { cn } from '@/utils/style';
 
@@ -17,6 +17,7 @@ export function Image(props: ImageProps) {
 
 export type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & { text?: string };
 export function Link(props: LinkProps) {
+  const ch = children(() => props.children);
   return (
     <a
       {...props}
@@ -25,7 +26,7 @@ export function Link(props: LinkProps) {
         props.class
       )}
     >
-      {props.text || props.children}
+      {props.text || ch()}
     </a>
   );
 }

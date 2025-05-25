@@ -17,9 +17,8 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
       e.preventDefault();
       const formData = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
       const data = parse(createWorkspaceSchema, formData);
-      const res = await wsMutation.mutateAsync(data);
+      await wsMutation.mutateAsync(data);
       props.closeModal();
-      console.log(res);
     } catch (err) {
       console.error(err);
     }

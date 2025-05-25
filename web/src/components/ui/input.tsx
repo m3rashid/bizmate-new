@@ -1,14 +1,14 @@
-import { createSignal, JSX, splitProps } from 'solid-js';
+import { createSignal, JSX, JSXElement, splitProps } from 'solid-js';
 
 import { cn } from '@/utils/style';
 
-export interface InputProps extends JSX.InputHTMLAttributes<any> {
+export interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   errorText?: string;
   labelClass?: string;
   descriptionText?: string;
-  iconBefore?: JSX.Element;
-  iconAfter?: JSX.Element;
+  iconBefore?: JSXElement;
+  iconAfter?: JSXElement;
 }
 
 export function Input(props: InputProps) {

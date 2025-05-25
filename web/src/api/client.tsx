@@ -1,4 +1,4 @@
-import { JSX } from 'solid-js';
+import { JSXElement } from 'solid-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 
 export const queryClient = new QueryClient({
@@ -21,6 +21,6 @@ export const queryKeys = {
   workspaceDashboard: 'workspaceDashboard',
 } as const;
 
-export function GlobalApiWrapper(props: Readonly<{ children: JSX.Element }>) {
+export function GlobalApiWrapper(props: Readonly<{ children: JSXElement }>) {
   return <QueryClientProvider client={queryClient}>{props.children}</QueryClientProvider>;
 }

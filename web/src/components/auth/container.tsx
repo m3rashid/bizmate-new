@@ -2,13 +2,14 @@ import { children, JSXElement, Match, Show, Switch } from 'solid-js';
 
 import { BrandLogo } from '@/components/ui/brandLogo';
 import { LoginWithGithub, LoginWithGoogle } from '@/components/auth/oauthLoginButtons';
+import { Transition } from 'solid-transition-group';
 
-const bottomLinkClass = 'text-sm hover:text-linkactive visited:text-linkvisited';
+const bottomLinkClass = 'select-none text-sm hover:text-linkactive visited:text-linkvisited';
 
 export type AuthType = 'login' | 'register' | 'forgotPassword' | 'resetPassword';
 
 export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
-  const c = children(() => props.children);
+  const ch = children(() => props.children);
 
   return (
     <div class='w-full min-w-80 max-w-96 shadow-md border border-gray-100 rounded-lg p-6 relative px-6 pb-12 pt-[90px] bg-white'>
@@ -17,7 +18,7 @@ export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
         {props.type === 'login' ? 'Login to Continue' : 'Register to get Started'}
       </h2>
 
-      {c()}
+      {ch()}
 
       <div class='flex flex-col items-center justify-center gap-1.5'>
         <Switch>

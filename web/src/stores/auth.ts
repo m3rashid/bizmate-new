@@ -37,6 +37,7 @@ export async function loginUser(email: string, password: string) {
       requireAuth: false,
       body: { email, password },
     });
+    if (!res) throw new Error('Error in logging into your account');
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('Welcome', { description: 'You are logged in' });
@@ -74,6 +75,7 @@ export async function registerUser(email: string, password: string, name: string
       requireAuth: false,
       body: { email, password, name },
     });
+    if (!res) throw new Error('Error in registering your account');
     localStorage.setItem('token', res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     toast.success('You account was created');

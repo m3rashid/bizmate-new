@@ -7,7 +7,7 @@ interface ApiClientOptions {
   noJsonParse?: boolean;
 }
 
-export const baseUrl = import.meta.env.DEV ? 'http://localhost:4000' : '';
+export const baseUrl = import.meta.env.DEV ? 'http://localhost:4000' : 'http://localhost:4000';
 
 export async function apiClient<T = unknown>(endpoint: string, options?: ApiClientOptions) {
   const token = localStorage.getItem('token');
