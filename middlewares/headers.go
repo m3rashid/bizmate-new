@@ -18,7 +18,7 @@ var allowedProdOrigins = []string{
 	"https://bizmate.m3rashid.in",
 }
 
-func corsMiddleware(next http.Handler) http.Handler {
+func responseHeadersMiddleware(next http.Handler) http.Handler {
 	var allowedOrigins []string
 	if *utils.Env.IsProduction {
 		allowedOrigins = allowedProdOrigins
@@ -27,6 +27,12 @@ func corsMiddleware(next http.Handler) http.Handler {
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Del("X-Powered-By")
+
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("X-XSS-Protection", "1; mode=block")
+
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set(
@@ -35,6 +41,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 		)
 
 		origin := r.Header.Get("Origin")
+
 		if slices.Contains(allowedOrigins, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 		} else {

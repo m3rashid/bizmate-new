@@ -9,7 +9,7 @@ export function WorkspaceSelector() {
 
   return (
     <Switch>
-      <Match when={wsQuery.isSuccess}>
+      <Match when={wsQuery.isSuccess && (wsQuery.data || []).length > 1}>
         <WorkspaceSelectorRenderer wss={wsQuery.data as Workspace[]} />
       </Match>
     </Switch>
@@ -22,7 +22,10 @@ function WorkspaceSelectorRenderer(props: Readonly<{ wss: Workspace[] }>) {
   const location = useLocation();
 
   function onOptionChange(e: Event & { target: HTMLSelectElement }) {
-    const nextPath = location.pathname.replace(`/${params.workspaceSlug}`, `/${e.target.value}`);
+    const nextPath = location.pathname.replace(
+      `/${params.workspaceSlug}`,
+      `/${e.target.value}`
+    );
     navigate(nextPath, { replace: true });
   }
 
@@ -31,11 +34,14 @@ function WorkspaceSelectorRenderer(props: Readonly<{ wss: Workspace[] }>) {
 
   return (
     <select
+      title='Change Workspace'
       value={currentWs.id}
       onChange={onOptionChange}
       class='border border-gray-300 rounded-md px-3 py-1 outline-0'
     >
-      <For each={props.wss}>{(ws) => <option value={ws.id}>{ws.name}</option>}</For>
+      <For each={props.wss}>
+        {(ws) => <option value={ws.id}>{ws.name}</option>}
+      </For>
     </select>
   );
 }

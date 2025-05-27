@@ -15,7 +15,7 @@ func createStack(middlewares ...Middleware) Middleware {
 }
 
 var Stack = createStack(
-	corsMiddleware,
+	responseHeadersMiddleware,
 	logingMiddleware,
 	globalErrorHandlerMiddleware,
 )

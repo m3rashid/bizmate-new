@@ -18,7 +18,7 @@ func main() {
 	apiRouter.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupRoute()))
 	apiRouter.Handle("/api/auth/", http.StripPrefix("/api/auth", auth.SetupRoute()))
 
-	PORT := ":" + utils.Env.Port
+	PORT := "0.0.0.0:" + utils.Env.Port
 	server := http.Server{
 		Addr:    PORT,
 		Handler: middlewares.Stack(apiRouter),

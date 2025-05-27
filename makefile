@@ -1,6 +1,6 @@
 include $(PWD)/.env.local
 
-.PHONY: build dev up down gen clean new-migration migrate-up migrate-down
+.PHONY: build gen clean new-migration migrate-up migrate-down
 
 build:
 	@echo "Building web app"
@@ -8,11 +8,7 @@ build:
 	@command go mod tidy
 	@echo ""
 	@echo "Building bizmate server"
-	(rm -rf bin/bizmate || true) && go build -o bin/bizmate .
-
-dev:
-	make up
-	air
+	(rm -rf bin/bizmate || true) && go build -o bin/bizmate 
 
 gen:
 	sqlc generate

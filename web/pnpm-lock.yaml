@@ -20,9 +20,6 @@ importers:
       lucide-solid:
         specifier: ^0.511.0
         version: 0.511.0(solid-js@1.9.7)
-      solid-flow:
-        specifier: ^1.0.4
-        version: 1.0.4
       solid-js:
         specifier: ^1.9.7
         version: 1.9.7
@@ -855,9 +852,6 @@ packages:
   seroval@1.3.1:
     resolution: {integrity: sha512-F+T9EQPdLzgdewgxnBh4mSc+vde+EOkU6dC9BDuu/bfGb+UyUlqM6t8znFCTPQSuai/ZcfFg0gu79h+bVW2O0w==}
     engines: {node: '>=10'}
-
-  solid-flow@1.0.4:
-    resolution: {integrity: sha512-PBCKHleO/nt7OjcRR9pSKH1rgliOimdyJHFcQd5w0V4DT/4lM8C9yEnDy9QLwyhivymkArPhaQA7pkndV8UN8A==}
 
   solid-js@1.9.7:
     resolution: {integrity: sha512-/saTKi8iWEM233n5OSi1YHCCuh66ZIQ7aK2hsToPe4tqGm7qAejU1SwNuTPivbWAYq7SjuHVVYxxuZQNRbICiw==}
@@ -1695,10 +1689,6 @@ snapshots:
       seroval: 1.3.1
 
   seroval@1.3.1: {}
-
-  solid-flow@1.0.4:
-    dependencies:
-      solid-js: 1.9.7
 
   solid-js@1.9.7:
     dependencies:
