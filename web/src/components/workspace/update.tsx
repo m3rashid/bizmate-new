@@ -145,8 +145,8 @@ export function UpdateWorkspace() {
     <div class='min-h-screen p-4 bg-pagebg'>
       <div class='max-w-2xl mx-auto'>
         {workspace() ? (
-          <div class='bg-white shadow-sm border rounded-lg overflow-hidden border-bordercolor'>
-            <div class='px-6 py-4 border-b bg-primary border-bordercolor'>
+          <div class='bg-white shadow-sm border rounded-md overflow-hidden border-bordercolor'>
+            <div class='px-6 py-2 border-b bg-primary border-bordercolor'>
               <div class='flex items-center justify-between'>
                 <div class='flex items-center gap-3'>
                   <Settings2 class='w-5 h-5 text-white' />
@@ -165,14 +165,14 @@ export function UpdateWorkspace() {
                     <button
                       title='Cancel'
                       onClick={() => setIsEditing(false)}
-                      class='p-2 text-white/80 hover:text-white hover:bg-white/20 rounded transition-all duration-200'
+                      class='p-2 cursor-pointer text-white/80 hover:text-white hover:bg-white/20 rounded transition-all duration-200'
                     >
                       <XIcon class='w-4 h-4' />
                     </button>
                     <button
-                      onClick={handleHeaderSave}
-                      class='p-2 text-white hover:bg-white/20 rounded transition-all duration-200'
                       title='Save'
+                      onClick={handleHeaderSave}
+                      class='p-2 cursor-pointer text-white hover:bg-white/20 rounded transition-all duration-200'
                     >
                       <CheckIcon class='w-4 h-4' />
                     </button>
@@ -181,7 +181,7 @@ export function UpdateWorkspace() {
                   <button
                     title='Edit'
                     onClick={() => setIsEditing(true)}
-                    class='p-2 text-white/80 hover:text-white hover:bg-white/20 rounded transition-all duration-200'
+                    class='p-2  cursor-pointer text-white/80 hover:text-white hover:bg-white/20 rounded transition-all duration-200'
                   >
                     <PencilIcon class='w-4 h-4' />
                   </button>

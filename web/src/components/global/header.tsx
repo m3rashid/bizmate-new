@@ -70,6 +70,10 @@ function Avatar() {
 
         <Show when={params.workspaceSlug}>
           <PopoverElement
+            label='Flow Builder'
+            onClick={() => navigate(`/${params.workspaceSlug}/flow-builder`)}
+          />
+          <PopoverElement
             label='Workspace Settings'
             onClick={() => navigate(`/${params.workspaceSlug}/settings`)}
           />
