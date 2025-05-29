@@ -1,37 +1,32 @@
-import { For, onMount, onCleanup, createSignal } from 'solid-js';
-import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
-import { flowBuilderStore, nodeTemplates } from '@/stores/flowBuilder';
-import {
-  FlowNode as FlowNodeComponent,
-  getDragOffset,
-  clearDragOffset,
-} from './FlowNode';
-import { EdgeRenderer } from './EdgeRenderer';
-import { NodeType, Position } from '@/types/flowBuilder';
-import { cn } from '@/utils/style';
+import { For, onMount, onCleanup, createSignal } from "solid-js";
+import { createDroppable, useDragDropContext } from "@thisbeyond/solid-dnd";
+import { flowBuilderStore, nodeTemplates } from "@/stores/flowBuilder";
+import { FlowNode as FlowNodeComponent, getDragOffset, clearDragOffset } from "./FlowNode";
+import { EdgeRenderer } from "./EdgeRenderer";
+import { NodeType, Position } from "@/types/flowBuilder";
+import { cn } from "@/utils/style";
 
-// Connection Line Component
-function ConnectionLine(props: {
-  startNode: { nodeId: string; handle?: string };
-  mousePosition: Position;
-  canvasOffset: Position;
-}) {
-  const startNode = flowBuilderStore.nodes.find(
-    (n) => n.id === props.startNode.nodeId
-  );
+function ConnectionLine(
+  props: Readonly<{
+    canvasOffset: Position;
+    mousePosition: Position;
+    startNode: { nodeId: string; handle?: string };
+  }>
+) {
+  const startNode = flowBuilderStore.nodes.find((n) => n.id === props.startNode.nodeId);
   if (!startNode) return null;
 
   // Calculate start position based on handle
   let startX = startNode.position.x;
   let startY = startNode.position.y;
 
-  if (props.startNode.handle === 'true') {
+  if (props.startNode.handle === "true") {
     startX = startNode.position.x - startNode.size.width / 4;
     startY = startNode.position.y + startNode.size.height / 2;
-  } else if (props.startNode.handle === 'false') {
+  } else if (props.startNode.handle === "false") {
     startX = startNode.position.x + startNode.size.width / 4;
     startY = startNode.position.y + startNode.size.height / 2;
-  } else if (startNode.type !== 'start') {
+  } else if (startNode.type !== "start") {
     // Input handle (top)
     startY = startNode.position.y - startNode.size.height / 2;
   } else {
@@ -44,34 +39,21 @@ function ConnectionLine(props: {
   const adjustedStartY = startY + props.canvasOffset.y;
 
   const strokeColor =
-    props.startNode.handle === 'true'
-      ? '#10b981'
-      : props.startNode.handle === 'false'
-      ? '#ef4444'
-      : '#6b7280';
+    props.startNode.handle === "true" ? "#10b981" : props.startNode.handle === "false" ? "#ef4444" : "#6b7280";
 
   return (
-    <svg
-      class='absolute inset-0 pointer-events-none'
-      style={{ 'z-index': 1000 }}
-    >
+    <svg class="absolute inset-0 pointer-events-none" style={{ "z-index": 1000 }}>
       <line
+        opacity="0.7"
+        stroke-width="2"
+        stroke-dasharray="5,5"
         x1={adjustedStartX}
         y1={adjustedStartY}
+        stroke={strokeColor}
         x2={props.mousePosition.x}
         y2={props.mousePosition.y}
-        stroke={strokeColor}
-        stroke-width='2'
-        stroke-dasharray='5,5'
-        opacity='0.7'
       />
-      <circle
-        cx={props.mousePosition.x}
-        cy={props.mousePosition.y}
-        r='4'
-        fill={strokeColor}
-        opacity='0.7'
-      />
+      <circle cx={props.mousePosition.x} cy={props.mousePosition.y} r="4" fill={strokeColor} opacity="0.7" />
     </svg>
   );
 }
@@ -81,17 +63,11 @@ export function FlowCanvas() {
   const [isDragging, setIsDragging] = createSignal(false);
   const [dragStart, setDragStart] = createSignal({ x: 0, y: 0 });
   const [hasDragged, setHasDragged] = createSignal(false);
-  const [lastMousePosition, setLastMousePosition] = createSignal({
-    x: 0,
-    y: 0,
-  });
-  const [connectionMousePos, setConnectionMousePos] = createSignal({
-    x: 0,
-    y: 0,
-  });
+  const [lastMousePosition, setLastMousePosition] = createSignal({ x: 0, y: 0 });
+  const [connectionMousePos, setConnectionMousePos] = createSignal({ x: 0, y: 0 });
 
   let canvasRef: HTMLDivElement | undefined;
-  const droppable = createDroppable('canvas');
+  const droppable = createDroppable("canvas");
   const [, { onDragEnd }] = useDragDropContext()!;
 
   // Track mouse position for drop calculations and connections
@@ -101,10 +77,7 @@ export function FlowCanvas() {
     // Update connection line position if connecting
     if (flowBuilderStore.isConnecting && canvasRef) {
       const rect = canvasRef.getBoundingClientRect();
-      setConnectionMousePos({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
+      setConnectionMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     }
 
     if (isDragging()) {
@@ -112,16 +85,11 @@ export function FlowCanvas() {
       const deltaY = e.clientY - dragStart().y;
 
       // Mark that we've actually dragged if movement is significant
-      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
-        setHasDragged(true);
-      }
+      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) setHasDragged(true);
 
       const currentOffset = canvasOffset();
 
-      setCanvasOffset({
-        x: currentOffset.x + deltaX,
-        y: currentOffset.y + deltaY,
-      });
+      setCanvasOffset({ x: currentOffset.x + deltaX, y: currentOffset.y + deltaY });
 
       setDragStart({ x: e.clientX, y: e.clientY });
     }
@@ -141,10 +109,7 @@ export function FlowCanvas() {
       setIsDragging(false);
 
       // If we didn't actually drag and clicked on the canvas, clear the selection
-      if (!hasDragged() && e.target === canvasRef) {
-        flowBuilderStore.clearSelection();
-      }
-
+      if (!hasDragged() && e.target === canvasRef) flowBuilderStore.clearSelection();
       setHasDragged(false);
     }
   };
@@ -162,10 +127,10 @@ export function FlowCanvas() {
     // Check if click is on canvas or background elements (not on nodes or UI elements)
     const isEmptyCanvasClick =
       target === canvasRef ||
-      target.classList.contains('canvas-background') ||
-      target.classList.contains('canvas-grid') ||
-      target.classList.contains('canvas-content') ||
-      target.classList.contains('canvas-instructions');
+      target.classList.contains("canvas-background") ||
+      target.classList.contains("canvas-grid") ||
+      target.classList.contains("canvas-content") ||
+      target.classList.contains("canvas-instructions");
 
     if (isEmptyCanvasClick) {
       // Cancel any active connection
@@ -180,13 +145,13 @@ export function FlowCanvas() {
   };
 
   onMount(() => {
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
   });
 
   onCleanup(() => {
-    document.removeEventListener('mousemove', handleMouseMove);
-    document.removeEventListener('mouseup', handleMouseUp);
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
   });
 
   // Handle drop events - support both new nodes and existing node repositioning
@@ -194,18 +159,16 @@ export function FlowCanvas() {
     const { draggable, droppable: drop } = event;
 
     // Only handle drops on this canvas
-    if (!canvasRef || !draggable?.id || !drop || drop.id !== 'canvas') {
-      return;
-    }
+    if (!canvasRef || !draggable?.id || !drop || drop.id !== "canvas") return;
 
     const dragId = draggable.id as string;
     const rect = canvasRef.getBoundingClientRect();
     const offset = canvasOffset();
     const mousePos = lastMousePosition();
 
-    if (dragId.startsWith('node-')) {
+    if (dragId.startsWith("node-")) {
       // Moving an existing node - account for drag offset and center positioning
-      const nodeId = dragId.replace('node-', '');
+      const nodeId = dragId.replace("node-", "");
       const dragOffset = getDragOffset(dragId);
       const node = flowBuilderStore.nodes.find((n) => n.id === nodeId);
 
@@ -214,18 +177,8 @@ export function FlowCanvas() {
         // 1. Where the user clicked on the node (dragOffset)
         // 2. Center-based positioning (node uses center coordinates)
         const position: Position = {
-          x:
-            mousePos.x -
-            rect.left -
-            offset.x -
-            dragOffset.x +
-            node.size.width / 2,
-          y:
-            mousePos.y -
-            rect.top -
-            offset.y -
-            dragOffset.y +
-            node.size.height / 2,
+          x: mousePos.x - rect.left - offset.x - dragOffset.x + node.size.width / 2,
+          y: mousePos.y - rect.top - offset.y - dragOffset.y + node.size.height / 2,
         };
 
         flowBuilderStore.moveNode(nodeId, position);
@@ -251,99 +204,77 @@ export function FlowCanvas() {
   });
 
   return (
-    <div class='h-full w-full relative overflow-hidden bg-gray-100'>
+    <div class="h-full w-full relative overflow-hidden bg-gray-100">
       <div
         ref={(el) => {
           canvasRef = el;
           droppable(el);
         }}
-        class={cn(
-          'h-full w-full relative canvas-background border-2 border-dashed',
-          isDragging() ? 'cursor-grabbing' : 'cursor-grab',
-          droppable.isActiveDroppable
-            ? 'bg-blue-50 border-blue-300'
-            : 'border-gray-300'
-        )}
-        onMouseDown={handleMouseDown}
         onWheel={handleWheel}
         onClick={handleCanvasClick}
+        onMouseDown={handleMouseDown}
+        class={cn(
+          "h-full w-full relative canvas-background border-2 border-dashed",
+          isDragging() ? "cursor-grabbing" : "cursor-grab",
+          droppable.isActiveDroppable ? "bg-blue-50 border-blue-300" : "border-gray-300"
+        )}
       >
         {/* Grid Background */}
         <div
-          class='absolute inset-0 opacity-20 canvas-grid'
+          class="absolute inset-0 opacity-20 canvas-grid"
           style={{
-            'background-image': `
-              linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-              linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
-            `,
-            'background-size': '20px 20px',
-            transform: `translate(${canvasOffset().x % 20}px, ${
-              canvasOffset().y % 20
-            }px)`,
+            "background-image":
+              "linear-gradient(to right, #e5e7eb 1px, transparent 1px), linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)",
+            "background-size": "20px 20px",
+            transform: `translate(${canvasOffset().x % 20}px, ${canvasOffset().y % 20}px)`,
           }}
         />
 
         {/* Canvas Content */}
         <div
-          class='absolute inset-0 canvas-content'
-          style={{
-            transform: `translate(${canvasOffset().x}px, ${
-              canvasOffset().y
-            }px)`,
-          }}
+          class="absolute inset-0 canvas-content"
+          style={{ transform: `translate(${canvasOffset().x}px, ${canvasOffset().y}px)` }}
         >
           {/* Edges */}
-          <EdgeRenderer
-            edges={flowBuilderStore.edges}
-            nodes={flowBuilderStore.nodes}
-            offset={canvasOffset()}
-          />
+          <EdgeRenderer edges={flowBuilderStore.edges} nodes={flowBuilderStore.nodes} offset={canvasOffset()} />
 
           {/* Nodes */}
           <For each={flowBuilderStore.nodes}>
             {(node) => (
               <FlowNodeComponent
                 node={node}
-                isSelected={flowBuilderStore.state.selectedNodeId === node.id}
                 onSelect={() => flowBuilderStore.selectNode(node.id)}
-                onMove={(position: Position) =>
-                  flowBuilderStore.moveNode(node.id, position)
-                }
                 onDelete={() => flowBuilderStore.deleteNode(node.id)}
+                isSelected={flowBuilderStore.state.selectedNodeId === node.id}
+                onMove={(position: Position) => flowBuilderStore.moveNode(node.id, position)}
               />
             )}
           </For>
         </div>
 
         {/* Connection Line */}
-        {flowBuilderStore.isConnecting && flowBuilderStore.connectionStart && (
+        {flowBuilderStore.isConnecting && flowBuilderStore.connectionStart ? (
           <ConnectionLine
-            startNode={flowBuilderStore.connectionStart}
-            mousePosition={connectionMousePos()}
             canvasOffset={canvasOffset()}
+            mousePosition={connectionMousePos()}
+            startNode={flowBuilderStore.connectionStart}
           />
-        )}
+        ) : null}
 
         {/* Canvas Info */}
-        <div class='absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 text-sm text-gray-600 shadow-sm pointer-events-auto'>
+        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 text-sm text-gray-600 shadow-sm pointer-events-auto">
           <div>Nodes: {flowBuilderStore.nodes.length}</div>
           <div>Edges: {flowBuilderStore.edges.length}</div>
-          <div>Drop Active: {droppable.isActiveDroppable ? 'Yes' : 'No'}</div>
-          {flowBuilderStore.isConnecting && (
-            <div class='text-yellow-600'>Connecting...</div>
-          )}
+          <div>Drop Active: {droppable.isActiveDroppable ? "Yes" : "No"}</div>
+          {flowBuilderStore.isConnecting ? <div class="text-yellow-600">Connecting...</div> : null}
         </div>
 
         {/* Instructions */}
         {flowBuilderStore.nodes.length === 0 && (
-          <div class='absolute inset-0 flex items-center justify-center canvas-instructions'>
-            <div class='text-center text-gray-500'>
-              <div class='text-lg font-medium mb-2'>
-                Welcome to Flow Builder
-              </div>
-              <div class='text-sm'>
-                Drag nodes from the left panel to get started
-              </div>
+          <div class="absolute inset-0 flex items-center justify-center canvas-instructions">
+            <div class="text-center text-gray-500">
+              <div class="text-lg font-medium mb-2">Welcome to Flow Builder</div>
+              <div class="text-sm">Drag nodes from the left panel to get started</div>
             </div>
           </div>
         )}

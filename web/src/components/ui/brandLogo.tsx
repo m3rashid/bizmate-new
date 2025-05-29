@@ -1,4 +1,4 @@
-import { cn } from '@/utils/style';
+import { cn } from "@/utils/style";
 
 export type BrandLogoProps = {
   class?: string;
@@ -7,12 +7,12 @@ export type BrandLogoProps = {
 
 export function BrandLogo(props: BrandLogoProps) {
   return (
-    <div class={cn('flex items-center justify-center', props.class)}>
+    <div class={cn("flex items-center justify-center", props.class)}>
       <img
-        src='/logos/bizmate.png'
-        alt='Bizmate Logo'
-        style={{ 'view-transition-name': 'brandLogoImage' }}
-        class={cn('h-24 w-24 rounded-lg', props.imgClass)}
+        src="/logos/bizmate.png"
+        alt="Bizmate Logo"
+        style={{ "view-transition-name": "brandLogoImage" }}
+        class={cn("h-24 w-24 rounded-lg", props.imgClass)}
       />
     </div>
   );
@@ -20,9 +20,9 @@ export function BrandLogo(props: BrandLogoProps) {
 
 export function AppLogo() {
   return (
-    <a href='/' class='flex items-center gap-2'>
-      <BrandLogo imgClass='h-7 w-7' />
-      <div class='hidden sm:block text-lg font-semibold'>Bizmate</div>
+    <a href="/" class="flex items-center gap-2">
+      <BrandLogo imgClass="h-7 w-7" />
+      <div class="hidden sm:block text-lg font-semibold">Bizmate</div>
     </a>
   );
 }

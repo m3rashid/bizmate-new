@@ -1,20 +1,20 @@
-import { children, JSXElement } from 'solid-js';
+import { children, JSXElement } from "solid-js";
 
-import { cn } from '@/utils/style';
+import { cn } from "@/utils/style";
 
 const chipVariants = {
-  primary: 'bg-primary',
-  secondary: 'bg-secondary',
-  success: 'bg-success',
-  danger: 'bg-danger',
-  disabled: 'bg-disabled',
-  simple: 'bg-white text-black border-2 border-borderColor',
+  primary: "bg-primary",
+  secondary: "bg-secondary",
+  success: "bg-success",
+  danger: "bg-danger",
+  disabled: "bg-disabled",
+  simple: "bg-white text-black border-2 border-borderColor",
 } as const;
 
 const chipSizes = {
-  small: 'px-2 py-1 h-6 text-xs',
-  medium: 'px-3 py-1 h-7 text-sm',
-  large: 'px-4 py-2 h-8 text-base',
+  small: "px-2 py-1 h-6 text-xs",
+  medium: "px-3 py-1 h-7 text-sm",
+  large: "px-4 py-2 h-8 text-base",
 } as const;
 
 export type ChipProps = {
@@ -29,9 +29,9 @@ export function Chip(props: ChipProps) {
   return (
     <div
       class={cn(
-        'flex select-none items-center justify-center rounded-lg text-white',
-        chipVariants[props.variant || 'primary'],
-        chipSizes[props.size || 'medium'],
+        "flex select-none items-center justify-center rounded-lg text-white",
+        chipVariants[props.variant || "primary"],
+        chipSizes[props.size || "medium"],
         props.class
       )}
     >

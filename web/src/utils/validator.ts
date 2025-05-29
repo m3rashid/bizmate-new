@@ -1,6 +1,6 @@
-import { safeParse } from 'valibot';
+import { safeParse } from "valibot";
 
-export function formatValidationIssues(issues: ReturnType<typeof safeParse>['issues']) {
+export function formatValidationIssues(issues: ReturnType<typeof safeParse>["issues"]) {
   if (!issues) return null;
 
   const formattedIssues: Record<string, string> = {}; // [element_name]: error_message

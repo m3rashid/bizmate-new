@@ -1,8 +1,8 @@
-import { createSignal } from 'solid-js';
+import { createSignal } from "solid-js";
 
-import { User } from '@/types/user';
-import { apiClient } from '@/api/base';
-import { getUserFromJwtToken } from '@/utils/helpers';
+import { User } from "@/types/user";
+import { apiClient } from "@/api/base";
+import { getUserFromJwtToken } from "@/utils/helpers";
 
 export interface Auth {
   user: User | null;
@@ -13,14 +13,14 @@ export const [auth, setAuth] = createSignal<Auth>({ isAuthenticated: undefined, 
 
 export async function checkAuth() {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     let user = getUserFromJwtToken(token);
     if (user) {
       setAuth({ isAuthenticated: true, user });
       return;
     }
 
-    const res = await apiClient<User>('/api/auth', { requireAuth: true });
+    const res = await apiClient<User>("/api/auth", { requireAuth: true });
     setAuth({ isAuthenticated: true, user: res });
   } catch (err) {
     setAuth({ isAuthenticated: false, user: null });
@@ -30,13 +30,13 @@ export async function checkAuth() {
 
 export async function loginUser(email: string, password: string) {
   try {
-    const res = await apiClient<{ token: string; user: User }>('/api/auth/login', {
-      method: 'POST',
+    const res = await apiClient<{ token: string; user: User }>("/api/auth/login", {
+      method: "POST",
       requireAuth: false,
       body: { email, password },
     });
-    if (!res) throw new Error('Error in logging into your account');
-    localStorage.setItem('token', res.token);
+    if (!res) throw new Error("Error in logging into your account");
+    localStorage.setItem("token", res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     return true;
   } catch (err) {
@@ -47,14 +47,14 @@ export async function loginUser(email: string, password: string) {
 export function getUserAfterOauthSuccess(token: string) {
   try {
     const user = getUserFromJwtToken(token);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error("User not found");
 
-    localStorage.setItem('token', token);
+    localStorage.setItem("token", token);
     setAuth({ isAuthenticated: true, user });
     return true;
   } catch (err) {
     console.error(err);
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     setAuth({ isAuthenticated: false, user: null });
     return false;
   }
@@ -62,13 +62,13 @@ export function getUserAfterOauthSuccess(token: string) {
 
 export async function registerUser(email: string, password: string, name: string) {
   try {
-    const res = await apiClient<{ token: string; user: User }>('/api/auth/register', {
-      method: 'POST',
+    const res = await apiClient<{ token: string; user: User }>("/api/auth/register", {
+      method: "POST",
       requireAuth: false,
       body: { email, password, name },
     });
-    if (!res) throw new Error('Error in registering your account');
-    localStorage.setItem('token', res.token);
+    if (!res) throw new Error("Error in registering your account");
+    localStorage.setItem("token", res.token);
     setAuth({ isAuthenticated: true, user: res.user });
     return true;
   } catch (err) {
@@ -76,7 +76,7 @@ export async function registerUser(email: string, password: string, name: string
   }
 }
 
-export const oAuthApps = ['github', 'google'] as const;
+export const oAuthApps = ["github", "google"] as const;
 
 export type OAuthApp = (typeof oAuthApps)[number];
 
@@ -91,6 +91,6 @@ export async function forgotPassword() {
 }
 
 export function logout() {
-  localStorage.removeItem('token');
+  localStorage.removeItem("token");
   window.location.href = `/auth/login?next=${window.location.pathname}`;
 }

@@ -1,14 +1,4 @@
-import {
-  type InferOutput,
-  minLength,
-  nonEmpty,
-  object,
-  pipe,
-  string,
-  maxLength,
-  hexColor,
-  optional,
-} from 'valibot';
+import { type InferOutput, minLength, nonEmpty, object, pipe, string, maxLength, hexColor, optional } from "valibot";
 
 export const createWorkspaceSchema = object({
   color: pipe(string(), nonEmpty(), hexColor()),

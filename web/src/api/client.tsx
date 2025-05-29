@@ -1,5 +1,5 @@
-import { JSXElement } from 'solid-js';
-import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
+import { JSXElement } from "solid-js";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -10,15 +10,15 @@ export const queryClient = new QueryClient({
 });
 
 export const queryKeys = {
-  users: 'users',
-  workspaces: 'workspaces',
-  workspaceInvites: 'workspaceInvites',
-  permissions: 'permissions',
-  roles: 'roles',
-  barePermissions: 'barePermissions',
-  userActivity: 'userActivity',
-  workspaceActivity: 'workspaceActivity',
-  workspaceDashboard: 'workspaceDashboard',
+  users: "users",
+  workspaces: "workspaces",
+  workspaceInvites: "workspaceInvites",
+  permissions: "permissions",
+  roles: "roles",
+  barePermissions: "barePermissions",
+  userActivity: "userActivity",
+  workspaceActivity: "workspaceActivity",
+  workspaceDashboard: "workspaceDashboard",
 } as const;
 
 export function ApiWrapper(props: Readonly<{ children: JSXElement }>) {

@@ -1,19 +1,10 @@
-import {
-  Show,
-  onMount,
-  children,
-  onCleanup,
-  JSXElement,
-  mergeProps,
-  createSignal,
-  createEffect,
-} from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { Show, onMount, children, onCleanup, JSXElement, mergeProps, createSignal, createEffect } from "solid-js";
+import { Portal } from "solid-js/web";
 
-import { cn } from '@/utils/style';
+import { cn } from "@/utils/style";
 
-type Alignment = 'start' | 'center' | 'end';
-type Position = 'top' | 'right' | 'bottom' | 'left';
+type Alignment = "start" | "center" | "end";
+type Position = "top" | "right" | "bottom" | "left";
 
 export interface PopoverProps {
   children: JSXElement;
@@ -25,10 +16,7 @@ export interface PopoverProps {
 }
 
 export function Popover(popoverProps: PopoverProps) {
-  const props = mergeProps(
-    { offset: 2, position: 'bottom' as Position, alignment: 'end' as Alignment },
-    popoverProps
-  );
+  const props = mergeProps({ offset: 2, position: "bottom" as Position, alignment: "end" as Alignment }, popoverProps);
 
   const c = children(() => props.children);
   let popoverRef: HTMLDivElement | undefined;
@@ -47,52 +35,52 @@ export function Popover(popoverProps: PopoverProps) {
     let top = 0;
     let left = 0;
 
-    if (pos === 'top') {
+    if (pos === "top") {
       top = targetRect.top - popoverRect.height - props.offset;
       // If it would go above the viewport, try bottom
-      if (top < 0) pos = 'bottom';
+      if (top < 0) pos = "bottom";
     }
 
-    if (pos === 'bottom') {
+    if (pos === "bottom") {
       top = targetRect.bottom + props.offset;
       // If it would go below the viewport, try top
       if (top + popoverRect.height > window.innerHeight) {
-        pos = 'top';
+        pos = "top";
         top = targetRect.top - popoverRect.height - props.offset;
       }
     }
 
-    if (pos === 'left') {
+    if (pos === "left") {
       left = targetRect.left - popoverRect.width - props.offset;
       // If it would go outside the left viewport, try right
-      if (left < 0) pos = 'right';
+      if (left < 0) pos = "right";
     }
 
-    if (pos === 'right') {
+    if (pos === "right") {
       left = targetRect.right + props.offset;
       // If it would go outside the right viewport, try left
       if (left + popoverRect.width > window.innerWidth) {
-        pos = 'left';
+        pos = "left";
         left = targetRect.left - popoverRect.width - props.offset;
       }
     }
 
-    if (pos === 'top' || pos === 'bottom') {
+    if (pos === "top" || pos === "bottom") {
       // Horizontal alignment
-      if (props.alignment === 'start') {
+      if (props.alignment === "start") {
         left = targetRect.left;
-      } else if (props.alignment === 'center') {
+      } else if (props.alignment === "center") {
         left = targetRect.left + (targetRect.width - popoverRect.width) / 2;
-      } else if (props.alignment === 'end') {
+      } else if (props.alignment === "end") {
         left = targetRect.right - popoverRect.width;
       }
     } else {
       // Vertical alignment for left/right
-      if (props.alignment === 'start') {
+      if (props.alignment === "start") {
         top = targetRect.top;
-      } else if (props.alignment === 'center') {
+      } else if (props.alignment === "center") {
         top = targetRect.top + (targetRect.height - popoverRect.height) / 2;
-      } else if (props.alignment === 'end') {
+      } else if (props.alignment === "end") {
         top = targetRect.bottom - popoverRect.height;
       }
     }
@@ -120,26 +108,26 @@ export function Popover(popoverProps: PopoverProps) {
   onMount(() => {
     const togglePopover = () => setOpen(!open());
 
-    props.triggerRef.addEventListener('mousedown', togglePopover);
-    props.triggerRef.addEventListener('touchstart', togglePopover);
+    props.triggerRef.addEventListener("mousedown", togglePopover);
+    props.triggerRef.addEventListener("touchstart", togglePopover);
     onCleanup(() => {
-      props.triggerRef.removeEventListener('mousedown', togglePopover);
-      props.triggerRef.removeEventListener('touchstart', togglePopover);
+      props.triggerRef.removeEventListener("mousedown", togglePopover);
+      props.triggerRef.removeEventListener("touchstart", togglePopover);
     });
   });
 
   createEffect(() => {
     if (open()) {
       setTimeout(calculatePosition, 0);
-      window.addEventListener('resize', calculatePosition);
-      window.addEventListener('scroll', calculatePosition);
-      document.addEventListener('mousedown', handleOutsideClick);
+      window.addEventListener("resize", calculatePosition);
+      window.addEventListener("scroll", calculatePosition);
+      document.addEventListener("mousedown", handleOutsideClick);
     }
 
     onCleanup(() => {
-      window.removeEventListener('resize', calculatePosition);
-      window.removeEventListener('scroll', calculatePosition);
-      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener("resize", calculatePosition);
+      window.removeEventListener("scroll", calculatePosition);
+      document.removeEventListener("mousedown", handleOutsideClick);
     });
   });
 
@@ -149,9 +137,9 @@ export function Popover(popoverProps: PopoverProps) {
         <div
           ref={popoverRef}
           onClick={(e) => e.stopPropagation()}
-          class={cn('pointer-events-none', props.class)}
+          class={cn("pointer-events-none", props.class)}
           style={{
-            position: 'absolute',
+            position: "absolute",
             top: `${calculatedPosition().top}px`,
             left: `${calculatedPosition().left}px`,
           }}

@@ -1,5 +1,5 @@
-import { JSXElement } from 'solid-js';
-import { cn } from '@/utils/style';
+import { JSXElement } from "solid-js";
+import { cn } from "@/utils/style";
 
 type CardProps = {
   children: JSXElement;
@@ -7,14 +7,5 @@ type CardProps = {
 };
 
 export function Card(props: Readonly<CardProps>) {
-  return (
-    <div
-      class={cn(
-        'bg-white rounded-lg shadow-sm border border-gray-200',
-        props.class
-      )}
-    >
-      {props.children}
-    </div>
-  );
+  return <div class={cn("bg-white rounded-lg shadow-sm border border-gray-200", props.class)}>{props.children}</div>;
 }

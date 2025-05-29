@@ -1,4 +1,4 @@
-import { email, type InferOutput, minValue, nonEmpty, number, object, pipe, string } from 'valibot';
+import { email, type InferOutput, minValue, nonEmpty, number, object, pipe, string } from "valibot";
 
 export const userSchema = object({
   id: pipe(number(), minValue(1)),

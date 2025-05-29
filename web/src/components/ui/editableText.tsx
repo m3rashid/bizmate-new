@@ -1,10 +1,10 @@
-import { createSignal } from 'solid-js';
-import CheckIcon from 'lucide-solid/icons/check';
-import PencilIcon from 'lucide-solid/icons/pencil';
+import { createSignal } from "solid-js";
+import CheckIcon from "lucide-solid/icons/check";
+import PencilIcon from "lucide-solid/icons/pencil";
 
-import { cn } from '@/utils/style';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { cn } from "@/utils/style";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type EditableTextProps = {
   text: string;
@@ -21,10 +21,10 @@ export function EditableText(props: Readonly<EditableTextProps>) {
   return (
     <>
       {isEditing() ? (
-        <div class={cn('flex items-center gap-2', props.inputContainerClass)}>
+        <div class={cn("flex items-center gap-2", props.inputContainerClass)}>
           <Input value={props.text} onChange={(e) => setInputValue(e.target.value)} />
           <Button
-            size='small'
+            size="small"
             onClick={() => {
               setIsEditing(false);
               props.onSubmit(inputValue());
@@ -34,14 +34,9 @@ export function EditableText(props: Readonly<EditableTextProps>) {
           </Button>
         </div>
       ) : (
-        <div class={cn('flex items-center gap-2 group', props.textContainerClass)}>
+        <div class={cn("flex items-center gap-2 group", props.textContainerClass)}>
           {props.text}
-          <Button
-            size='small'
-            variant='simple'
-            class='hidden group-hover:block'
-            onClick={() => setIsEditing(true)}
-          >
+          <Button size="small" variant="simple" class="hidden group-hover:block" onClick={() => setIsEditing(true)}>
             <PencilIcon size={16} />
           </Button>
         </div>

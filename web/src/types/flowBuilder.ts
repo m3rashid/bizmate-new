@@ -8,7 +8,7 @@ export interface Size {
   height: number;
 }
 
-export type NodeType = 'start' | 'end' | 'conditional';
+export type NodeType = "start" | "end" | "conditional";
 
 export interface BaseNode {
   id: string;
@@ -20,21 +20,21 @@ export interface BaseNode {
 }
 
 export interface StartNode extends BaseNode {
-  type: 'start';
+  type: "start";
   data: {
     description?: string;
   };
 }
 
 export interface EndNode extends BaseNode {
-  type: 'end';
+  type: "end";
   data: {
     description?: string;
   };
 }
 
 export interface ConditionalNode extends BaseNode {
-  type: 'conditional';
+  type: "conditional";
   data: {
     condition: string;
     trueLabel?: string;
@@ -51,7 +51,7 @@ export interface Edge {
   sourceHandle?: string;
   targetHandle?: string;
   label?: string;
-  type?: 'default' | 'true' | 'false';
+  type?: "default" | "true" | "false";
 }
 
 export interface Workflow {
@@ -78,7 +78,7 @@ export interface NodeTemplate {
 }
 
 export interface DragItem {
-  type: 'node-template' | 'existing-node';
+  type: "node-template" | "existing-node";
   nodeType?: NodeType;
   nodeId?: string;
   template?: NodeTemplate;

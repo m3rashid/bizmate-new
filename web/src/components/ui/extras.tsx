@@ -1,8 +1,8 @@
-import { children, JSX } from 'solid-js';
+import { children, JSX } from "solid-js";
 
-import { cn } from '@/utils/style';
+import { cn } from "@/utils/style";
 
-export type ParagraphProps = Omit<JSX.HTMLAttributes<HTMLParagraphElement>, 'children'> & {
+export type ParagraphProps = Omit<JSX.HTMLAttributes<HTMLParagraphElement>, "children"> & {
   text: string;
 };
 export function Paragraph(props: ParagraphProps) {
@@ -12,7 +12,7 @@ export function Paragraph(props: ParagraphProps) {
 export type ImageProps = JSX.ImgHTMLAttributes<HTMLImageElement>;
 export function Image(props: ImageProps) {
   // eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element
-  return <img {...props} class={cn('inline-block', props.class)} />;
+  return <img {...props} class={cn("inline-block", props.class)} />;
 }
 
 export type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & { text?: string };
@@ -22,7 +22,7 @@ export function Link(props: LinkProps) {
     <a
       {...props}
       class={cn(
-        'visited:cursor-auto visited:text-linkVisited visited:underline hover:cursor-pointer hover:text-linkActive active:cursor-pointer active:text-linkActive active:underline visited:active:text-linkActive',
+        "visited:cursor-auto visited:text-linkVisited visited:underline hover:cursor-pointer hover:text-linkActive active:cursor-pointer active:text-linkActive active:underline visited:active:text-linkActive",
         props.class
       )}
     >
@@ -31,19 +31,19 @@ export function Link(props: LinkProps) {
   );
 }
 
-export const textTypes = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p'] as const;
+export const textTypes = ["h1", "h2", "h3", "h4", "h5", "h6", "p"] as const;
 type TextType = (typeof textTypes)[number];
 
 export const textVariants: Record<TextType, string> = {
-  h1: 'my-2 text-4xl font-bold',
-  h2: 'my-2 text-3xl font-bold',
-  h3: 'my-2 text-2xl font-bold',
-  h4: 'my-1 text-xl font-bold',
-  h5: 'my-1 text-lg font-bold',
-  h6: 'my-1 text-md font-bold',
-  p: 'my-1 text-md',
+  h1: "my-2 text-4xl font-bold",
+  h2: "my-2 text-3xl font-bold",
+  h3: "my-2 text-2xl font-bold",
+  h4: "my-1 text-xl font-bold",
+  h5: "my-1 text-lg font-bold",
+  h6: "my-1 text-md font-bold",
+  p: "my-1 text-md",
 } as const;
-export type HeadingProps = Omit<JSX.HTMLAttributes<HTMLHeadingElement>, 'children'> & {
+export type HeadingProps = Omit<JSX.HTMLAttributes<HTMLHeadingElement>, "children"> & {
   text: string;
   type?: TextType;
 };
@@ -64,7 +64,7 @@ export function Code(props: CodeProps) {
   return (
     <pre
       class={cn(
-        'mx-0 my-2 block overflow-hidden whitespace-pre rounded-md bg-gray-800 p-2 font-mono text-gray-50 hover:overflow-auto',
+        "mx-0 my-2 block overflow-hidden whitespace-pre rounded-md bg-gray-800 p-2 font-mono text-gray-50 hover:overflow-auto",
         props.className
       )}
     >

@@ -1,11 +1,11 @@
-import { lazy, onMount, Show, Suspense } from 'solid-js';
+import { lazy, onMount, Show, Suspense } from "solid-js";
 
-import { AppRouter } from '@/router';
-import { ApiWrapper } from '@/api/client';
-import { auth, checkAuth } from '@/stores/auth';
-import { PageLoader } from '@/components/ui/loaders';
+import { AppRouter } from "@/router";
+import { ApiWrapper } from "@/api/client";
+import { auth, checkAuth } from "@/stores/auth";
+import { PageLoader } from "@/components/ui/loaders";
 
-const ToasterContainer = lazy(() => import('@/components/ui/toast'));
+const ToasterContainer = lazy(() => import("@/components/ui/toast"));
 
 export function App() {
   onMount(checkAuth);
