@@ -4,7 +4,7 @@ import { Navigate, useLocation } from "@solidjs/router";
 import { auth } from "@/stores/auth";
 import { Header } from "@/components/global/header";
 
-export function PageContainer(props: { children: JSXElement }) {
+export function PageContainer(props: Readonly<{ children: JSXElement }>) {
   const ch = children(() => props.children);
   const location = useLocation();
 

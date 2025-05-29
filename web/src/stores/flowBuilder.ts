@@ -1,29 +1,44 @@
-import { createStore } from "solid-js/store";
 import { createSignal } from "solid-js";
-import { FlowNode, Edge, Workflow, NodeType, Position, NodeTemplate } from "@/types/flowBuilder";
+import Play from "lucide-solid/icons/play";
+import { createStore } from "solid-js/store";
+import Square from "lucide-solid/icons/square";
+import Circle from "lucide-solid/icons/circle";
+import GitBranch from "lucide-solid/icons/git-branch";
+import { FlowNodeType, Edge, Workflow, NodeType, Position, NodeTemplate } from "@/types/flowBuilder";
 
 // Node templates for the left panel
 export const nodeTemplates: NodeTemplate[] = [
   {
     type: "start",
     label: "Start",
-    icon: "Play",
+    icon: Play,
+    description: "Start the workflow",
     defaultData: { description: "" },
     defaultSize: { width: 120, height: 60 },
   },
   {
     type: "end",
     label: "End",
-    icon: "Square",
+    icon: Square,
+    description: "End the workflow",
     defaultData: { description: "" },
     defaultSize: { width: 120, height: 60 },
   },
   {
     type: "conditional",
     label: "Conditional",
-    icon: "GitBranch",
+    icon: GitBranch,
+    description: "Conditional node",
     defaultData: { condition: "", trueLabel: "Yes", falseLabel: "No" },
     defaultSize: { width: 150, height: 80 },
+  },
+  {
+    type: "action",
+    label: "Process",
+    icon: Circle,
+    description: "Process node",
+    defaultData: { description: "" },
+    defaultSize: { width: 120, height: 60 },
   },
 ];
 
@@ -33,11 +48,7 @@ interface FlowBuilderState {
   selectedEdgeId: string | null;
   isDragging: boolean;
   dragOffset: Position;
-  viewport: {
-    x: number;
-    y: number;
-    zoom: number;
-  };
+  viewport: Position & { zoom: number };
 }
 
 const initialWorkflow: Workflow = {
@@ -61,61 +72,64 @@ const [flowState, setFlowState] = createStore<FlowBuilderState>({
 });
 
 const [isConnecting, setIsConnecting] = createSignal(false);
-const [connectionStart, setConnectionStart] = createSignal<{
-  nodeId: string;
-  handle?: string;
-} | null>(null);
+const [connectionStart, setConnectionStart] = createSignal<{ nodeId: string; handle?: string } | null>(null);
 
 // Helper function to generate unique IDs
 const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 export const flowBuilderStore = {
-  // State getters
   get state() {
     return flowState;
   },
+
   get workflow() {
     return flowState.workflow;
   },
+
   get nodes() {
     return flowState.workflow.nodes;
   },
+
   get edges() {
     return flowState.workflow.edges;
   },
+
   get selectedNode() {
     return flowState.selectedNodeId ? flowState.workflow.nodes.find((n) => n.id === flowState.selectedNodeId) : null;
   },
+
   get selectedEdge() {
     return flowState.selectedEdgeId ? flowState.workflow.edges.find((e) => e.id === flowState.selectedEdgeId) : null;
   },
+
   get isConnecting() {
     return isConnecting();
   },
+
   get connectionStart() {
     return connectionStart();
   },
 
-  // Node operations
   addNode: (type: NodeType, position: Position) => {
     const template = nodeTemplates.find((t) => t.type === type);
     if (!template) return;
 
-    const newNode: FlowNode = {
+    const newNode: FlowNodeType = {
       id: generateId(),
       type,
       position,
-      size: template.defaultSize,
+      icon: template.icon,
       label: template.label,
+      size: template.defaultSize,
       data: { ...template.defaultData },
-    } as FlowNode;
+    } as FlowNodeType;
 
     setFlowState("workflow", "nodes", (prev) => [...prev, newNode]);
     setFlowState("workflow", "updatedAt", new Date().toISOString());
     setFlowState("selectedNodeId", newNode.id);
   },
 
-  updateNode: (nodeId: string, updates: Partial<FlowNode>) => {
+  updateNode: (nodeId: string, updates: Partial<FlowNodeType>) => {
     const nodeIndex = flowState.workflow.nodes.findIndex((n) => n.id === nodeId);
     if (nodeIndex !== -1) {
       setFlowState("workflow", "nodes", nodeIndex, updates);
@@ -139,7 +153,6 @@ export const flowBuilderStore = {
     }
   },
 
-  // Edge operations
   addEdge: (source: string, target: string, sourceHandle?: string, targetHandle?: string) => {
     const existingEdge = flowState.workflow.edges.find(
       (e) =>
@@ -169,7 +182,6 @@ export const flowBuilderStore = {
     setFlowState("workflow", "updatedAt", new Date().toISOString());
   },
 
-  // Selection operations
   selectNode: (nodeId: string | null) => {
     setFlowState("selectedNodeId", nodeId);
     setFlowState("selectedEdgeId", null);
@@ -185,7 +197,6 @@ export const flowBuilderStore = {
     setFlowState("selectedEdgeId", null);
   },
 
-  // Connection operations
   startConnection: (nodeId: string, handle?: string) => {
     setConnectionStart({ nodeId, handle });
     setIsConnecting(true);
@@ -205,7 +216,6 @@ export const flowBuilderStore = {
     setIsConnecting(false);
   },
 
-  // Workflow operations
   updateWorkflow: (updates: Partial<Workflow>) => {
     setFlowState("workflow", {
       ...updates,
@@ -228,7 +238,6 @@ export const flowBuilderStore = {
     }
   },
 
-  // Viewport operations
   updateViewport: (viewport: { x: number; y: number; zoom: number }) => {
     setFlowState("viewport", viewport);
     setFlowState("workflow", "viewport", viewport);

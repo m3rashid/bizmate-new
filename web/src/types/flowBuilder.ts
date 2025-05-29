@@ -1,85 +1,93 @@
-export interface Position {
+import { JSX } from "solid-js";
+import { type LucideProps } from "lucide-solid";
+
+export type Position = {
   x: number;
   y: number;
-}
+};
 
-export interface Size {
+export type Size = {
   width: number;
   height: number;
-}
+};
 
-export type NodeType = "start" | "end" | "conditional";
+export type NodeType = "start" | "end" | "conditional" | "action";
 
-export interface BaseNode {
+export type BaseNode = {
   id: string;
-  type: NodeType;
-  position: Position;
   size: Size;
   label: string;
+  type: NodeType;
+  position: Position;
   data: Record<string, any>;
-}
+  icon: (props: LucideProps) => JSX.Element;
+};
 
-export interface StartNode extends BaseNode {
+export type StartNode = BaseNode & {
   type: "start";
   data: {
     description?: string;
   };
-}
+};
 
-export interface EndNode extends BaseNode {
+export type EndNode = BaseNode & {
   type: "end";
   data: {
     description?: string;
   };
-}
+};
 
-export interface ConditionalNode extends BaseNode {
+export type ConditionalNode = BaseNode & {
   type: "conditional";
   data: {
     condition: string;
     trueLabel?: string;
     falseLabel?: string;
   };
-}
+};
 
-export type FlowNode = StartNode | EndNode | ConditionalNode;
+export type ActionNode = BaseNode & {
+  type: "action";
+  data: {
+    description?: string;
+  };
+};
 
-export interface Edge {
+export type FlowNodeType = StartNode | EndNode | ConditionalNode | ActionNode;
+
+export type Edge = {
   id: string;
   source: string;
   target: string;
+  label?: string;
   sourceHandle?: string;
   targetHandle?: string;
-  label?: string;
   type?: "default" | "true" | "false";
-}
+};
 
-export interface Workflow {
+export type Workflow = {
   id: string;
   name: string;
-  description?: string;
-  nodes: FlowNode[];
   edges: Edge[];
-  viewport: {
-    x: number;
-    y: number;
-    zoom: number;
-  };
+  nodes: FlowNodeType[];
   createdAt: string;
   updatedAt: string;
-}
+  description?: string;
+  viewport: { x: number; y: number; zoom: number };
+};
 
-export interface NodeTemplate {
+export type NodeTemplate = {
   type: NodeType;
   label: string;
-  icon: string;
-  defaultData: Record<string, any>;
   defaultSize: Size;
-}
+  description: string;
+  defaultData: Record<string, any>;
+  icon: (props: LucideProps) => JSX.Element;
+};
 
-export interface DragItem {
-  type: "node-template" | "existing-node";
-  nodeType?: NodeType;
+export type DragItem = {
   nodeId?: string;
+  nodeType?: NodeType;
   template?: NodeTemplate;
-}
+  type: "node-template" | "existing-node";
+};

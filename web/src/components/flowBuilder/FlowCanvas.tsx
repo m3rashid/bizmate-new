@@ -1,7 +1,7 @@
 import { For, onMount, onCleanup, createSignal } from "solid-js";
 import { createDroppable, useDragDropContext } from "@thisbeyond/solid-dnd";
 import { flowBuilderStore, nodeTemplates } from "@/stores/flowBuilder";
-import { FlowNode as FlowNodeComponent, getDragOffset, clearDragOffset } from "./FlowNode";
+import { FlowNode, getDragOffset, clearDragOffset } from "@/components/flowBuilder/FlowNode";
 import { EdgeRenderer } from "./EdgeRenderer";
 import { NodeType, Position } from "@/types/flowBuilder";
 import { cn } from "@/utils/style";
@@ -114,10 +114,9 @@ export function FlowCanvas() {
     }
   };
 
-  // Handle zoom
   const handleWheel = (e: WheelEvent) => {
     e.preventDefault();
-    // TODO: Implement zoom functionality
+    // TODO: Implement zoom
   };
 
   // Handle canvas click to add nodes and clear selection
@@ -241,7 +240,7 @@ export function FlowCanvas() {
           {/* Nodes */}
           <For each={flowBuilderStore.nodes}>
             {(node) => (
-              <FlowNodeComponent
+              <FlowNode
                 node={node}
                 onSelect={() => flowBuilderStore.selectNode(node.id)}
                 onDelete={() => flowBuilderStore.deleteNode(node.id)}
@@ -262,7 +261,7 @@ export function FlowCanvas() {
         ) : null}
 
         {/* Canvas Info */}
-        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 text-sm text-gray-600 shadow-sm pointer-events-auto">
+        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 text-sm text-gray-600 shadow-sm pointer-events-auto select-none cursor-auto">
           <div>Nodes: {flowBuilderStore.nodes.length}</div>
           <div>Edges: {flowBuilderStore.edges.length}</div>
           <div>Drop Active: {droppable.isActiveDroppable ? "Yes" : "No"}</div>

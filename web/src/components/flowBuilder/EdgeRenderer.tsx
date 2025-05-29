@@ -1,15 +1,15 @@
 import { For, createMemo } from "solid-js";
-import { Edge, FlowNode, Position } from "@/types/flowBuilder";
+import { Edge, FlowNodeType, Position } from "@/types/flowBuilder";
 
 interface EdgeRendererProps {
   edges: Edge[];
-  nodes: FlowNode[];
+  nodes: FlowNodeType[];
   offset: Position;
 }
 
 export function EdgeRenderer(props: EdgeRendererProps) {
   // Calculate the actual handle position for a node
-  const getHandlePosition = (node: FlowNode, handle?: string, isSource: boolean = true): Position => {
+  const getHandlePosition = (node: FlowNodeType, handle?: string, isSource: boolean = true): Position => {
     const nodeX = node.position.x;
     const nodeY = node.position.y;
     const halfWidth = node.size.width / 2;

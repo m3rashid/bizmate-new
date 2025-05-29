@@ -1,34 +1,12 @@
 import { For } from "solid-js";
 import { createDraggable } from "@thisbeyond/solid-dnd";
-import Play from "lucide-solid/icons/play";
-import Square from "lucide-solid/icons/square";
-import GitBranch from "lucide-solid/icons/git-branch";
-import { nodeTemplates } from "@/stores/flowBuilder";
-import { NodeTemplate } from "@/types/flowBuilder";
+
 import { cn } from "@/utils/style";
+import { NodeTemplate } from "@/types/flowBuilder";
+import { nodeTemplates } from "@/stores/flowBuilder";
 
-interface DraggableNodeProps {
-  template: NodeTemplate;
-}
-
-function DraggableNode(props: DraggableNodeProps) {
+function DraggableNode(props: Readonly<{ template: NodeTemplate }>) {
   const draggable = createDraggable(props.template.type);
-
-  // Get the icon component based on template type
-  const getIconComponent = () => {
-    switch (props.template.type) {
-      case "start":
-        return Play;
-      case "end":
-        return Square;
-      case "conditional":
-        return GitBranch;
-      default:
-        return Square;
-    }
-  };
-
-  const IconComponent = getIconComponent();
 
   return (
     <div
@@ -41,11 +19,12 @@ function DraggableNode(props: DraggableNodeProps) {
       )}
     >
       <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 rounded-md">
-        <IconComponent size={16} class="text-blue-600" />
+        <props.template.icon size={16} class="text-blue-600" />
       </div>
+
       <div class="flex-1 min-w-0">
         <div class="font-medium text-gray-900">{props.template.label}</div>
-        <div class="text-sm text-gray-500 capitalize">{props.template.type} node</div>
+        <div class="text-sm text-gray-500 capitalize">{props.template.description}</div>
       </div>
     </div>
   );

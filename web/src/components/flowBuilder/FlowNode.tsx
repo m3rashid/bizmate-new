@@ -1,19 +1,17 @@
 import { onMount } from "solid-js";
 import { createDraggable, useDragDropContext } from "@thisbeyond/solid-dnd";
-import Circle from "lucide-solid/icons/circle";
-import GitBranch from "lucide-solid/icons/git-branch";
-import Square from "lucide-solid/icons/square";
-import Play from "lucide-solid/icons/play";
-import { FlowNode as FlowNodeType, Position } from "@/types/flowBuilder";
-import { flowBuilderStore } from "@/stores/flowBuilder";
+
 import { cn } from "@/utils/style";
+import { flowBuilderStore } from "@/stores/flowBuilder";
+import { FlowNodeType, Position } from "@/types/flowBuilder";
+import { getNodeStyles } from "@/components/flowBuilder/helpers";
 
 interface FlowNodeProps {
   node: FlowNodeType;
   isSelected: boolean;
   onSelect: () => void;
-  onMove: (position: Position) => void;
   onDelete: () => void;
+  onMove: (position: Position) => void;
 }
 
 // Global storage for drag offsets
@@ -25,34 +23,6 @@ export function FlowNode(props: FlowNodeProps) {
   const [, { onDragStart }] = useDragDropContext()!;
 
   let nodeRef: HTMLDivElement | undefined;
-
-  const getNodeIcon = () => {
-    switch (props.node.type) {
-      case "start":
-        return Play;
-      case "end":
-        return Square;
-      case "conditional":
-        return GitBranch;
-      default:
-        return Circle;
-    }
-  };
-
-  const getNodeStyles = () => {
-    const baseStyles = "border-2 rounded-lg shadow-sm transition-all duration-200";
-
-    switch (props.node.type) {
-      case "start":
-        return `${baseStyles} bg-green-50 border-green-300 text-green-800`;
-      case "end":
-        return `${baseStyles} bg-red-50 border-red-300 text-red-800`;
-      case "conditional":
-        return `${baseStyles} bg-blue-50 border-blue-300 text-blue-800`;
-      default:
-        return `${baseStyles} bg-gray-50 border-gray-300 text-gray-800`;
-    }
-  };
 
   const handleClick = (e: MouseEvent) => {
     e.stopPropagation();
@@ -70,7 +40,6 @@ export function FlowNode(props: FlowNodeProps) {
     }
   };
 
-  // Handle connection start
   const handleConnectionStart = (e: MouseEvent, handle?: string) => {
     e.stopPropagation();
     e.preventDefault();
@@ -93,7 +62,6 @@ export function FlowNode(props: FlowNodeProps) {
     });
   });
 
-  const IconComponent = getNodeIcon();
   const isConnecting = flowBuilderStore.isConnecting;
   const connectionStart = flowBuilderStore.connectionStart;
 
@@ -108,22 +76,22 @@ export function FlowNode(props: FlowNodeProps) {
         nodeRef = el;
         draggable(el);
       }}
+      onClick={handleClick}
+      onMouseDown={handleMouseDown}
       class={cn(
         "absolute cursor-pointer select-none",
-        getNodeStyles(),
+        getNodeStyles(props.node.type),
         props.isSelected ? "ring-2 ring-blue-500 ring-offset-2" : "",
         draggable.isActiveDraggable ? "opacity-50" : "opacity-100",
         isConnecting && connectionStart?.nodeId !== props.node.id ? "ring-2 ring-yellow-400" : ""
       )}
       style={{
-        left: `${props.node.position.x - props.node.size.width / 2}px`,
-        top: `${props.node.position.y - props.node.size.height / 2}px`,
         width: `${props.node.size.width}px`,
         height: `${props.node.size.height}px`,
         "z-index": props.isSelected ? 10 : 1,
+        left: `${props.node.position.x - props.node.size.width / 2}px`,
+        top: `${props.node.position.y - props.node.size.height / 2}px`,
       }}
-      onClick={handleClick}
-      onMouseDown={handleMouseDown}
     >
       {/* Input Handle */}
       {showInputHandle && (
@@ -137,7 +105,7 @@ export function FlowNode(props: FlowNodeProps) {
       {/* Main Content */}
       <div class="h-full flex flex-col items-center justify-center p-2">
         <div class="flex items-center gap-2 mb-1">
-          <IconComponent size={16} />
+          <props.node.icon size={16} />
           <span class="font-medium text-sm">{props.node.label}</span>
         </div>
 
