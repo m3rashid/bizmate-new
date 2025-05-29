@@ -43,12 +43,12 @@ func IdsFromSlug(slug string) (repository.SlugUniqueType, int32, error) {
 	}
 
 	// validate slug-type
-	slugUniqueType := repository.SlugUniqueType(nums[0])
+	slugType := repository.SlugUniqueType(nums[0])
 	sqlId := int32(nums[1])
 
-	if !slices.Contains(repository.AllSlugTypes, slugUniqueType) || sqlId < 0 {
+	if !slices.Contains(repository.AllSlugTypes, slugType) || sqlId < 0 {
 		return 0, 0, errors.New("invalid slug type")
 	}
 
-	return slugUniqueType, sqlId, nil
+	return slugType, sqlId, nil
 }

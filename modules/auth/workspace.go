@@ -53,7 +53,7 @@ func createWorkspace(ctx context.Context, body repository.CreateWorkspaceParams)
 }
 
 func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -79,7 +79,7 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.InputClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return

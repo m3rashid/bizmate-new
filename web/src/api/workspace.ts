@@ -7,20 +7,16 @@ import { Workspace, CreateWorkspaceData, WorkspaceInvite } from "@/types/workspa
 export function useGetWorkspacesQuery() {
   return useQuery(() => ({
     queryKey: [queryKeys.workspaces],
-    queryFn: () => apiClient<Workspace[]>("/api/auth/user-workspaces", { notIncludeWorkspace: false }),
+    queryFn: () => apiClient<Workspace[]>("/api/auth/user-workspaces"),
   }));
 }
 
 export function useCreateWorkspaceMutation() {
   return useMutation(() => ({
     mutationKey: [queryKeys.workspaces],
-    mutationFn: (data: CreateWorkspaceData) =>
-      apiClient("/api/auth/create-workspace", {
-        method: "POST",
-        body: data,
-        noJsonParse: true,
-        notIncludeWorkspace: false,
-      }),
+    mutationFn: (data: CreateWorkspaceData) => {
+      return apiClient("/api/auth/create-workspace", { method: "POST", body: data, noJsonParse: true });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [queryKeys.workspaces] });
     },
@@ -30,7 +26,7 @@ export function useCreateWorkspaceMutation() {
 export function useGetWorkspaceInvitesQuery() {
   return useQuery(() => ({
     queryKey: [queryKeys.workspaceInvites],
-    queryFn: () => apiClient<WorkspaceInvite[]>("/api/auth/workspace-invites", { notIncludeWorkspace: false }),
+    queryFn: () => apiClient<WorkspaceInvite[]>("/api/auth/workspace-invites"),
   }));
 }
 
@@ -38,10 +34,7 @@ export function useAcceptOrRejectWorkspaceInviteMutation() {
   return useMutation(() => ({
     mutationKey: [queryKeys.workspaceInvites],
     mutationFn: async (data: { accepted: boolean; workspaceId: string }) => {
-      const res = await apiClient("/api/auth/accept-reject-workspace-invite", {
-        body: data,
-        notIncludeWorkspace: false,
-      });
+      const res = await apiClient("/api/auth/accept-reject-workspace-invite", { body: data });
       console.log(res);
     },
   }));

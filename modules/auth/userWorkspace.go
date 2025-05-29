@@ -8,7 +8,7 @@ import (
 )
 
 func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
 
 	if user == nil || workspace == 0 {
@@ -20,7 +20,7 @@ func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -50,7 +50,7 @@ func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
 
 	if user == nil || workspace == 0 {
@@ -83,7 +83,7 @@ func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func removeUserFromWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
 
 	if user == nil || workspace == 0 {
@@ -116,7 +116,7 @@ func removeUserFromWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
 	if user == nil || workspace == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)

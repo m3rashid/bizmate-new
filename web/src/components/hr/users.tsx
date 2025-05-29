@@ -1,13 +1,24 @@
 import { useParams } from "@solidjs/router";
 
-import { PERMISSION_READ } from "@/api/permissions";
-import { usePermissionStore } from "@/stores/permissions";
+import { PageLoader } from "@/components/ui/loaders";
+import { hasPermission } from "@/stores/permissions";
 import { UnAuthorizedPage } from "@/components/ui/notFound";
+import { PERMISSION_READ, useGetUserPermissions } from "@/api/permissions";
 
 export default function Users() {
-  const { hasPermission } = usePermissionStore();
+  const permQuery = useGetUserPermissions();
   const params = useParams<{ workspaceSlug?: string }>();
 
-  if (!hasPermission("user", PERMISSION_READ)) return <UnAuthorizedPage />;
-  return <div>Users: {params.workspaceSlug}</div>;
+  return (
+    <>
+      {permQuery.isPending ? (
+        <PageLoader />
+      ) : permQuery.data &&
+        !hasPermission(permQuery.data, { checkFor: { object_type: "user", level: PERMISSION_READ } }) ? (
+        <UnAuthorizedPage />
+      ) : (
+        <div>Users: {params.workspaceSlug}</div>
+      )}
+    </>
+  );
 }

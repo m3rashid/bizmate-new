@@ -1,16 +1,19 @@
-import { JSXElement } from "solid-js";
+import { JSX, JSXElement } from "solid-js";
+import { type LucideProps } from "lucide-solid";
 import ArrowDownWideNarrow from "lucide-solid/icons/arrow-down-wide-narrow";
 
 export type NotFoundProps = {
   title?: string;
   code?: number;
+  hideCode?: boolean;
   description?: string;
   hideExtras?: boolean;
-  hideCode?: boolean;
   customExtras?: JSXElement;
+  icon?: (props: LucideProps) => JSX.Element;
 };
 
-export function NotFound({ ...props }: NotFoundProps) {
+export function NotFound(props: NotFoundProps) {
+  const Icon = props.icon || ArrowDownWideNarrow;
   return (
     <main class="grid min-h-full w-full place-items-center px-6 py-24 sm:py-32 lg:px-8">
       <div class="text-center">
@@ -31,9 +34,9 @@ export function NotFound({ ...props }: NotFoundProps) {
               Go back home
             </a>
 
-            <a href="/support" class="flex items-center justify-center gap-2 text-sm font-semibold leading-6">
+            <a href="/" class="flex items-center justify-center gap-2 text-sm font-semibold leading-6">
               <span>Contact support</span>
-              <ArrowDownWideNarrow class="h-4 animate-pulse rotate-90" />
+              <Icon class="h-4 animate-pulse rotate-90" />
             </a>
           </div>
         ) : null}

@@ -31,11 +31,16 @@ func GetUserPermissionsHelper(ctx context.Context, userId int32, workspaceId int
 	permissions := repository.RolePermissions{}
 
 	for _, barePermission := range barePermissions {
+		var oid int32
+		if barePermission.ObjectID != nil {
+			oid = *barePermission.ObjectID
+		}
+
 		permissions = append(permissions, repository.SingleRolePermission{
-			ObjectType: barePermission.ObjectType,
-			ObjectID:   *barePermission.ObjectID,
-			UserID:     barePermission.UserID,
+			ObjectID:   oid,
 			Level:      barePermission.Level,
+			UserID:     barePermission.UserID,
+			ObjectType: barePermission.ObjectType,
 		})
 	}
 

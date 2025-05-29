@@ -1,5 +1,3 @@
-import { useParams } from "@solidjs/router";
-
 interface ApiClientOptions {
   body?: any;
   headers?: HeadersInit;
@@ -7,19 +5,17 @@ interface ApiClientOptions {
 
   requireAuth?: boolean;
   noJsonParse?: boolean;
-  notIncludeWorkspace?: boolean;
+  workspaceSlug?: string;
 }
 
 export const baseUrl = import.meta.env.DEV ? "http://localhost:4000" : "http://localhost:4000";
 
 export async function apiClient<T = unknown>(endpoint: string, options?: ApiClientOptions) {
-  const params = useParams<{ workspaceSlug?: string }>();
   const token = localStorage.getItem("token");
   const requireAuth = options?.requireAuth ?? true;
   const noJsonParse = options?.noJsonParse ?? false;
-  const includeWorkspaceId = options?.notIncludeWorkspace ?? true;
 
-  if ((requireAuth && !token) || (includeWorkspaceId && !params.workspaceSlug)) {
+  if (requireAuth && !token) {
     const details = { endpoint, error: "Please log in and try again" };
     console.error(details);
     return Promise.reject(new Error(details.error));
@@ -33,7 +29,7 @@ export async function apiClient<T = unknown>(endpoint: string, options?: ApiClie
       "Content-Type": "application/json",
       ...(options?.headers || {}),
       ...(requireAuth && !!token ? { Authorization: token } : {}),
-      ...(includeWorkspaceId ? { "X-Workspace-Id": params.workspaceSlug } : {}),
+      ...(options?.workspaceSlug ? { "X-Workspace-Id": options.workspaceSlug } : {}),
     },
     ...(options?.body ? { body: JSON.stringify(options.body) } : {}),
   });

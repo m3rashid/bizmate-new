@@ -17,7 +17,7 @@ func TransformWorkspace(ws repository.Workspace) (TransformedWorkspace, error) {
 		return TransformedWorkspace{}, err
 	}
 
-	wsId, err := utils.NewSlugFromId(repository.SlugTypeUser, ws.ID)
+	wsId, err := utils.NewSlugFromId(repository.SlugTypeWorkspace, ws.ID)
 	if err != nil {
 		return TransformedWorkspace{}, err
 	}

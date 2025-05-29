@@ -50,7 +50,7 @@ func queryHander(w http.ResponseWriter, r *http.Request) {
 }
 
 func authHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.InputClaims)
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(utils.ToJson(user))
 }

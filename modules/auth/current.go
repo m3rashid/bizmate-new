@@ -7,7 +7,7 @@ import (
 )
 
 func currentUserHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return

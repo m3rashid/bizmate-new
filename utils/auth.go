@@ -2,9 +2,9 @@ package utils
 
 import (
 	"bizmate/repository"
+	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 
@@ -12,13 +12,13 @@ import (
 )
 
 type PartialUser struct {
-	UserId int32  `json:"id"`
+	UserId string `json:"id"`
 	Name   string `json:"name"`
 	Email  string `json:"email"`
 	// AvatarUrl *string `json:"avatar_url"` // todo: tbd
 }
 
-type Claims struct {
+type InputClaims struct {
 	PartialUser
 	jwt.RegisteredClaims
 }
@@ -28,7 +28,18 @@ type contextKey string
 const ContextUserKey contextKey = "user"
 const ContextWorkspaceKey contextKey = "workspace"
 
-func GetClaimsFromRequest(r *http.Request) (*Claims, error) {
+type JwtPartialUser struct {
+	UserId int32  `json:"id"`
+	Name   string `json:"name"`
+	Email  string `json:"email"`
+}
+
+type ResultClaims struct {
+	JwtPartialUser
+	jwt.RegisteredClaims
+}
+
+func GetClaimsFromRequest(r *http.Request) (*ResultClaims, error) {
 	authHeader := r.Header.Get("Authorization")
 	if authHeader == "" {
 		return nil, nil
@@ -39,7 +50,7 @@ func GetClaimsFromRequest(r *http.Request) (*Claims, error) {
 		return nil, nil
 	}
 
-	claims := Claims{}
+	claims := InputClaims{}
 	tokenString := parts[1]
 
 	token, err := jwt.ParseWithClaims(tokenString, &claims, func(token *jwt.Token) (any, error) {
@@ -58,13 +69,33 @@ func GetClaimsFromRequest(r *http.Request) (*Claims, error) {
 		return nil, jwt.ErrSignatureInvalid
 	}
 
-	return &claims, nil
+	userClaimType, userId, err := IdsFromSlug(claims.UserId)
+	if err != nil || userClaimType != repository.SlugTypeUser {
+		return nil, errors.New("invalid user id")
+	}
+
+	resultClaims := ResultClaims{
+		JwtPartialUser: JwtPartialUser{
+			UserId: userId,
+			Name:   claims.Name,
+			Email:  claims.Email,
+		},
+		RegisteredClaims: claims.RegisteredClaims,
+	}
+
+	return &resultClaims, nil
 }
 
-func GenerateJWT(user PartialUser) (string, error) {
+func GenerateJWT(user JwtPartialUser) (string, error) {
 	now := time.Now()
-	claims := &Claims{
-		PartialUser: user,
+
+	userId, err := NewSlugFromId(repository.SlugTypeUser, user.UserId)
+	if err != nil {
+		return "", err
+	}
+
+	claims := &InputClaims{
+		PartialUser: PartialUser{UserId: userId, Name: user.Name, Email: user.Email},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(24 * time.Hour)),
@@ -85,31 +116,40 @@ func GenerateJWT(user PartialUser) (string, error) {
 func GetWorkspaceFromRequest(r *http.Request) (int32, error) {
 	workspaceId := r.Header.Get("X-Workspace-Id")
 	if workspaceId == "" {
-		return 0, nil
+		return 0, errors.New("workspace id is required")
 	}
 
-	i32, err := strconv.ParseInt(workspaceId, 10, 32)
-	return int32(i32), err
+	workspaceClaimType, wId, err := IdsFromSlug(workspaceId)
+	if err != nil || workspaceClaimType != repository.SlugTypeWorkspace {
+		return 0, errors.New("invalid workspace id")
+	}
+
+	return wId, nil
 }
 
 func ToPartialUser(user repository.User) PartialUser {
+	userId, err := NewSlugFromId(repository.SlugTypeUser, user.ID)
+	if err != nil {
+		return PartialUser{}
+	}
+
 	return PartialUser{
-		UserId: user.ID,
+		UserId: userId,
 		Name:   user.Name,
 		Email:  user.Email,
 	}
 }
 
-func GetUserAndWorkspaceIdsOrZero(r *http.Request) (userId int32, workspaceId int32) {
+func GetUserAndWorkspaceIdsOrZero(r *http.Request) (int32, int32) {
 	claims, err := GetClaimsFromRequest(r)
 	if err != nil {
 		return 0, 0
 	}
 
-	wId, err := GetWorkspaceFromRequest(r)
+	workspaceId, err := GetWorkspaceFromRequest(r)
 	if err != nil {
 		return 0, 0
 	}
 
-	return claims.UserId, wId
+	return claims.UserId, workspaceId
 }

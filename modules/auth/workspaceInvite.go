@@ -4,12 +4,11 @@ import (
 	"bizmate/repository"
 	"bizmate/utils"
 	"context"
-	"fmt"
 	"net/http"
 )
 
 func getUserWorkspaceInvites(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -32,7 +31,7 @@ func getUserWorkspaceInvites(w http.ResponseWriter, r *http.Request) {
 	w.Write(utils.ToJson(invites))
 }
 
-func acceptOrRejectWorkspaceInviteMutate(ctx context.Context, user *utils.Claims, reqBody acceptOrRejectWorkspaceInviteReq) error {
+func acceptOrRejectWorkspaceInviteMutate(ctx context.Context, user *utils.ResultClaims, reqBody acceptOrRejectWorkspaceInviteReq) error {
 	pgConn, err := utils.GetPostgresDB()
 	if err != nil {
 		return err
@@ -58,7 +57,6 @@ func acceptOrRejectWorkspaceInviteMutate(ctx context.Context, user *utils.Claims
 			UserID:      user.UserId,
 			WorkspaceID: invite.WorkspaceID,
 		}); err != nil {
-			fmt.Println("error adding user to workspace", err)
 			tx.Rollback(ctx)
 			return err
 		}
@@ -88,7 +86,7 @@ func acceptOrRejectWorkspaceInviteMutate(ctx context.Context, user *utils.Claims
 }
 
 func acceptOrRejectWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.Claims)
+	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
 	if user == nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
