@@ -17,7 +17,7 @@ export function WorkspaceSelector() {
 }
 
 function WorkspaceSelectorRenderer(props: Readonly<{ wss: Workspace[] }>) {
-  const params = useParams();
+  const params = useParams<{ workspaceSlug?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
 

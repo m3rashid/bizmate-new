@@ -16,9 +16,6 @@ export const queryKeys = {
   permissions: "permissions",
   roles: "roles",
   barePermissions: "barePermissions",
-  userActivity: "userActivity",
-  workspaceActivity: "workspaceActivity",
-  workspaceDashboard: "workspaceDashboard",
 } as const;
 
 export function ApiWrapper(props: Readonly<{ children: JSXElement }>) {

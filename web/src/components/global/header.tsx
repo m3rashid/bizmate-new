@@ -28,7 +28,7 @@ function PopoverElement(props: Readonly<UserOption>) {
 }
 
 function Avatar() {
-  const params = useParams();
+  const params = useParams<{ workspaceSlug?: string }>();
   const navigate = useNavigate();
 
   let triggerRef: HTMLDivElement | undefined;

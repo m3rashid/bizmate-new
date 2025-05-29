@@ -1,4 +1,4 @@
-package permissions
+package hr
 
 import (
 	"bizmate/middlewares"

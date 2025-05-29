@@ -12,7 +12,7 @@ export type NotFoundProps = {
 
 export function NotFound({ ...props }: NotFoundProps) {
   return (
-    <main class="grid min-h-full place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8">
+    <main class="grid min-h-full w-full place-items-center px-6 py-24 sm:py-32 lg:px-8">
       <div class="text-center">
         {!props.hideCode ? <p class="text-base font-semibold text-primary">{props.code || "404"}</p> : null}
         <h1 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
@@ -58,7 +58,7 @@ export function UnAuthorized(props: NotFoundProps) {
 
 export function UnAuthorizedPage(props: NotFoundProps) {
   return (
-    <div class="flex h-full min-h-96 items-center justify-center">
+    <div class="flex h-full w-full min-h-96 items-center justify-center">
       <UnAuthorized description="Sorry, you are not authorized to view this page" {...props} />
     </div>
   );

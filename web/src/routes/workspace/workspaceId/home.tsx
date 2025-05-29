@@ -3,7 +3,7 @@ import { useParams } from "@solidjs/router";
 import { PageContainer } from "@/components/global/pageContainer";
 
 export default function WorkspaceHome() {
-  const params = useParams();
+  const params = useParams<{ workspaceSlug?: string }>();
 
   if (!params.workspaceSlug) {
     return (

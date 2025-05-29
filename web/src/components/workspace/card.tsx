@@ -1,6 +1,5 @@
-import { useNavigate } from "@solidjs/router";
-
 import { Workspace } from "@/types/workspace";
+import { Link } from "@/components/ui/extras";
 
 function WorkspaceCardBg(props: { color: string }) {
   if (!props.color || !props.color.startsWith("#")) return null;
@@ -18,19 +17,14 @@ function WorkspaceCardBg(props: { color: string }) {
 }
 
 export function WorkspaceCard(props: Readonly<{ workspace: Workspace }>) {
-  const navigate = useNavigate();
-
-  function handleSelectWorkspace() {
-    navigate(`/${props.workspace.id}`);
-  }
-
   return (
-    <div
-      onClick={handleSelectWorkspace}
+    <Link
+      replace
+      href={`/${props.workspace.id}`}
       class="relative flex h-52 w-52 cursor-pointer select-none items-center justify-center overflow-hidden rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary"
     >
       <WorkspaceCardBg color={props.workspace.color} />
       <h3 class="z-50 text-center font-semibold">{props.workspace.name}</h3>
-    </div>
+    </Link>
   );
 }

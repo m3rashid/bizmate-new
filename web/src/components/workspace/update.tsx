@@ -87,7 +87,7 @@ function WorkspaceSettingsView(props: Readonly<{ workspace: Workspace }>) {
 }
 
 export function UpdateWorkspace() {
-  const params = useParams();
+  const params = useParams<{ workspaceSlug?: string }>();
   const wsQuery = useGetWorkspacesQuery();
   const [isEditing, setIsEditing] = createSignal(false);
   const [formRef, setFormRef] = createSignal<HTMLFormElement | undefined>();
