@@ -38,21 +38,17 @@ export function NodePalette() {
         <p class="text-sm text-gray-600 mt-1">Drag nodes to the canvas</p>
       </div>
 
-      <div class="flex-1 p-4 overflow-y-auto">
-        <div class="space-y-3">
-          <For each={nodeTemplates}>{(template) => <DraggableNode template={template} />}</For>
-        </div>
+      <div class="flex-1 p-4 overflow-y-auto space-y-3">
+        <For each={nodeTemplates}>{(template) => <DraggableNode template={template} />}</For>
       </div>
 
-      <div class="p-4 border-t border-gray-200 bg-gray-50">
-        <div class="text-xs text-gray-500">
-          <div class="font-medium mb-1">Instructions:</div>
-          <ul class="space-y-1">
-            <li>• Drag nodes to canvas</li>
-            <li>• Click nodes to connect</li>
-            <li>• Select to edit properties</li>
-          </ul>
-        </div>
+      <div class="p-4 border-t border-gray-200 bg-gray-50 text-xs text-gray-500 select-none">
+        <div class="font-medium mb-1">Instructions:</div>
+        <ul class="space-y-1 list-disc list-inside">
+          <li>Drag nodes to canvas</li>
+          <li>Click nodes to connect</li>
+          <li>Select to edit properties</li>
+        </ul>
       </div>
     </div>
   );

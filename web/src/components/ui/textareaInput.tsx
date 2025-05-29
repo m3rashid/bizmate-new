@@ -34,13 +34,13 @@ export function TextAreaInput(props: InputProps<HTMLTextAreaElement>) {
           props.class
         )}
       >
-        {local.iconBefore}
+        {local.contentBefore}
         <textarea
           {...inputProps}
           id={props.id ?? props.name}
           class="block flex-1 w-full border-0 text-gray-900 placeholder:text-disabled sm:text-sm sm:leading-6 ring-0 outline-0"
         />
-        {local.iconAfter}
+        {local.contentAfter}
       </div>
 
       {local.descriptionText ? <p class="mt-1 text-sm text-gray-500">{local.descriptionText}</p> : null}
