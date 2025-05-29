@@ -66,6 +66,7 @@ function Avatar() {
         />
 
         <Show when={params.workspaceSlug}>
+          <PopoverElement label="Human Resources" onClick={() => navigate(`/${params.workspaceSlug}/hr`)} />
           <PopoverElement label="Flow Builder" onClick={() => navigate(`/${params.workspaceSlug}/flow-builder`)} />
           <PopoverElement label="Workspace Settings" onClick={() => navigate(`/${params.workspaceSlug}/settings`)} />
         </Show>
@@ -76,7 +77,7 @@ function Avatar() {
 
 export function Header() {
   return (
-    <header class="bg-white h-12 border-b border-b-gray-100 shadow-sm w-screen px-2 sm:px-4 flex items-center justify-between">
+    <header class="bg-white h-12 border-b border-b-gray-200 shadow-sm w-screen px-2 sm:px-4 flex items-center justify-between">
       <AppLogo />
       <Avatar />
     </header>
