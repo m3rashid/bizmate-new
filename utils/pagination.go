@@ -26,8 +26,15 @@ func (pgRes *PaginationResponse[T]) ParseQuery(r *http.Request, maxLimit int32) 
 		fmt.Println(err)
 	}
 
-	pageNo := Ternary(reqQuery.Page == 0, 1, reqQuery.Page)
-	pageLimit := min(Ternary(reqQuery.Limit == 0, 10, reqQuery.Limit), maxLimit)
+	pageNo := reqQuery.Page
+	if pageNo == 0 {
+		pageNo = 1
+	}
+
+	pageLimit := min(reqQuery.Limit, maxLimit)
+	if reqQuery.Limit == 0 {
+		pageLimit = 10
+	}
 
 	pgRes.Limit = pageLimit
 	pgRes.CurrentPage = pageNo

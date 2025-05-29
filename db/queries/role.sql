@@ -1,3 +1,4 @@
+-- name: CreateRole :exec
 INSERT INTO roles (
 	id,
 	name,

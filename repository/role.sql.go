@@ -28,6 +28,38 @@ func (q *Queries) AddUserToRole(ctx context.Context, arg AddUserToRoleParams) er
 	return err
 }
 
+const createRole = `-- name: CreateRole :exec
+INSERT INTO roles (
+	id,
+	name,
+	description,
+	permissions,
+	workspace_id,
+	created_by_id
+) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id
+`
+
+type CreateRoleParams struct {
+	ID          int32           `json:"id"`
+	Name        string          `json:"name"`
+	Description *string         `json:"description"`
+	Permissions RolePermissions `json:"permissions"`
+	WorkspaceID int32           `json:"workspace_id"`
+	CreatedByID int32           `json:"created_by_id"`
+}
+
+func (q *Queries) CreateRole(ctx context.Context, arg CreateRoleParams) error {
+	_, err := q.db.Exec(ctx, createRole,
+		arg.ID,
+		arg.Name,
+		arg.Description,
+		arg.Permissions,
+		arg.WorkspaceID,
+		arg.CreatedByID,
+	)
+	return err
+}
+
 const deleteRole = `-- name: DeleteRole :exec
 DELETE FROM roles WHERE id = $1 AND workspace_id = $2
 `

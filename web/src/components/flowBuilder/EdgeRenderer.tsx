@@ -51,7 +51,7 @@ export function EdgeRenderer(props: EdgeRendererProps) {
 
   // Create a smooth curved path between two points
   const createCurvedPath = (start: Position, end: Position): string => {
-    const dx = end.x - start.x;
+    // const dx = end.x - start.x;
     const dy = end.y - start.y;
 
     // Control points for the curve
@@ -175,7 +175,7 @@ export function EdgeRenderer(props: EdgeRendererProps) {
             const {
               edge,
               sourcePos,
-              targetPos,
+              // targetPos,
               color,
               markerEnd,
               pathData,

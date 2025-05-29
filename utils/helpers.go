@@ -11,14 +11,6 @@ import (
 	"golang.org/x/text/language"
 )
 
-func Ternary[T any](condition bool, trueVal T, falseVal T) T {
-	if condition {
-		return trueVal
-	} else {
-		return falseVal
-	}
-}
-
 func CapitalizeFirstLetter(str string) string {
 	return cases.Title(language.English, cases.Compact).String(str)
 }
@@ -74,4 +66,9 @@ func StringToUuid(id string) (uuid.UUID, error) {
 		return uuid.Nil, err
 	}
 	return val, nil
+}
+
+func ToJson(data any) []byte {
+	val, _ := json.Marshal(data)
+	return val
 }

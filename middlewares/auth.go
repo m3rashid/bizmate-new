@@ -8,11 +8,15 @@ import (
 	"net/http"
 )
 
+type AuthConfig struct {
+	AllowAnonymous *bool
+}
+
 // This is not intended to be used as a global middleware.
 // Only use in routes where you want to get the authenticated user.
-func AuthMiddleware(next http.Handler, configs ...utils.AuthConfig) http.Handler {
+func AuthMiddleware(next http.Handler, configs ...AuthConfig) http.Handler {
 	if len(configs) == 0 {
-		configs = append(configs, utils.AuthConfig{})
+		configs = append(configs, AuthConfig{})
 	}
 
 	config := configs[0]

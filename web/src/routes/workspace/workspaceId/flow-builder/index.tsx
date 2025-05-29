@@ -46,7 +46,7 @@ function FlowBuilderContent() {
   });
 
   // Handle drag end to hide overlay
-  onDragEnd((event: any) => {
+  onDragEnd((_event: any) => {
     setDraggedItem(null);
   });
 

@@ -2,7 +2,6 @@ package utils
 
 import (
 	"bizmate/repository"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -16,6 +15,7 @@ type PartialUser struct {
 	UserId int32  `json:"id"`
 	Name   string `json:"name"`
 	Email  string `json:"email"`
+	// AvatarUrl *string `json:"avatar_url"` // todo: tbd
 }
 
 type Claims struct {
@@ -27,10 +27,6 @@ type contextKey string
 
 const ContextUserKey contextKey = "user"
 const ContextWorkspaceKey contextKey = "workspace"
-
-type AuthConfig struct {
-	AllowAnonymous *bool
-}
 
 func GetClaimsFromRequest(r *http.Request) (*Claims, error) {
 	authHeader := r.Header.Get("Authorization")
@@ -104,7 +100,16 @@ func ToPartialUser(user repository.User) PartialUser {
 	}
 }
 
-func ToJson(data any) []byte {
-	val, _ := json.Marshal(data)
-	return val
+func GetUserAndWorkspaceIdsOrZero(r *http.Request) (userId int32, workspaceId int32) {
+	claims, err := GetClaimsFromRequest(r)
+	if err != nil {
+		return 0, 0
+	}
+
+	wId, err := GetWorkspaceFromRequest(r)
+	if err != nil {
+		return 0, 0
+	}
+
+	return claims.UserId, wId
 }

@@ -258,11 +258,11 @@ export function FlowCanvas() {
           droppable(el);
         }}
         class={cn(
-          'h-full w-full relative canvas-background',
+          'h-full w-full relative canvas-background border-2 border-dashed',
           isDragging() ? 'cursor-grabbing' : 'cursor-grab',
           droppable.isActiveDroppable
-            ? 'bg-blue-50 border-2 border-blue-300 border-dashed'
-            : ''
+            ? 'bg-blue-50 border-blue-300'
+            : 'border-gray-300'
         )}
         onMouseDown={handleMouseDown}
         onWheel={handleWheel}

@@ -1,4 +1,4 @@
-import { createSignal, onMount } from 'solid-js';
+import { onMount } from 'solid-js';
 import { createDraggable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import Circle from 'lucide-solid/icons/circle';
 import GitBranch from 'lucide-solid/icons/git-branch';

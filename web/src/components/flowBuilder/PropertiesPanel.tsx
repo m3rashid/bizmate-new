@@ -231,7 +231,7 @@ export function PropertiesPanel() {
                         Description
                       </label>
                       <TextAreaInput
-                        value={node().data.description || ''}
+                        value={(node().data as any)?.description || ''}
                         onInput={(e: any) =>
                           updateNodeProperty(
                             'data.description',
@@ -249,7 +249,7 @@ export function PropertiesPanel() {
                         Condition
                       </label>
                       <TextAreaInput
-                        value={node().data.condition || ''}
+                        value={(node().data as any)?.condition || ''}
                         onInput={(e: any) =>
                           updateNodeProperty(
                             'data.condition',
@@ -266,7 +266,7 @@ export function PropertiesPanel() {
                           True Label
                         </label>
                         <Input
-                          value={node().data.trueLabel || 'Yes'}
+                          value={(node().data as any)?.trueLabel || 'Yes'}
                           onInput={(e) =>
                             updateNodeProperty(
                               'data.trueLabel',
@@ -282,7 +282,7 @@ export function PropertiesPanel() {
                           False Label
                         </label>
                         <Input
-                          value={node().data.falseLabel || 'No'}
+                          value={(node().data as any)?.falseLabel || 'No'}
                           onInput={(e) =>
                             updateNodeProperty(
                               'data.falseLabel',

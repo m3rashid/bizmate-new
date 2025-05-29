@@ -5,7 +5,6 @@ import PencilIcon from 'lucide-solid/icons/pencil';
 import Settings2 from 'lucide-solid/icons/settings-2';
 import { createEffect, createSignal } from 'solid-js';
 
-import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { type Workspace } from '@/types/workspace';
