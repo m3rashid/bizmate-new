@@ -24,6 +24,34 @@ type EmailVerification struct {
 	CreatedAt         pgtype.Timestamptz `json:"created_at"`
 }
 
+type Form struct {
+	ID                      int32              `json:"id"`
+	Deleted                 *bool              `json:"deleted"`
+	CreatedAt               pgtype.Timestamptz `json:"created_at"`
+	WorkspaceID             int32              `json:"workspace_id"`
+	CreatedByID             int32              `json:"created_by_id"`
+	Title                   string             `json:"title"`
+	Description             string             `json:"description"`
+	FormBody                []byte             `json:"form_body"`
+	Active                  *bool              `json:"active"`
+	SubmitText              *string            `json:"submit_text"`
+	CancelText              *string            `json:"cancel_text"`
+	SendResponseEmail       *bool              `json:"send_response_email"`
+	AllowAnonymousResponses *bool              `json:"allow_anonymous_responses"`
+	AllowMultipleResponses  *bool              `json:"allow_multiple_responses"`
+}
+
+type FormSubmission struct {
+	ID              int32                  `json:"id"`
+	FormID          int32                  `json:"form_id"`
+	SubmittedAt     pgtype.Timestamptz     `json:"submitted_at"`
+	SubmittedByID   *int32                 `json:"submitted_by_id"`
+	DeviceIp        *string                `json:"device_ip"`
+	DeviceUserAgent *string                `json:"device_user_agent"`
+	WorkspaceID     int32                  `json:"workspace_id"`
+	Response        map[string]interface{} `json:"response"`
+}
+
 type PasswordReset struct {
 	ID           int32              `json:"id"`
 	Email        string             `json:"email"`
@@ -71,6 +99,22 @@ type UsersWorkspacesRelation struct {
 	UserID      int32 `json:"user_id"`
 	WorkspaceID int32 `json:"workspace_id"`
 	Deleted     *bool `json:"deleted"`
+}
+
+type Workflow struct {
+	ID          int32               `json:"id"`
+	Deleted     *bool               `json:"deleted"`
+	CreatedAt   pgtype.Timestamptz  `json:"created_at"`
+	WorkspaceID int32               `json:"workspace_id"`
+	CreatedByID int32               `json:"created_by_id"`
+	Name        string              `json:"name"`
+	Description string              `json:"description"`
+	Status      WorkflowStatus      `json:"status"`
+	TriggerType WorkflowTriggerType `json:"trigger_type"`
+	ActionType  string              `json:"action_type"`
+	Nodes       []byte              `json:"nodes"`
+	Edges       []byte              `json:"edges"`
+	Variables   []byte              `json:"variables"`
 }
 
 type Workspace struct {

@@ -138,7 +138,7 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 	queries := repository.New(pgConn)
 	users, err := queries.PaginateUsersInWorkspace(r.Context(), repository.PaginateUsersInWorkspaceParams{
 		WorkspaceID: workspace,
-		Limit:       paginationRes.Limit,
+		Limit:       paginationRes.Limit + 1,
 		Offset:      (paginationRes.CurrentPage - 1) * paginationRes.Limit,
 	})
 	if err != nil {
@@ -146,14 +146,23 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	paginationRes.Docs = users
-	usersCount, err := queries.GetAllUsersInWorkspaceCount(r.Context(), workspace)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
+	transformedUsers := make([]transformers.TransformedUser, len(users))
+	for i := range users {
+		transformedUsers[i], err = transformers.TransformUser(repository.User{
+			ID:          users[i].ID,
+			Name:        users[i].Name,
+			Email:       users[i].Email,
+			Provider:    users[i].Provider,
+			Deactivated: users[i].Deactivated,
+			CreatedAt:   users[i].CreatedAt,
+		})
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
 	}
 
-	paginationRes.TotalDocs = usersCount
+	paginationRes.Docs = users
 	paginationRes.BuildPaginationResponse()
 
 	w.Header().Set("Content-Type", "application/json")

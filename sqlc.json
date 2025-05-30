@@ -36,6 +36,18 @@
             {
               "column": "roles.permissions",
               "go_type": { "type": "RolePermissions" }
+            },
+            {
+              "column": "form_submissions.response",
+              "go_type": { "type": "map[string]interface{}" }
+            },
+            {
+              "column": "workflows.trigger_type",
+              "go_type": { "type": "WorkflowTriggerType" }
+            },
+            {
+              "column": "workflows.status",
+              "go_type": { "type": "WorkflowStatus" }
             }
           ]
         }

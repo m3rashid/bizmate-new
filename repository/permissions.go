@@ -20,6 +20,9 @@ const (
 	WorkspaceInviteObjectType ObjectType = "workspace_invite"
 	PermissionObjectType      ObjectType = "permission"
 	RoleObjectType            ObjectType = "role"
+	FormObjectType            ObjectType = "form"
+	FormSubmissionObjectType  ObjectType = "form_submission"
+	WorkflowObjectType        ObjectType = "workflow"
 )
 
 type SingleRolePermission struct {

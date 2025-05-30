@@ -14,7 +14,6 @@ type PaginationResponse[T any] struct {
 	Docs            []T   `json:"docs"`
 	Limit           int32 `json:"limit"`
 	Count           int   `json:"count"`
-	TotalDocs       int64 `json:"totalDocs"`
 	CurrentPage     int32 `json:"page"`
 	HasNextPage     bool  `json:"hasNextPage"`
 	HasPreviousPage bool  `json:"hasPreviousPage"`
@@ -26,15 +25,20 @@ func (pgRes *PaginationResponse[T]) ParseQuery(r *http.Request, maxLimit int32) 
 		fmt.Println(err)
 	}
 
-	pageNo := reqQuery.Page
-	if pageNo == 0 {
+	var pageNo int32
+	if reqQuery.Page == 0 {
 		pageNo = 1
+	} else {
+		pageNo = reqQuery.Page
 	}
 
-	pageLimit := min(reqQuery.Limit, maxLimit)
+	var pageLimit int32
 	if reqQuery.Limit == 0 {
 		pageLimit = 10
+	} else {
+		pageLimit = reqQuery.Limit
 	}
+	pageLimit = min(pageLimit, maxLimit)
 
 	pgRes.Limit = pageLimit
 	pgRes.CurrentPage = pageNo
@@ -43,7 +47,11 @@ func (pgRes *PaginationResponse[T]) ParseQuery(r *http.Request, maxLimit int32) 
 
 func (pgRes *PaginationResponse[T]) BuildPaginationResponse() {
 	pgRes.Count = len(pgRes.Docs)
-	pgRes.HasNextPage = pgRes.TotalDocs > int64(pgRes.Limit*pgRes.CurrentPage)
+	if len(pgRes.Docs) == int(pgRes.Limit+1) {
+		pgRes.HasNextPage = true
+		pgRes.Docs = pgRes.Docs[:len(pgRes.Docs)-1]
+	}
+
 	pgRes.HasPreviousPage = pgRes.CurrentPage > 1
 	if pgRes.Docs == nil {
 		pgRes.Docs = []T{}

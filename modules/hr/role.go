@@ -2,6 +2,7 @@ package hr
 
 import (
 	"bizmate/repository"
+	"bizmate/transformers"
 	"bizmate/utils"
 	"net/http"
 	"strconv"
@@ -74,7 +75,7 @@ func getRoleById(w http.ResponseWriter, r *http.Request) {
 func getAllRolesByWorkspaceId(w http.ResponseWriter, r *http.Request) {
 	_, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
 
-	paginationRes := utils.PaginationResponse[repository.Role]{}
+	paginationRes := utils.PaginationResponse[transformers.TransformedRole]{}
 	if err := paginationRes.ParseQuery(r, 50); err != nil {
 		http.Error(w, "Incorrect Parameters", http.StatusBadRequest)
 		return
@@ -93,14 +94,16 @@ func getAllRolesByWorkspaceId(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	paginationRes.Docs = roles
-	rolesCount, err := queries.GetRolesByWorkspaceIdCount(r.Context(), workspaceId)
-	if err != nil {
-		http.Error(w, "Failed to get roles count", http.StatusInternalServerError)
-		return
+	transformedRoles := make([]transformers.TransformedRole, len(roles))
+	for i := range roles {
+		transformedRoles[i], err = transformers.TransformRole(roles[i])
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
 	}
 
-	paginationRes.TotalDocs = rolesCount
+	paginationRes.Docs = transformedRoles
 	paginationRes.BuildPaginationResponse()
 
 	w.Header().Set("Content-Type", "application/json")

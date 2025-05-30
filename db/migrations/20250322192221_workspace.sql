@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
   name VARCHAR(50) NOT NULL,
 	description VARCHAR(500),
 	color VARCHAR(15) NOT NULL, 
-  deleted boolean DEFAULT false,
+  deleted BOOLEAN DEFAULT false,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   created_by_id INTEGER NOT NULL
 );
