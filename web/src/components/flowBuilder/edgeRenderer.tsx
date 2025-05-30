@@ -5,6 +5,7 @@ interface EdgeRendererProps {
   edges: Edge[];
   nodes: FlowNodeType[];
   offset: Position;
+  scale: number;
 }
 
 export function EdgeRenderer(props: EdgeRendererProps) {
@@ -47,10 +48,7 @@ export function EdgeRenderer(props: EdgeRendererProps) {
 
   // Create a smooth curved path between two points
   const createCurvedPath = (start: Position, end: Position): string => {
-    // const dx = end.x - start.x;
     const dy = end.y - start.y;
-
-    // Control points for the curve
     const controlOffset = Math.abs(dy) * 0.5 + 50;
     const cp1x = start.x;
     const cp1y = start.y + controlOffset;
@@ -62,48 +60,57 @@ export function EdgeRenderer(props: EdgeRendererProps) {
 
   // Create a memoized function for edge calculations to ensure reactivity
   const edgeElements = createMemo(() => {
-    return props.edges
+    const result = props.edges
       .map((edge) => {
         const sourceNode = props.nodes.find((n) => n.id === edge.source);
         const targetNode = props.nodes.find((n) => n.id === edge.target);
 
-        if (!sourceNode || !targetNode) return null;
+        if (!sourceNode || !targetNode) {
+          return null;
+        }
 
-        // Get actual handle positions - these will be reactive to node position changes
+        // Get actual handle positions
         const sourcePos = getHandlePosition(sourceNode, edge.sourceHandle, true);
         const targetPos = getHandlePosition(targetNode, edge.targetHandle, false);
+
+        // Apply scale and offset
+        const adjustedSourcePos = {
+          x: sourcePos.x * props.scale + props.offset.x,
+          y: sourcePos.y * props.scale + props.offset.y,
+        };
+
+        const adjustedTargetPos = {
+          x: targetPos.x * props.scale + props.offset.x,
+          y: targetPos.y * props.scale + props.offset.y,
+        };
 
         // Determine color based on edge type
         const color = edge.type === "true" ? "#10b981" : edge.type === "false" ? "#ef4444" : "#6b7280";
 
-        // Determine arrow marker based on edge type
-        const markerEnd =
-          edge.type === "true"
-            ? "url(#arrowhead-true)"
-            : edge.type === "false"
-            ? "url(#arrowhead-false)"
-            : "url(#arrowhead)";
-
         // Create curved path
-        const pathData = createCurvedPath(sourcePos, targetPos);
+        const pathData = createCurvedPath(adjustedSourcePos, adjustedTargetPos);
 
         // Calculate midpoint for label
-        const midX = (sourcePos.x + targetPos.x) / 2;
-        const midY = (sourcePos.y + targetPos.y) / 2;
+        const midX = (adjustedSourcePos.x + adjustedTargetPos.x) / 2;
+        const midY = (adjustedSourcePos.y + adjustedTargetPos.y) / 2;
 
         return {
           edge,
-          sourcePos,
-          targetPos,
+          sourcePos: adjustedSourcePos,
+          targetPos: adjustedTargetPos,
           color,
-          markerEnd,
           pathData,
           midX,
           midY,
         };
       })
       .filter(Boolean);
+
+    return result;
   });
+
+  // Create unique IDs for markers to prevent conflicts when having multiple edge renderers
+  const markerId = `marker-${Math.random().toString(36).substr(2, 9)}`;
 
   return (
     <div class="absolute inset-0 pointer-events-none" style={{ "z-index": 0 }}>
@@ -111,39 +118,56 @@ export function EdgeRenderer(props: EdgeRendererProps) {
         <defs>
           {/* Arrow markers for different colors */}
           <marker
-            id="arrowhead"
-            markerWidth="10"
-            markerHeight="7"
-            refX="9"
-            refY="3.5"
-            orient="auto"
+            id={`${markerId}-default`}
+            viewBox="0 0 10 10"
+            markerWidth="6"
+            markerHeight="6"
+            refX="8"
+            refY="5"
+            orient="auto-start-reverse"
             markerUnits="strokeWidth"
           >
-            <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280" class="transition-colors duration-200" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280" />
           </marker>
 
           <marker
-            id="arrowhead-true"
-            markerWidth="10"
-            markerHeight="7"
-            refX="9"
-            refY="3.5"
-            orient="auto"
+            id={`${markerId}-true`}
+            viewBox="0 0 10 10"
+            markerWidth="6"
+            markerHeight="6"
+            refX="8"
+            refY="5"
+            orient="auto-start-reverse"
             markerUnits="strokeWidth"
           >
-            <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
           </marker>
 
           <marker
-            id="arrowhead-false"
-            markerWidth="10"
-            markerHeight="7"
-            refX="9"
-            refY="3.5"
-            orient="auto"
+            id={`${markerId}-false`}
+            viewBox="0 0 10 10"
+            markerWidth="6"
+            markerHeight="6"
+            refX="8"
+            refY="5"
+            orient="auto-start-reverse"
             markerUnits="strokeWidth"
           >
-            <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" />
+          </marker>
+
+          {/* White background markers for better visibility */}
+          <marker
+            id={`${markerId}-bg`}
+            viewBox="0 0 10 10"
+            markerWidth="7"
+            markerHeight="7"
+            refX="8"
+            refY="5"
+            orient="auto-start-reverse"
+            markerUnits="strokeWidth"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="white" />
           </marker>
         </defs>
 
@@ -151,24 +175,32 @@ export function EdgeRenderer(props: EdgeRendererProps) {
           {(edgeData) => {
             if (!edgeData) return null;
 
-            const {
-              edge,
-              sourcePos,
-              // targetPos,
-              color,
-              markerEnd,
-              pathData,
-              midX,
-              midY,
-            } = edgeData;
+            const { edge, sourcePos, color, pathData, midX, midY } = edgeData;
+
+            const markerEnd =
+              edge.type === "true"
+                ? `url(#${markerId}-true)`
+                : edge.type === "false"
+                ? `url(#${markerId}-false)`
+                : `url(#${markerId}-default)`;
 
             return (
               <g>
+                {/* White background path for better visibility */}
+                <path
+                  d={pathData}
+                  stroke="white"
+                  stroke-width={4}
+                  fill="none"
+                  marker-end={`url(#${markerId}-bg)`}
+                  opacity="0.8"
+                />
+
                 {/* Main path */}
                 <path
                   d={pathData}
                   stroke={color}
-                  stroke-width="2"
+                  stroke-width={2}
                   fill="none"
                   marker-end={markerEnd}
                   class="transition-all duration-200"
@@ -178,7 +210,7 @@ export function EdgeRenderer(props: EdgeRendererProps) {
                 <path
                   d={pathData}
                   stroke="transparent"
-                  stroke-width="12"
+                  stroke-width={12}
                   fill="none"
                   class="cursor-pointer hover:stroke-gray-300 hover:stroke-opacity-30"
                   onClick={() => {
@@ -197,6 +229,8 @@ export function EdgeRenderer(props: EdgeRendererProps) {
                     class="fill-gray-600 text-xs font-medium pointer-events-none"
                     style={{
                       filter: "drop-shadow(0 1px 2px rgba(255, 255, 255, 0.8))",
+                      transform: `scale(${props.scale})`,
+                      "transform-origin": "center",
                     }}
                   >
                     {edge.label}
@@ -205,7 +239,12 @@ export function EdgeRenderer(props: EdgeRendererProps) {
 
                 {/* Handle type indicators for conditional edges */}
                 {edge.sourceHandle && (
-                  <circle cx={sourcePos.x} cy={sourcePos.y} r="3" fill={color} class="pointer-events-none" />
+                  <>
+                    {/* White background circle */}
+                    <circle cx={sourcePos.x} cy={sourcePos.y} r={4} fill="white" class="pointer-events-none" />
+                    {/* Colored circle */}
+                    <circle cx={sourcePos.x} cy={sourcePos.y} r={3} fill={color} class="pointer-events-none" />
+                  </>
                 )}
               </g>
             );

@@ -9,8 +9,8 @@ export function TextAreaInput(props: InputProps<HTMLTextAreaElement>) {
     "errorText",
     "labelClass",
     "descriptionText",
-    "iconBefore",
-    "iconAfter",
+    "contentBefore",
+    "contentAfter",
   ]);
 
   return (

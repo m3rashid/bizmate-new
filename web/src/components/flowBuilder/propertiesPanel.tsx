@@ -6,7 +6,7 @@ import { TextAreaInput } from "@/components/ui/textareaInput";
 import Download from "lucide-solid/icons/download";
 import Trash2 from "lucide-solid/icons/trash-2";
 import Upload from "lucide-solid/icons/upload";
-import { DescriptionList } from "../ui/descriptionList";
+import { DescriptionList } from "@/components/ui/descriptionList";
 import { toSentenceCase } from "@/utils/helpers";
 import { toast } from "solid-sonner";
 
@@ -29,7 +29,8 @@ export function PropertiesPanel() {
 
     if (property.startsWith("data.")) {
       const dataProperty = property.replace("data.", "");
-      flowBuilderStore.updateNode(node.id, { data: { ...node.data, [dataProperty]: value } } as any); // TODO: fix 'any' later
+      const newData = { ...node.data, [dataProperty]: value };
+      flowBuilderStore.updateNodeData(node.id, newData);
     } else {
       flowBuilderStore.updateNode(node.id, { [property]: value });
     }
@@ -39,19 +40,20 @@ export function PropertiesPanel() {
     try {
       const workflowStr = flowBuilderStore.exportWorkflow();
       const workflowJson = JSON.parse(workflowStr);
+      console.log(workflowJson);
 
       if (!workflowJson || !workflowJson.nodes.length || !workflowJson.edges.length) {
         toast.warning("Could not export an empty workflow");
         return;
       }
 
-      const blob = new Blob([workflowStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${workflowName()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      // const blob = new Blob([workflowStr], { type: "application/json" });
+      // const url = URL.createObjectURL(blob);
+      // const a = document.createElement("a");
+      // a.href = url;
+      // a.download = `${workflowName()}.json`;
+      // a.click();
+      // URL.revokeObjectURL(url);
     } catch (err) {
       toast.error("Error in exporting workflow");
     }

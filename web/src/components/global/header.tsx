@@ -7,7 +7,7 @@ import { cn } from "@/utils/style";
 import { auth, logout } from "@/stores/auth";
 import { Popover } from "@/components/ui/popover";
 import { AppLogo } from "@/components/ui/brandLogo";
-import { WorkspaceSelector } from "../workspace/selector";
+import { WorkspaceSelector } from "@/components/workspace/selector";
 
 type UserOption = { label: JSXElement; onClick?: () => void };
 

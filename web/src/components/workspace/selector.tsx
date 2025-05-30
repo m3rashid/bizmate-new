@@ -34,7 +34,7 @@ function WorkspaceSelectorRenderer(props: Readonly<{ wss: Workspace[] }>) {
       title="Change Workspace"
       value={currentWs.id}
       onChange={onOptionChange}
-      class="border border-gray-300 rounded-md px-3 py-1 outline-0"
+      class="border border-gray-300 rounded-md px-3 py-1 outline-0 select-none"
     >
       <For each={props.wss}>{(ws) => <option value={ws.id}>{ws.name}</option>}</For>
     </select>

@@ -24,7 +24,7 @@ export function AppLogo() {
   const params = useParams<{ workspaceSlug?: string }>();
 
   return (
-    <a href={params.workspaceSlug ? `/${params.workspaceSlug}` : "/"} class="flex items-center gap-2">
+    <a href={params.workspaceSlug ? `/${params.workspaceSlug}` : "/"} class="flex items-center gap-2 select-none">
       <BrandLogo imgClass="h-7 w-7" />
       <div class="hidden sm:block text-lg font-semibold">Bizmate</div>
     </a>

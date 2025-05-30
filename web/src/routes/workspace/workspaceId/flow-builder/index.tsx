@@ -4,12 +4,12 @@ import { DragDropProvider, DragDropSensors, DragOverlay, useDragDropContext } fr
 import { cn } from "@/utils/style";
 import { FlowNodeType } from "@/types/flowBuilder";
 import { getNodeStyles } from "@/components/flowBuilder/helpers";
-import { FlowCanvas } from "@/components/flowBuilder/FlowCanvas";
+import { FlowCanvas } from "@/components/flowBuilder/flowCanvas";
 import { PageContainer } from "@/components/global/pageContainer";
-import { NodePalette } from "@/components/flowBuilder/NodePalette";
+import { NodePalette } from "@/components/flowBuilder/nodePalette";
 import { flowBuilderStore, nodeTemplates } from "@/stores/flowBuilder";
-import { PropertiesPanel } from "@/components/flowBuilder/PropertiesPanel";
-import { ResizableVerticalPanes } from "@/components/flowBuilder/ResizablePanes";
+import { PropertiesPanel } from "@/components/flowBuilder/propertiesPanel";
+import { ResizableVerticalPanes } from "@/components/flowBuilder/resizablePanes";
 
 interface DraggedItem {
   type: "new" | "existing";
@@ -75,9 +75,15 @@ function FlowBuilderContent() {
             if (!item) return null;
 
             if (item.type === "new") {
-              // Show overlay for new node from palette
+              // Show overlay for new node from palette - scale according to canvas
               return (
-                <div class="flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-lg shadow-lg opacity-90 pointer-events-none">
+                <div
+                  class="flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-lg shadow-lg opacity-90 pointer-events-none"
+                  style={{
+                    transform: `scale(${flowBuilderStore.canvasScale})`,
+                    "transform-origin": "top left",
+                  }}
+                >
                   <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 rounded-md">
                     <item.node.icon size={16} class="text-blue-600" />
                   </div>
@@ -88,14 +94,19 @@ function FlowBuilderContent() {
                 </div>
               );
             } else if (item.type === "existing") {
-              // Show overlay for existing node
+              // Show overlay for existing node - scale according to canvas
               return (
                 <div
                   class={cn(
                     "absolute cursor-pointer select-none opacity-90 pointer-events-none",
                     getNodeStyles(item.node.type)
                   )}
-                  style={{ width: `${item.node.size.width}px`, height: `${item.node.size.height}px` }}
+                  style={{
+                    width: `${item.node.size.width}px`,
+                    height: `${item.node.size.height}px`,
+                    transform: `scale(${flowBuilderStore.canvasScale})`,
+                    "transform-origin": "top left",
+                  }}
                 >
                   <div class="h-full flex flex-col items-center justify-center p-2">
                     <div class="flex items-center gap-2 mb-1">

@@ -40,16 +40,24 @@ export function FlowNode(props: FlowNodeProps) {
     }
   };
 
-  const handleConnectionStart = (e: MouseEvent, handle?: string) => {
+  const handleHandleClick = (e: MouseEvent, isInput: boolean, handle?: string) => {
     e.stopPropagation();
     e.preventDefault();
 
-    if (flowBuilderStore.isConnecting) {
-      // End connection
-      flowBuilderStore.endConnection(props.node.id, handle);
+    if (isInput) {
+      // If we're clicking an input handle and there's an active connection, complete it
+      if (flowBuilderStore.isConnecting) {
+        flowBuilderStore.endConnection(props.node.id, handle);
+      }
     } else {
-      // Start connection
-      flowBuilderStore.startConnection(props.node.id, handle);
+      // If we're clicking an output handle, start a new connection
+      if (!flowBuilderStore.isConnecting) {
+        flowBuilderStore.startConnection(props.node.id, handle);
+      } else {
+        // If we're already connecting and click another output, cancel and start new
+        flowBuilderStore.cancelConnection();
+        flowBuilderStore.startConnection(props.node.id, handle);
+      }
     }
   };
 
@@ -64,6 +72,11 @@ export function FlowNode(props: FlowNodeProps) {
 
   const isConnecting = flowBuilderStore.isConnecting;
   const connectionStart = flowBuilderStore.connectionStart;
+  const isValidTarget =
+    isConnecting &&
+    connectionStart?.nodeId !== props.node.id &&
+    props.node.type !== "start" &&
+    flowBuilderStore.nodes.find((n) => n.id === connectionStart?.nodeId)?.type !== "end";
 
   // Determine which handles to show based on node type
   const showInputHandle = props.node.type !== "start";
@@ -83,7 +96,7 @@ export function FlowNode(props: FlowNodeProps) {
         getNodeStyles(props.node.type),
         props.isSelected ? "ring-2 ring-blue-500 ring-offset-2" : "",
         draggable.isActiveDraggable ? "opacity-50" : "opacity-100",
-        isConnecting && connectionStart?.nodeId !== props.node.id ? "ring-2 ring-yellow-400" : ""
+        isValidTarget ? "ring-2 ring-yellow-400" : ""
       )}
       style={{
         width: `${props.node.size.width}px`,
@@ -96,8 +109,15 @@ export function FlowNode(props: FlowNodeProps) {
       {/* Input Handle */}
       {showInputHandle && (
         <div
-          class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-400 border-2 border-white rounded-full cursor-pointer hover:bg-blue-500 transition-colors"
-          onClick={(e) => handleConnectionStart(e)}
+          data-handle-type="input"
+          data-node-id={props.node.id}
+          class={cn(
+            "absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-white rounded-full transition-colors",
+            isConnecting && connectionStart?.nodeId !== props.node.id
+              ? "bg-yellow-400 hover:bg-yellow-500 cursor-pointer"
+              : "bg-gray-400 hover:bg-blue-500 cursor-pointer"
+          )}
+          onClick={(e) => handleHandleClick(e, true)}
           title="Input"
         />
       )}
@@ -117,8 +137,15 @@ export function FlowNode(props: FlowNodeProps) {
       {/* Output Handles */}
       {showOutputHandle && !showConditionalHandles && (
         <div
-          class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-400 border-2 border-white rounded-full cursor-pointer hover:bg-green-500 transition-colors"
-          onClick={(e) => handleConnectionStart(e)}
+          data-handle-type="output"
+          data-node-id={props.node.id}
+          class={cn(
+            "absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-white rounded-full transition-colors",
+            isConnecting && connectionStart?.nodeId === props.node.id
+              ? "bg-yellow-400 hover:bg-yellow-500 cursor-pointer"
+              : "bg-gray-400 hover:bg-green-500 cursor-pointer"
+          )}
+          onClick={(e) => handleHandleClick(e, false)}
           title="Output"
         />
       )}
@@ -127,13 +154,27 @@ export function FlowNode(props: FlowNodeProps) {
       {showConditionalHandles && (
         <>
           <div
-            class="absolute -bottom-2 left-1/4 transform -translate-x-1/2 w-4 h-4 bg-green-400 border-2 border-white rounded-full cursor-pointer hover:bg-green-600 transition-colors"
-            onClick={(e) => handleConnectionStart(e, "true")}
+            data-handle-type="true"
+            data-node-id={props.node.id}
+            class={cn(
+              "absolute -bottom-2 left-1/4 transform -translate-x-1/2 w-4 h-4 border-2 border-white rounded-full transition-colors",
+              isConnecting && connectionStart?.nodeId === props.node.id && connectionStart?.handle === "true"
+                ? "bg-yellow-400 hover:bg-yellow-500 cursor-pointer"
+                : "bg-green-400 hover:bg-green-600 cursor-pointer"
+            )}
+            onClick={(e) => handleHandleClick(e, false, "true")}
             title="True"
           />
           <div
-            class="absolute -bottom-2 right-1/4 transform translate-x-1/2 w-4 h-4 bg-red-400 border-2 border-white rounded-full cursor-pointer hover:bg-red-600 transition-colors"
-            onClick={(e) => handleConnectionStart(e, "false")}
+            data-handle-type="false"
+            data-node-id={props.node.id}
+            class={cn(
+              "absolute -bottom-2 right-1/4 transform translate-x-1/2 w-4 h-4 border-2 border-white rounded-full transition-colors",
+              isConnecting && connectionStart?.nodeId === props.node.id && connectionStart?.handle === "false"
+                ? "bg-yellow-400 hover:bg-yellow-500 cursor-pointer"
+                : "bg-red-400 hover:bg-red-600 cursor-pointer"
+            )}
+            onClick={(e) => handleHandleClick(e, false, "false")}
             title="False"
           />
         </>

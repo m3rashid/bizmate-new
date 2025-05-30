@@ -1,9 +1,8 @@
-import { createSignal } from "solid-js";
-import Play from "lucide-solid/icons/play";
 import { createStore } from "solid-js/store";
-import Square from "lucide-solid/icons/square";
-import Circle from "lucide-solid/icons/circle";
+import Play from "lucide-solid/icons/play";
+import StopCircle from "lucide-solid/icons/stop-circle";
 import GitBranch from "lucide-solid/icons/git-branch";
+import PlayCircle from "lucide-solid/icons/play-circle";
 import { FlowNodeType, Edge, Workflow, NodeType, Position, NodeTemplate } from "@/types/flowBuilder";
 
 // Node templates for the left panel
@@ -11,36 +10,41 @@ export const nodeTemplates: NodeTemplate[] = [
   {
     type: "start",
     label: "Start",
-    icon: Play,
+    icon: PlayCircle,
     description: "Start the workflow",
     defaultData: { description: "" },
-    defaultSize: { width: 120, height: 60 },
+    defaultSize: { width: 150, height: 80 },
   },
   {
     type: "end",
     label: "End",
-    icon: Square,
+    icon: StopCircle,
     description: "End the workflow",
     defaultData: { description: "" },
-    defaultSize: { width: 120, height: 60 },
-  },
-  {
-    type: "conditional",
-    label: "Conditional",
-    icon: GitBranch,
-    description: "Conditional node",
-    defaultData: { condition: "", trueLabel: "Yes", falseLabel: "No" },
     defaultSize: { width: 150, height: 80 },
   },
   {
+    type: "conditional",
+    label: "Condition",
+    icon: GitBranch,
+    description: "Conditional node",
+    defaultData: { condition: "", trueLabel: "Yes", falseLabel: "No" },
+    defaultSize: { width: 180, height: 100 },
+  },
+  {
     type: "action",
-    label: "Process",
-    icon: Circle,
+    label: "Action",
+    icon: Play,
     description: "Process node",
     defaultData: { description: "" },
-    defaultSize: { width: 120, height: 60 },
+    defaultSize: { width: 150, height: 80 },
   },
 ];
+
+interface ConnectionStart {
+  nodeId: string;
+  handle?: string;
+}
 
 interface FlowBuilderState {
   workflow: Workflow;
@@ -49,6 +53,10 @@ interface FlowBuilderState {
   isDragging: boolean;
   dragOffset: Position;
   viewport: Position & { zoom: number };
+  isConnecting: boolean;
+  connectionStart: ConnectionStart | null;
+  canvasScale: number;
+  canvasOffset: Position;
 }
 
 const initialWorkflow: Workflow = {
@@ -62,17 +70,20 @@ const initialWorkflow: Workflow = {
   updatedAt: new Date().toISOString(),
 };
 
-const [flowState, setFlowState] = createStore<FlowBuilderState>({
+const initialState: FlowBuilderState = {
   workflow: initialWorkflow,
   selectedNodeId: null,
   selectedEdgeId: null,
   isDragging: false,
   dragOffset: { x: 0, y: 0 },
   viewport: { x: 0, y: 0, zoom: 1 },
-});
+  isConnecting: false,
+  connectionStart: null,
+  canvasScale: 1,
+  canvasOffset: { x: 0, y: 0 },
+};
 
-const [isConnecting, setIsConnecting] = createSignal(false);
-const [connectionStart, setConnectionStart] = createSignal<{ nodeId: string; handle?: string } | null>(null);
+const [flowState, setFlowState] = createStore<FlowBuilderState>(initialState);
 
 // Helper function to generate unique IDs
 const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -103,11 +114,19 @@ export const flowBuilderStore = {
   },
 
   get isConnecting() {
-    return isConnecting();
+    return flowState.isConnecting;
   },
 
   get connectionStart() {
-    return connectionStart();
+    return flowState.connectionStart;
+  },
+
+  get canvasScale() {
+    return flowState.canvasScale;
+  },
+
+  get canvasOffset() {
+    return flowState.canvasOffset;
   },
 
   addNode: (type: NodeType, position: Position) => {
@@ -146,11 +165,20 @@ export const flowBuilderStore = {
     setFlowState("workflow", "updatedAt", new Date().toISOString());
   },
 
-  moveNode: (nodeId: string, position: Position) => {
+  updateNodePosition: (nodeId: string, position: Position) => {
     const nodeIndex = flowState.workflow.nodes.findIndex((n) => n.id === nodeId);
     if (nodeIndex !== -1) {
       setFlowState("workflow", "nodes", nodeIndex, "position", position);
     }
+    setFlowState("workflow", "updatedAt", new Date().toISOString());
+  },
+
+  updateNodeData: (nodeId: string, data: any) => {
+    const nodeIndex = flowState.workflow.nodes.findIndex((n) => n.id === nodeId);
+    if (nodeIndex !== -1) {
+      setFlowState("workflow", "nodes", nodeIndex, "data", data);
+    }
+    setFlowState("workflow", "updatedAt", new Date().toISOString());
   },
 
   addEdge: (source: string, target: string, sourceHandle?: string, targetHandle?: string) => {
@@ -198,22 +226,77 @@ export const flowBuilderStore = {
   },
 
   startConnection: (nodeId: string, handle?: string) => {
-    setConnectionStart({ nodeId, handle });
-    setIsConnecting(true);
+    // Validate that we can start a connection from this node
+    const sourceNode = flowState.workflow.nodes.find((n) => n.id === nodeId);
+    if (!sourceNode) {
+      return;
+    }
+
+    // Can't start connection from end nodes
+    if (sourceNode.type === "end") {
+      return;
+    }
+
+    setFlowState("connectionStart", { nodeId, handle });
+    setFlowState("isConnecting", true);
   },
 
-  endConnection: (nodeId: string, handle?: string) => {
-    const start = connectionStart();
-    if (start && start.nodeId !== nodeId) {
-      flowBuilderStore.addEdge(start.nodeId, nodeId, start.handle, handle);
+  endConnection: (targetNodeId: string, handle?: string) => {
+    const start = flowState.connectionStart;
+    if (!start) {
+      return;
     }
-    setConnectionStart(null);
-    setIsConnecting(false);
+
+    // Get source and target nodes
+    const sourceNode = flowState.workflow.nodes.find((n) => n.id === start.nodeId);
+    const targetNode = flowState.workflow.nodes.find((n) => n.id === targetNodeId);
+
+    // Validate connection
+    if (
+      !sourceNode ||
+      !targetNode ||
+      sourceNode.id === targetNode.id ||
+      sourceNode.type === "end" ||
+      targetNode.type === "start"
+    ) {
+      setFlowState("connectionStart", null);
+      setFlowState("isConnecting", false);
+      return;
+    }
+
+    // Check for existing connection with same handle
+    const existingEdge = flowState.workflow.edges.find(
+      (e) =>
+        e.source === start.nodeId &&
+        e.target === targetNodeId &&
+        e.sourceHandle === start.handle &&
+        e.targetHandle === handle
+    );
+
+    if (existingEdge) {
+      // Edge already exists
+    } else {
+      // Add the new edge
+      const newEdge: Edge = {
+        id: generateId(),
+        source: start.nodeId,
+        target: targetNodeId,
+        sourceHandle: start.handle,
+        targetHandle: handle,
+        type: start.handle === "true" ? "true" : start.handle === "false" ? "false" : "default",
+      };
+
+      setFlowState("workflow", "edges", (prev) => [...prev, newEdge]);
+      setFlowState("workflow", "updatedAt", new Date().toISOString());
+    }
+
+    setFlowState("connectionStart", null);
+    setFlowState("isConnecting", false);
   },
 
   cancelConnection: () => {
-    setConnectionStart(null);
-    setIsConnecting(false);
+    setFlowState("connectionStart", null);
+    setFlowState("isConnecting", false);
   },
 
   updateWorkflow: (updates: Partial<Workflow>) => {
@@ -241,5 +324,13 @@ export const flowBuilderStore = {
   updateViewport: (viewport: { x: number; y: number; zoom: number }) => {
     setFlowState("viewport", viewport);
     setFlowState("workflow", "viewport", viewport);
+  },
+
+  setCanvasScale(scale: number) {
+    setFlowState("canvasScale", scale);
+  },
+
+  setCanvasOffset(offset: Position) {
+    setFlowState("canvasOffset", offset);
   },
 };
