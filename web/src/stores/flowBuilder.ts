@@ -1,9 +1,10 @@
-import { createStore } from "solid-js/store";
 import Play from "lucide-solid/icons/play";
+import { createStore } from "solid-js/store";
 import StopCircle from "lucide-solid/icons/stop-circle";
 import GitBranch from "lucide-solid/icons/git-branch";
 import PlayCircle from "lucide-solid/icons/play-circle";
-import { FlowNodeType, Edge, Workflow, NodeType, Position, NodeTemplate } from "@/types/flowBuilder";
+
+import { FlowNodeType, Edge, Workflow, NodeType, Position, NodeTemplate } from "@/types/workflows";
 
 // Node templates for the left panel
 export const nodeTemplates: NodeTemplate[] = [

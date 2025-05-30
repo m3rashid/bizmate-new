@@ -2,7 +2,7 @@ import { For } from "solid-js";
 import { createDraggable } from "@thisbeyond/solid-dnd";
 
 import { cn } from "@/utils/style";
-import { NodeTemplate } from "@/types/flowBuilder";
+import { NodeTemplate } from "@/types/workflows";
 import { nodeTemplates } from "@/stores/flowBuilder";
 
 function DraggableNode(props: Readonly<{ template: NodeTemplate }>) {

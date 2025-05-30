@@ -1,5 +1,5 @@
 import { cn } from "@/utils/style";
-import { NodeType } from "@/types/flowBuilder";
+import { NodeType } from "@/types/workflows";
 
 export function getNodeStyles(nodeType: NodeType) {
   return cn(

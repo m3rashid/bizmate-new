@@ -12,12 +12,17 @@ const ResetPassword = lazy(() => import("@/routes/auth/reset-password"));
 const ForgotPassword = lazy(() => import("@/routes/auth/forgot-password"));
 
 // Workspace routes
-const WorkspaceHome = lazy(() => import("@/routes/workspace/workspaceId/home"));
-const WorkspaceSettings = lazy(() => import("@/routes/workspace/workspaceId/settings"));
+const WorkspaceHome = lazy(() => import("@/routes/workspaceSlug/home"));
+const WorkspaceSettings = lazy(() => import("@/routes/workspaceSlug/settings"));
 
 // Individual Modules
-const HumanResources = lazy(() => import("@/routes/workspace/workspaceId/hr"));
-const FlowBuilder = lazy(() => import("@/routes/workspace/workspaceId/flow-builder"));
+const HumanResources = lazy(() => import("@/routes/workspaceSlug/hr"));
+
+const Workflows = lazy(() => import("@/routes/workspaceSlug/workflows"));
+const WorkflowBuilder = lazy(() => import("@/routes/workspaceSlug/workflows/workflowSlug"));
+
+const Forms = lazy(() => import("@/routes/workspaceSlug/forms"));
+const FormBuilder = lazy(() => import("@/routes/workspaceSlug/forms/formSlug"));
 
 // Not found
 const NotFound = lazy(() => import("@/routes/notFound"));
@@ -40,7 +45,16 @@ export function AppRouter() {
         <Route path="/" component={WorkspaceHome} />
         <Route path="/settings" component={WorkspaceSettings} />
         <Route path="/hr" component={HumanResources} />
-        <Route path="/flow-builder" component={FlowBuilder} />
+
+        <Route path="/workflows">
+          <Route path="/" component={Workflows} />
+          <Route path="/:workflowSlug" component={WorkflowBuilder} />
+        </Route>
+
+        <Route path="/forms">
+          <Route path="/" component={Forms} />
+          <Route path="/:formSlug" component={FormBuilder} />
+        </Route>
       </Route>
 
       <Route path="*" component={NotFound} />

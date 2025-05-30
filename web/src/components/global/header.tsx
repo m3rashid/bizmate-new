@@ -69,8 +69,9 @@ function Avatar() {
         />
 
         <Show when={params.workspaceSlug}>
+          <PopoverElement label="Forms" onClick={() => navigate(`/${params.workspaceSlug}/forms`)} />
           <PopoverElement label="Human Resources" onClick={() => navigate(`/${params.workspaceSlug}/hr`)} />
-          <PopoverElement label="Flow Builder" onClick={() => navigate(`/${params.workspaceSlug}/flow-builder`)} />
+          <PopoverElement label="Workflows" onClick={() => navigate(`/${params.workspaceSlug}/workflows`)} />
           <PopoverElement label="Workspace Settings" onClick={() => navigate(`/${params.workspaceSlug}/settings`)} />
         </Show>
       </Popover>

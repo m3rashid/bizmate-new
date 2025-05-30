@@ -2,14 +2,14 @@ import { createSignal } from "solid-js";
 import { DragDropProvider, DragDropSensors, DragOverlay, useDragDropContext } from "@thisbeyond/solid-dnd";
 
 import { cn } from "@/utils/style";
-import { FlowNodeType } from "@/types/flowBuilder";
-import { getNodeStyles } from "@/components/flowBuilder/helpers";
-import { FlowCanvas } from "@/components/flowBuilder/flowCanvas";
+import { FlowNodeType } from "@/types/workflows";
+import { getNodeStyles } from "@/components/workflows/helpers";
+import { FlowCanvas } from "@/components/workflows/flowCanvas";
 import { PageContainer } from "@/components/global/pageContainer";
-import { NodePalette } from "@/components/flowBuilder/nodePalette";
+import { NodePalette } from "@/components/workflows/nodePalette";
 import { flowBuilderStore, nodeTemplates } from "@/stores/flowBuilder";
-import { PropertiesPanel } from "@/components/flowBuilder/propertiesPanel";
-import { ResizableVerticalPanes } from "@/components/flowBuilder/resizablePanes";
+import { PropertiesPanel } from "@/components/workflows/propertiesPanel";
+import { ResizableVerticalPanes } from "@/components/workflows/resizablePanes";
 
 interface DraggedItem {
   type: "new" | "existing";
@@ -56,7 +56,7 @@ function FlowBuilderContent() {
   return (
     <>
       <ResizableVerticalPanes
-        localStoreKey="flow-builder-layout"
+        localStoreKey="workflow-builder-layout"
         centerPane={<FlowCanvas />}
         leftPane={<NodePalette />}
         leftMinWidth={250}
@@ -129,7 +129,7 @@ function FlowBuilderContent() {
   );
 }
 
-export default function FlowBuilder() {
+export default function WorkflowBuilder() {
   return (
     <PageContainer>
       <div class="h-[calc(100vh-48px)] w-full">

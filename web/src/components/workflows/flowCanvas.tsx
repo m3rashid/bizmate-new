@@ -6,11 +6,11 @@ import { For, onMount, onCleanup, createSignal, createEffect } from "solid-js";
 
 import { cn } from "@/utils/style";
 import { Accordion } from "@/components/ui/accordian";
-import { NodeType, Position } from "@/types/flowBuilder";
+import { NodeType, Position } from "@/types/workflows";
 import { DescriptionList } from "@/components/ui/descriptionList";
-import { EdgeRenderer } from "@/components/flowBuilder/edgeRenderer";
+import { EdgeRenderer } from "@/components/workflows/edgeRenderer";
 import { flowBuilderStore, nodeTemplates } from "@/stores/flowBuilder";
-import { FlowNode, getDragOffset, clearDragOffset } from "@/components/flowBuilder/flowNode";
+import { FlowNode, getDragOffset, clearDragOffset } from "@/components/workflows/flowNode";
 
 function ConnectionLine(
   props: Readonly<{

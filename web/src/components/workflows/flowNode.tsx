@@ -3,8 +3,8 @@ import { createDraggable, useDragDropContext } from "@thisbeyond/solid-dnd";
 
 import { cn } from "@/utils/style";
 import { flowBuilderStore } from "@/stores/flowBuilder";
-import { FlowNodeType, Position } from "@/types/flowBuilder";
-import { getNodeStyles } from "@/components/flowBuilder/helpers";
+import { FlowNodeType, Position } from "@/types/workflows";
+import { getNodeStyles } from "@/components/workflows/helpers";
 
 interface FlowNodeProps {
   node: FlowNodeType;

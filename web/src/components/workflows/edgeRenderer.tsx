@@ -1,5 +1,5 @@
 import { For, createMemo } from "solid-js";
-import { Edge, FlowNodeType, Position } from "@/types/flowBuilder";
+import { Edge, FlowNodeType, Position } from "@/types/workflows";
 
 interface EdgeRendererProps {
   edges: Edge[];
