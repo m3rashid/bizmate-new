@@ -44,7 +44,10 @@ function Avatar() {
         <User class="size-6 text-gray-800" />
       </div>
 
-      <Popover triggerRef={triggerRef!} class="w-64 py-2 rounded-md bg-white border border-gray-100 shadow-sm">
+      <Popover
+        triggerRef={triggerRef!}
+        class="w-64 py-2 rounded-md bg-white border border-gray-100 shadow-sm select-none"
+      >
         <Show when={!!auth().user}>
           <PopoverElement
             label={

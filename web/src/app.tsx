@@ -5,6 +5,7 @@ import { ApiWrapper } from "@/api/client";
 import { auth, checkAuth } from "@/stores/auth";
 import { PageLoader } from "@/components/ui/loaders";
 
+const Feedback = lazy(() => import("@/components/global/feedback"));
 const ToasterContainer = lazy(() => import("@/components/ui/toast"));
 
 export function App() {
@@ -17,6 +18,7 @@ export function App() {
 
         <Suspense>
           <ToasterContainer />
+          <Feedback />
         </Suspense>
       </Show>
     </ApiWrapper>
