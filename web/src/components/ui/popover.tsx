@@ -24,9 +24,10 @@ export function Popover(popoverProps: PopoverProps) {
 
   const [open, setOpen] = createSignal(false);
   const [calculatedPosition, setCalculatedPosition] = createSignal({ top: 0, left: 0 });
+  const [isPositioned, setIsPositioned] = createSignal(false);
 
   function calculatePosition() {
-    if (!popoverRef || !anchorRef) return;
+    if (!popoverRef || !props.triggerRef) return;
 
     const targetRect = props.triggerRef.getBoundingClientRect();
     const popoverRect = popoverRef.getBoundingClientRect();
@@ -58,10 +59,13 @@ export function Popover(popoverProps: PopoverProps) {
     }
 
     // Position the anchor point
-    anchorRef.style.top = `${pos === "top" ? "100%" : "0"}`;
-    anchorRef.style.transform = `translateY(${pos === "top" ? props.offset : -props.offset}px)`;
+    if (anchorRef) {
+      anchorRef.style.top = `${pos === "top" ? "100%" : "0"}`;
+      anchorRef.style.transform = `translateY(${pos === "top" ? props.offset : -props.offset}px)`;
+    }
 
     setCalculatedPosition({ top, left });
+    setIsPositioned(true);
   }
 
   function handleOutsideClick(e: MouseEvent) {
@@ -70,20 +74,31 @@ export function Popover(popoverProps: PopoverProps) {
     setOpen(false);
   }
 
-  onMount(() => {
-    const togglePopover = () => setOpen(!open());
+  function handleTogglePopover() {
+    if (open()) {
+      setOpen(false);
+      setIsPositioned(false);
+    } else {
+      setOpen(true);
+      setIsPositioned(false);
+      // Calculate position on next tick to ensure popover is rendered
+      requestAnimationFrame(() => {
+        calculatePosition();
+      });
+    }
+  }
 
-    props.triggerRef.addEventListener("mousedown", togglePopover);
-    props.triggerRef.addEventListener("touchstart", togglePopover);
+  onMount(() => {
+    props.triggerRef.addEventListener("mousedown", handleTogglePopover);
+    props.triggerRef.addEventListener("touchstart", handleTogglePopover);
     onCleanup(() => {
-      props.triggerRef.removeEventListener("mousedown", togglePopover);
-      props.triggerRef.removeEventListener("touchstart", togglePopover);
+      props.triggerRef.removeEventListener("mousedown", handleTogglePopover);
+      props.triggerRef.removeEventListener("touchstart", handleTogglePopover);
     });
   });
 
   createEffect(() => {
-    if (open()) {
-      setTimeout(calculatePosition, 0);
+    if (open() && isPositioned()) {
       window.addEventListener("resize", calculatePosition);
       window.addEventListener("scroll", calculatePosition);
       document.addEventListener("mousedown", handleOutsideClick);
@@ -110,7 +125,11 @@ export function Popover(popoverProps: PopoverProps) {
         <div
           ref={popoverRef}
           class={cn("absolute pointer-events-auto z-50", props.class)}
-          style={{ top: `${calculatedPosition().top}px`, left: `${calculatedPosition().left}px` }}
+          style={{
+            top: `${calculatedPosition().top}px`,
+            left: `${calculatedPosition().left}px`,
+            visibility: isPositioned() ? "visible" : "hidden",
+          }}
         >
           {ch()}
           <div ref={anchorRef} class="absolute w-full" />
