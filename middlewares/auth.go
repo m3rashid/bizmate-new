@@ -46,16 +46,47 @@ func AuthMiddleware(next http.Handler, configs ...AuthConfig) http.Handler {
 	})
 }
 
-func AuthAndWorkspaceMiddleware(next http.Handler) http.Handler {
+type AuthAndWorkspaceConfig struct {
+	AllowAnonymous        *bool
+	AllowWithoutWorkspace *bool
+}
+
+func AuthAndWorkspaceMiddleware(next http.Handler, configs ...AuthAndWorkspaceConfig) http.Handler {
+	if len(configs) == 0 {
+		configs = append(configs, AuthAndWorkspaceConfig{})
+	}
+
+	config := configs[0]
+	allowAnonymous := false
+	allowWithoutWorkspace := false
+
+	if config.AllowAnonymous != nil {
+		allowAnonymous = *config.AllowAnonymous
+	}
+
+	if config.AllowWithoutWorkspace != nil {
+		allowWithoutWorkspace = *config.AllowWithoutWorkspace
+	}
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		claims, err := utils.GetClaimsFromRequest(r)
 		if err != nil || claims == nil {
+			if allowAnonymous {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
 
 		workspaceId, err := utils.GetWorkspaceFromRequest(r)
 		if err != nil {
+			if allowWithoutWorkspace {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}

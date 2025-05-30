@@ -5,8 +5,8 @@ import PlusIcon from "lucide-solid/icons/plus";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useCreateWorkspaceMutation } from "@/api/workspace";
 import { createWorkspaceSchema } from "@/types/workspace";
+import { useCreateWorkspaceMutation } from "@/api/workspace";
 import { TextAreaInput } from "@/components/ui/textareaInput";
 
 function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {

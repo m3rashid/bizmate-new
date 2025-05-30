@@ -10,7 +10,7 @@ func SetupRoute() *http.ServeMux {
 	router := http.NewServeMux()
 
 	router.Handle(
-		"GET /one/{formId}",
+		"GET /{formId}",
 		middlewares.AuthMiddleware(http.HandlerFunc(getOneForm)),
 	)
 
@@ -55,12 +55,12 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"GET /analysis/{formId}",
+		"GET /{formId}/analysis",
 		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(getFormResponseAnalysis)),
 	)
 
 	router.Handle(
-		"POST /delete/{formId}",
+		"POST /{formId}/delete",
 		middlewares.AuthMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.FormObjectType, repository.PermissionLevelDelete,

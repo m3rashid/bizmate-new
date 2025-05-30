@@ -7,13 +7,10 @@ package repository
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createForm = `-- name: CreateForm :exec
 INSERT INTO forms (
-	id,
 	workspace_id,
 	created_by_id,
 	title,
@@ -24,11 +21,10 @@ INSERT INTO forms (
 	allow_multiple_responses,
 	submit_text,
 	cancel_text
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 `
 
 type CreateFormParams struct {
-	ID                      int32   `json:"id"`
 	WorkspaceID             int32   `json:"workspace_id"`
 	CreatedByID             int32   `json:"created_by_id"`
 	Title                   string  `json:"title"`
@@ -43,7 +39,6 @@ type CreateFormParams struct {
 
 func (q *Queries) CreateForm(ctx context.Context, arg CreateFormParams) error {
 	_, err := q.db.Exec(ctx, createForm,
-		arg.ID,
 		arg.WorkspaceID,
 		arg.CreatedByID,
 		arg.Title,
@@ -94,20 +89,7 @@ func (q *Queries) GetFormById(ctx context.Context, id int32) (Form, error) {
 }
 
 const paginateForms = `-- name: PaginateForms :many
-SELECT
-	id,
-	created_at,
-	workspace_id,
-	created_by_id,
-	title,
-	active,
-	description,
-	send_response_email,
-	allow_anonymous_responses,
-	allow_multiple_responses,
-	submit_text,
-	cancel_text
-FROM forms WHERE workspace_id = $1 AND deleted = false ORDER BY id DESC LIMIT $2 OFFSET $3
+SELECT id, deleted, created_at, workspace_id, created_by_id, title, description, form_body, active, submit_text, cancel_text, send_response_email, allow_anonymous_responses, allow_multiple_responses FROM forms WHERE workspace_id = $1 AND deleted = false ORDER BY id DESC LIMIT $2 OFFSET $3
 `
 
 type PaginateFormsParams struct {
@@ -116,43 +98,30 @@ type PaginateFormsParams struct {
 	Offset      int32 `json:"offset"`
 }
 
-type PaginateFormsRow struct {
-	ID                      int32              `json:"id"`
-	CreatedAt               pgtype.Timestamptz `json:"created_at"`
-	WorkspaceID             int32              `json:"workspace_id"`
-	CreatedByID             int32              `json:"created_by_id"`
-	Title                   string             `json:"title"`
-	Active                  *bool              `json:"active"`
-	Description             string             `json:"description"`
-	SendResponseEmail       *bool              `json:"send_response_email"`
-	AllowAnonymousResponses *bool              `json:"allow_anonymous_responses"`
-	AllowMultipleResponses  *bool              `json:"allow_multiple_responses"`
-	SubmitText              *string            `json:"submit_text"`
-	CancelText              *string            `json:"cancel_text"`
-}
-
-func (q *Queries) PaginateForms(ctx context.Context, arg PaginateFormsParams) ([]PaginateFormsRow, error) {
+func (q *Queries) PaginateForms(ctx context.Context, arg PaginateFormsParams) ([]Form, error) {
 	rows, err := q.db.Query(ctx, paginateForms, arg.WorkspaceID, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []PaginateFormsRow
+	var items []Form
 	for rows.Next() {
-		var i PaginateFormsRow
+		var i Form
 		if err := rows.Scan(
 			&i.ID,
+			&i.Deleted,
 			&i.CreatedAt,
 			&i.WorkspaceID,
 			&i.CreatedByID,
 			&i.Title,
-			&i.Active,
 			&i.Description,
+			&i.FormBody,
+			&i.Active,
+			&i.SubmitText,
+			&i.CancelText,
 			&i.SendResponseEmail,
 			&i.AllowAnonymousResponses,
 			&i.AllowMultipleResponses,
-			&i.SubmitText,
-			&i.CancelText,
 		); err != nil {
 			return nil, err
 		}

@@ -24,6 +24,17 @@ type EmailVerification struct {
 	CreatedAt         pgtype.Timestamptz `json:"created_at"`
 }
 
+type Feedback struct {
+	ID          int32              `json:"id"`
+	UserID      *int32             `json:"user_id"`
+	WorkspaceID *int32             `json:"workspace_id"`
+	Email       string             `json:"email"`
+	Name        string             `json:"name"`
+	Feedback    string             `json:"feedback"`
+	Route       string             `json:"route"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type Form struct {
 	ID                      int32              `json:"id"`
 	Deleted                 *bool              `json:"deleted"`

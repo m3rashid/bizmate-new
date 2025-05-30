@@ -1,7 +1,7 @@
+import { safeParse } from "valibot";
 import { toast } from "solid-sonner";
 import { createSignal } from "solid-js";
 import MessageSquare from "lucide-solid/icons/message-square";
-import { email, InferOutput, minLength, object, pipe, safeParse, string } from "valibot";
 
 import { cn } from "@/utils/style";
 import { Input } from "@/components/ui/input";
@@ -9,19 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import { formatValidationIssues } from "@/utils/validator";
 import { TextAreaInput } from "@/components/ui/textareaInput";
+import { FeedbackData, feedbackSchema, useCreateFeedbackMutation } from "@/api/feedback";
 
-const feedbackSchema = object({
-  email: pipe(string(), email("Invalid email address")),
-  name: pipe(string(), minLength(3, "Please enter your name")),
-  feedback: pipe(string(), minLength(3, "Please enter your feedback")),
-});
-
-type FeedbackData = InferOutput<typeof feedbackSchema>;
-
-function FeedbackForm(props: Readonly<{ onSubmit: (data: FeedbackData) => void }>) {
+function FeedbackForm() {
+  const feedbackMutation = useCreateFeedbackMutation();
   const [errors, setErrors] = createSignal<Partial<FeedbackData>>();
 
-  const handleSubmit = (e: SubmitEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     try {
       e.preventDefault();
       const formValues = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
@@ -34,10 +28,12 @@ function FeedbackForm(props: Readonly<{ onSubmit: (data: FeedbackData) => void }
         return;
       }
 
-      props.onSubmit(res.output);
+      await feedbackMutation.mutateAsync(res.output);
+      toast.success("Feedback submitted");
       (e.target as HTMLFormElement).reset();
     } catch (err) {
       console.error(err);
+      toast.error("Failed to submit feedback");
     }
   };
 
@@ -64,10 +60,6 @@ function FeedbackForm(props: Readonly<{ onSubmit: (data: FeedbackData) => void }
 export default function Feedback() {
   let triggerRef: HTMLDivElement | undefined;
 
-  function onSubmit(data: FeedbackData) {
-    console.log("Feedback submitted:", data);
-  }
-
   return (
     <div class="absolute bottom-6 right-6 z-50">
       <div
@@ -87,7 +79,7 @@ export default function Feedback() {
         class="p-4 w-80 bg-white rounded-lg shadow-lg border border-gray-200 max-h-[calc(100vh-6rem)] overflow-y-auto"
       >
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Send Feedback</h3>
-        <FeedbackForm onSubmit={onSubmit} />
+        <FeedbackForm />
       </Popover>
     </div>
   );
