@@ -17,11 +17,8 @@ INSERT INTO workflows (
 	description,
 	status,
 	trigger_type,
-	action_type,
-	nodes,
-	edges,
-	variables
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+	action_type
+) VALUES ($1, $2, $3, $4, $5, $6, $7)
 `
 
 type CreateWorkflowParams struct {
@@ -32,9 +29,6 @@ type CreateWorkflowParams struct {
 	Status      WorkflowStatus      `json:"status"`
 	TriggerType WorkflowTriggerType `json:"trigger_type"`
 	ActionType  string              `json:"action_type"`
-	Nodes       []byte              `json:"nodes"`
-	Edges       []byte              `json:"edges"`
-	Variables   []byte              `json:"variables"`
 }
 
 func (q *Queries) CreateWorkflow(ctx context.Context, arg CreateWorkflowParams) error {
@@ -46,9 +40,6 @@ func (q *Queries) CreateWorkflow(ctx context.Context, arg CreateWorkflowParams) 
 		arg.Status,
 		arg.TriggerType,
 		arg.ActionType,
-		arg.Nodes,
-		arg.Edges,
-		arg.Variables,
 	)
 	return err
 }

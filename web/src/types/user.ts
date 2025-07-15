@@ -1,5 +1,7 @@
 import { email, type InferOutput, minValue, nonEmpty, number, object, pipe, string } from "valibot";
 
+import type { RolePermission } from "@/api/permissions";
+
 export const userSchema = object({
   id: pipe(string(), nonEmpty()),
   email: pipe(string(), nonEmpty(), email()),
@@ -13,3 +15,19 @@ export const userJwtTokenSchema = object({
 });
 
 export type User = InferOutput<typeof userSchema>;
+
+export type AssetUser = User & {
+  deactivated: boolean;
+  avatar_url: string;
+  provider: string;
+};
+
+export type Role = {
+  id: number | string;
+  name: string;
+  description?: string;
+  permissions: RolePermission[];
+  workspace_id: number | string;
+  created_at: string;
+  created_by_id: string | number;
+};

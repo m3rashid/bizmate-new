@@ -20,11 +20,10 @@ SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE;
 -- name: DeleteWorkspaceById :one
 UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING *;
 
--- name: UpdateWorkspace :one
+-- name: UpdateWorkspaceSettings :exec
 UPDATE workspaces 
 SET 
 	name = COALESCE($2, name),
 	color = COALESCE($3, color),
 	description = COALESCE($4, description)
-WHERE id = $1 AND deleted = FALSE 
-RETURNING *;
+WHERE id = $1 AND deleted = FALSE;

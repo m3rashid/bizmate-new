@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { object, string, optional, pipe, startsWith, length, type InferOutput } from "valibot";
 
 import { apiClient } from "@/api/base";
 import { queryClient, queryKeys } from "@/api/client";
@@ -40,6 +41,34 @@ export function useAcceptOrRejectWorkspaceInviteMutation() {
     mutationFn: async (data: { accepted: boolean; workspaceId: string }) => {
       const res = await apiClient("/api/auth/accept-reject-workspace-invite", { body: data });
       console.log(res);
+    },
+  });
+}
+
+export const updateWorkspaceSettingsSchema = object({
+  name: string("Name is required"),
+  color: pipe(
+    string("Color is required"),
+    startsWith("#", "Color must be a hex color"),
+    length(7, "Color must be a hex color"),
+  ),
+  description: optional(string()),
+});
+export type UpdateWorkspaceSettingsSchema = InferOutput<typeof updateWorkspaceSettingsSchema>;
+
+export function useUpdateWorkspaceSettingsMutation(workspaceSlug: string) {
+  return useMutation({
+    mutationKey: [queryKeys.workspaces],
+    mutationFn: (data: UpdateWorkspaceSettingsSchema) => {
+      return apiClient("/api/auth/update-workspace-settings", {
+        method: "POST",
+        body: data,
+        workspaceSlug,
+        noJsonParse: true,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [queryKeys.workspaces] });
     },
   });
 }

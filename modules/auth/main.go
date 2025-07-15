@@ -32,6 +32,11 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
+		"GET /workspace-roles",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(paginateRolesInCurrentWorkspaceHandler)),
+	)
+
+	router.Handle(
 		"GET /workspace-invites",
 		middlewares.AuthMiddleware(http.HandlerFunc(getUserWorkspaceInvites)),
 	)
@@ -59,6 +64,11 @@ func SetupRoute() *http.ServeMux {
 	router.Handle(
 		"POST /remove-user-from-workspace",
 		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(removeUserFromWorkspaceHandler)),
+	)
+
+	router.Handle(
+		"POST /update-workspace-settings",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(updateWorkspaceSettingsHandler)),
 	)
 
 	router.Handle("GET /google/oauth-flow", http.HandlerFunc(getGoogleAuthorizeUrl))

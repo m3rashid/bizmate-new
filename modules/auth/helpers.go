@@ -60,6 +60,12 @@ type acceptOrRejectWorkspaceInviteReq struct {
 	Accepted    *bool `json:"accepted" validate:"required"`
 }
 
+type updateWorkspaceSettingsBody struct {
+	Name        string `json:"name" validate:"required,min=3,max=15"`
+	Color       string `json:"color" validate:"required"`
+	Description string `json:"description"`
+}
+
 func comparePassword(plain, hash string) bool {
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)); err != nil {
 		fmt.Println(err)

@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS workflows (
   created_by_id INTEGER NOT NULL,
   name VARCHAR(50) NOT NULL,
   description VARCHAR(500) NOT NULL,
-  status TEXT NOT NULL,
+  status INTEGER,
   trigger_type INTEGER NOT NULL,
   action_type VARCHAR(50) NOT NULL,
 	nodes JSONB NOT NULL DEFAULT '[]'::JSONB,

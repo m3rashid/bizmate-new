@@ -112,39 +112,28 @@ func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, er
 	return i, err
 }
 
-const updateWorkspace = `-- name: UpdateWorkspace :one
+const updateWorkspaceSettings = `-- name: UpdateWorkspaceSettings :exec
 UPDATE workspaces 
 SET 
 	name = COALESCE($2, name),
 	color = COALESCE($3, color),
 	description = COALESCE($4, description)
-WHERE id = $1 AND deleted = FALSE 
-RETURNING id, name, description, color, deleted, created_at, created_by_id
+WHERE id = $1 AND deleted = FALSE
 `
 
-type UpdateWorkspaceParams struct {
+type UpdateWorkspaceSettingsParams struct {
 	ID          int32   `json:"id"`
 	Name        string  `json:"name"`
 	Color       string  `json:"color"`
 	Description *string `json:"description"`
 }
 
-func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams) (Workspace, error) {
-	row := q.db.QueryRow(ctx, updateWorkspace,
+func (q *Queries) UpdateWorkspaceSettings(ctx context.Context, arg UpdateWorkspaceSettingsParams) error {
+	_, err := q.db.Exec(ctx, updateWorkspaceSettings,
 		arg.ID,
 		arg.Name,
 		arg.Color,
 		arg.Description,
 	)
-	var i Workspace
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Description,
-		&i.Color,
-		&i.Deleted,
-		&i.CreatedAt,
-		&i.CreatedByID,
-	)
-	return i, err
+	return err
 }

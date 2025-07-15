@@ -116,9 +116,8 @@ func removeUserFromWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
-	if user == nil || workspace == 0 {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -137,7 +136,7 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 
 	queries := repository.New(pgConn)
 	users, err := queries.PaginateUsersInWorkspace(r.Context(), repository.PaginateUsersInWorkspaceParams{
-		WorkspaceID: workspace,
+		WorkspaceID: workspaceId,
 		Limit:       paginationRes.Limit + 1,
 		Offset:      (paginationRes.CurrentPage - 1) * paginationRes.Limit,
 	})
@@ -163,6 +162,72 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	paginationRes.Docs = users
+	paginationRes.BuildPaginationResponse()
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(utils.ToJson(paginationRes))
+}
+
+func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	body := updateWorkspaceSettingsBody{}
+	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	queries := repository.New(pgConn)
+	if err = queries.UpdateWorkspaceSettings(r.Context(), repository.UpdateWorkspaceSettingsParams{
+		ID:          workspaceId,
+		Name:        body.Name,
+		Color:       body.Color,
+		Description: &body.Description,
+	}); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func paginateRolesInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	paginationRes := utils.PaginationResponse[repository.Role]{}
+	if err := paginationRes.ParseQuery(r, 50); err != nil {
+		http.Error(w, "Incorrect Parameters", http.StatusBadRequest)
+		return
+	}
+
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	queries := repository.New(pgConn)
+	roles, err := queries.GetAllRolesByWorkspaceId(r.Context(), workspaceId)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	paginationRes.Docs = roles
 	paginationRes.BuildPaginationResponse()
 
 	w.Header().Set("Content-Type", "application/json")

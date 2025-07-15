@@ -63,9 +63,8 @@ export function useGetUserPermissions() {
   const params = useParams({ from: "/$workspaceSlug/" });
   return useQuery({
     queryKey: ["permissions"],
-    queryFn: () =>
-      apiClient<RolePermission[]>("/api/hr/all", {
-        workspaceSlug: params.workspaceSlug,
-      }),
+    queryFn: () => {
+      return apiClient<RolePermission[]>("/api/hr/all", { workspaceSlug: params.workspaceSlug });
+    },
   });
 }

@@ -10,7 +10,17 @@ func SetupRoute() *http.ServeMux {
 	router := http.NewServeMux()
 
 	router.Handle(
-		"GET /{workflowSlug}",
+		"GET /all",
+		middlewares.AuthAndWorkspaceMiddleware(
+			middlewares.CheckPermissionMiddleware(
+				repository.WorkflowObjectType, repository.PermissionLevelRead,
+				http.HandlerFunc(paginateWorkflows),
+			),
+		),
+	)
+
+	router.Handle(
+		"GET /one/{workflowSlug}",
 		middlewares.AuthMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.WorkflowObjectType, repository.PermissionLevelRead,
@@ -29,21 +39,11 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"POST /{workflowSlug}/update",
+		"POST /update/{workflowSlug}",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.WorkflowObjectType, repository.PermissionLevelUpdate,
 				http.HandlerFunc(updateWorkflow),
-			),
-		),
-	)
-
-	router.Handle(
-		"GET /all",
-		middlewares.AuthAndWorkspaceMiddleware(
-			middlewares.CheckPermissionMiddleware(
-				repository.WorkflowObjectType, repository.PermissionLevelRead,
-				http.HandlerFunc(paginateWorkflows),
 			),
 		),
 	)

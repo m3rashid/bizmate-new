@@ -26,16 +26,17 @@ type Environment struct {
 	GithubOauthClientSecret string
 	GithubOauthRedirectUri  string
 
+	AwsRegion          string
+	AwsBucketName      string
+	AwsAccessKeyId     string
+	AwsSecretAccessKey string
+	AwsEndpoint        string
+
 	// GmailPassword           string
 	// GmailAddress            string
 
 	// StripePublicKey  string
 	// StripePrivateKey string
-
-	// AwsRegion          string
-	// AwsBucketName      string
-	// AwsAccessKeyId     string
-	// AwsSecretAccessKey string
 }
 
 var Env Environment

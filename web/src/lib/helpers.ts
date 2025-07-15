@@ -13,6 +13,11 @@ export function toSentenceCase(str: string | string[]) {
   return str.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(" ");
 }
 
+export function shuffleArray(arr: Array<any>) {
+  const newArr = [...arr];
+  return newArr.sort(() => Math.random() - 0.5);
+}
+
 export function camelCaseToSentenceCase(str: string) {
   const result = str.replace(/([A-Z])/g, " $1");
   return toSentenceCase(result);

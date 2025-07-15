@@ -6,11 +6,8 @@ INSERT INTO workflows (
 	description,
 	status,
 	trigger_type,
-	action_type,
-	nodes,
-	edges,
-	variables
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+	action_type
+) VALUES ($1, $2, $3, $4, $5, $6, $7);
 
 -- name: UpdateWorkflow :exec
 UPDATE workflows SET
