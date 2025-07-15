@@ -1,9 +1,15 @@
-import { useParams } from "@solidjs/router";
-import { useQuery } from "@tanstack/solid-query";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
 
 import { apiClient } from "@/api/base";
 
-export const permissionObjectTypes = ["user", "workspace", "workspace_invite", "permission", "role"] as const;
+export const permissionObjectTypes = [
+  "user",
+  "workspace",
+  "workspace_invite",
+  "permission",
+  "role",
+] as const;
 
 export const PERMISSION_NONE = 1 << 0;
 export const PERMISSION_READ = 1 << 1;
@@ -54,9 +60,12 @@ export type RolePermission = {
 };
 
 export function useGetUserPermissions() {
-  const params = useParams<{ workspaceSlug?: string }>();
-  return useQuery(() => ({
+  const params = useParams({ from: "/$workspaceSlug/" });
+  return useQuery({
     queryKey: ["permissions"],
-    queryFn: () => apiClient<RolePermission[]>("/api/hr/all", { workspaceSlug: params.workspaceSlug }),
-  }));
+    queryFn: () =>
+      apiClient<RolePermission[]>("/api/hr/all", {
+        workspaceSlug: params.workspaceSlug,
+      }),
+  });
 }

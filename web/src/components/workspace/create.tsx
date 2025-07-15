@@ -1,23 +1,28 @@
 import { parse } from "valibot";
-import { createSignal } from "solid-js";
-import PlusIcon from "lucide-solid/icons/plus";
+import { PlusIcon } from "lucide-react";
 
-import { Modal } from "@/components/ui/modal";
+import {
+  Dialog,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogContent,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { createWorkspaceSchema } from "@/types/workspace";
 import { useCreateWorkspaceMutation } from "@/api/workspace";
-import { TextAreaInput } from "@/components/ui/textareaInput";
 
 function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
-  const wsMutation = useCreateWorkspaceMutation();
+  const { mutateAsync: createWorkspace, isPending } = useCreateWorkspaceMutation();
 
-  async function handleSubmit(e: SubmitEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     try {
       e.preventDefault();
       const formData = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
       const data = parse(createWorkspaceSchema, formData);
-      await wsMutation.mutateAsync(data);
+      await createWorkspace(data);
       props.closeModal();
     } catch (err) {
       console.error(err);
@@ -25,18 +30,24 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
   }
 
   return (
-    <form class="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div class="flex flex-col gap-4 p-4">
-        <Input name="name" type="name" label="Name" placeholder="BizMate Hero" required />
-        <Input name="color" type="color" label="Color" default-value="#f48a8a" required />
-        <TextAreaInput name="description" label="Description" />
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-4">
+        <Input name="name" type="name" placeholder="BizMate Hero" required />
+        <Input name="color" type="color" defaultValue="#f48a8a" required />
+        <Textarea name="description" placeholder="Description" />
       </div>
 
-      <div class="flex items-center justify-between border-t border-disabledlight p-2">
-        <Button size="small" type="button" variant="simple" disabled={wsMutation.isPending} onClick={props.closeModal}>
+      <div className="flex items-center justify-between border-t border-disabledlight p-2">
+        <Button
+          size="sm"
+          type="button"
+          variant="outline"
+          disabled={isPending}
+          onClick={props.closeModal}
+        >
           Close
         </Button>
-        <Button size="small" type="submit" disabled={wsMutation.isPending}>
+        <Button size="sm" type="submit" disabled={isPending}>
           Create workspace
         </Button>
       </div>
@@ -45,23 +56,24 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
 }
 
 export function CreateWorkspace() {
-  const [open, setOpen] = createSignal(false);
-
   return (
-    <>
-      <div
-        onClick={() => setOpen(true)}
-        class="group flex h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary"
-      >
-        <div class="flex flex-col items-center justify-center rounded-lg bg-skeletonLight p-4 group-hover:bg-skeletonDark">
-          <PlusIcon class="h-20 w-20 text-disabled group-hover:text-black" />
-          New workspace
+    <Dialog>
+      <DialogTrigger>
+        <div className="group flex h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary">
+          <div className="flex flex-col items-center justify-center rounded-lg bg-skeletonLight p-4 group-hover:bg-skeletonDark">
+            <PlusIcon className="h-20 w-20 text-disabled group-hover:text-black" />
+            New workspace
+          </div>
         </div>
-      </div>
+      </DialogTrigger>
 
-      <Modal open={open()} class="md:max-w-xl" title="Create new workspace" setOpen={() => setOpen(false)}>
-        <CreateWorkspaceForm closeModal={() => setOpen(false)} />
-      </Modal>
-    </>
+      <DialogContent className="p-4 md:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Create new workspace</DialogTitle>
+        </DialogHeader>
+
+        <CreateWorkspaceForm closeModal={() => {}} />
+      </DialogContent>
+    </Dialog>
   );
 }

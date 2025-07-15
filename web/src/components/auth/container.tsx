@@ -1,56 +1,85 @@
-import { children, JSXElement, Match, Show, Switch } from 'solid-js';
+import type { ComponentProps, PropsWithChildren } from "react";
 
-import { BrandLogo } from '@/components/ui/brandLogo';
-import { LoginWithGithub, LoginWithGoogle } from '@/components/auth/oauthLoginButtons';
+import { baseUrl } from "@/api/base";
+import { BrandLogo } from "@/components/layout/logo";
+import { cn } from "@/lib/utils";
 
-const bottomLinkClass = 'select-none text-sm hover:text-linkactive visited:text-linkvisited';
-
-export type AuthType = 'login' | 'register' | 'forgotPassword' | 'resetPassword';
-
-export function AuthContainer(props: { type: AuthType; children: JSXElement }) {
-  const ch = children(() => props.children);
-
+function Link(props: Readonly<ComponentProps<"a">>) {
   return (
-    <div class='w-full min-w-80 max-w-96 shadow-md border border-gray-100 rounded-lg p-6 relative px-6 pb-12 pt-[90px] bg-white'>
-      <BrandLogo class='absolute -top-6 left-6' />
-      <h2 class='absolute left-[132px] top-6 text-xl font-semibold'>
-        {props.type === 'login' ? 'Login to Continue' : 'Register to get Started'}
-      </h2>
+    <a
+      {...props}
+      className={cn(
+        "flex-1 flex items-center justify-center gap-2 border-2 border-gray-200 px-4 py-1.5 rounded-lg text-base",
+      )}
+    >
+      {props.children}
+    </a>
+  );
+}
 
-      {ch()}
+function LoginWithGoogle() {
+  return (
+    <Link href={`${baseUrl}/api/auth/google/oauth-flow`}>
+      <img alt="Google Logo" src="/logos/google.png" className="size-6" />
+      <span className="text-sm font-medium">Continue With Google</span>
+    </Link>
+  );
+}
 
-      <div class='flex flex-col items-center justify-center gap-1.5'>
-        <Switch>
-          <Match when={props.type === 'login'}>
-            <a href='/auth/register' class={bottomLinkClass}>
+function LoginWithGithub() {
+  return (
+    <Link href={`${baseUrl}/api/auth/github/oauth-flow`}>
+      <img alt="Github Logo" src="/logos/github.png" className="size-6" />
+      <span className="text-sm font-medium">Continue With Github</span>
+    </Link>
+  );
+}
+
+export type AuthType = "login" | "register" | "forgotPassword" | "resetPassword";
+
+const bottomLinkClass = "select-none text-sm hover:text-linkactive visited:text-linkvisited";
+
+const headings: Record<AuthType, string> = {
+  login: "Login to Continue",
+  register: "Register to get Started",
+  forgotPassword: "Forgot Password",
+  resetPassword: "Reset Password",
+};
+
+export function AuthContainer(props: Readonly<PropsWithChildren<{ type: AuthType }>>) {
+  return (
+    <div className="w-full min-w-80 max-w-96 shadow-md border border-gray-100 rounded-lg p-6 relative px-6 pb-12 pt-[90px] bg-white">
+      <BrandLogo className="absolute -top-6 left-6" />
+      <h2 className="absolute left-[132px] top-6 text-xl font-semibold">{headings[props.type]}</h2>
+
+      {props.children}
+
+      <div className="flex flex-col items-center justify-center gap-1.5">
+        {props.type === "login" ? (
+          <>
+            <a href="/auth/register" className={bottomLinkClass}>
               Don't have an account, Register here
             </a>
 
-            <a href='/auth/forgot-password' class={bottomLinkClass}>
+            <a href="/auth/forgot-password" className={bottomLinkClass}>
               Forgot Password?
             </a>
-          </Match>
+          </>
+        ) : (
+          <a href="/auth/login" className={bottomLinkClass}>
+            Already have an account, Login here
+          </a>
+        )}
 
-          <Match
-            when={
-              props.type === 'forgotPassword' ||
-              props.type === 'resetPassword' ||
-              props.type === 'register'
-            }
-          >
-            <a href='/auth/login' class={bottomLinkClass}>
-              Already have an account, Login here
-            </a>
-          </Match>
-        </Switch>
-
-        <Show when={props.type === 'login' || props.type === 'register'}>
-          <p class='mt-1 text-gray-600 text-sm'>OR</p>
-          <div class='w-full mt-2 flex flex-col gap-2'>
-            <LoginWithGoogle />
-            <LoginWithGithub />
-          </div>
-        </Show>
+        {props.type === "login" || props.type === "register" ? (
+          <>
+            <p className="mt-1 text-gray-600 text-sm">OR</p>
+            <div className="w-full mt-2 flex flex-col gap-2">
+              <LoginWithGoogle />
+              <LoginWithGithub />
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );

@@ -1,26 +1,19 @@
-import { lazy, onMount, Show, Suspense } from "solid-js";
+import { Suspense, useEffect } from "react";
 
-import { AppRouter } from "@/router";
-import { ApiWrapper } from "@/api/client";
-import { auth, checkAuth } from "@/stores/auth";
-import { PageLoader } from "@/components/ui/loaders";
-
-const Feedback = lazy(() => import("@/components/global/feedback"));
-const ToasterContainer = lazy(() => import("@/components/ui/toast"));
+import { AppChildren } from "@/router";
+import { useAuthStore } from "@/hooks/useAuth";
 
 export function App() {
-  onMount(checkAuth);
+  const { isLoading, checkAuth } = useAuthStore();
+
+  useEffect(() => {
+    checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <ApiWrapper>
-      <Show when={auth().isAuthenticated !== undefined} fallback={<PageLoader />}>
-        <AppRouter />
-
-        <Suspense>
-          <ToasterContainer />
-          <Feedback />
-        </Suspense>
-      </Show>
-    </ApiWrapper>
+    <Suspense fallback={<div>Loading...</div>}>
+      {isLoading ? <div>Loading...</div> : <AppChildren />}
+    </Suspense>
   );
 }

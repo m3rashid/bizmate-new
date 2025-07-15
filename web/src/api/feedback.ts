@@ -1,5 +1,5 @@
-import { useMutation } from "@tanstack/solid-query";
-import { email, InferOutput, minLength, object, pipe, string } from "valibot";
+import { useMutation } from "@tanstack/react-query";
+import { email, type InferOutput, minLength, object, pipe, string } from "valibot";
 
 import { apiClient } from "@/api/base";
 
@@ -11,7 +11,7 @@ export const feedbackSchema = object({
 export type FeedbackData = InferOutput<typeof feedbackSchema>;
 
 export function useCreateFeedbackMutation() {
-  return useMutation(() => ({
+  return useMutation({
     mutationKey: ["feedback"],
     mutationFn: async (data: FeedbackData) => {
       return apiClient("/api/feedback/create", {
@@ -20,5 +20,5 @@ export function useCreateFeedbackMutation() {
         body: { ...data, route: window.location.pathname },
       });
     },
-  }));
+  });
 }

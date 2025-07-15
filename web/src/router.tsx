@@ -1,63 +1,46 @@
-import { lazy } from "solid-js";
-import { Route, Router } from "@solidjs/router";
+import { useEffect } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
 
-const Home = lazy(() => import("@/routes/home"));
+import type { User } from "@/types/user";
+import { queryClient } from "@/api/client";
+import { routeTree } from "@/routeTree.gen";
+import { useAuthStore } from "@/hooks/useAuth";
+import { NotFoundPage } from "@/components/layout/notFound";
 
-// Auth routes
-const Login = lazy(() => import("@/routes/auth/login"));
-const Register = lazy(() => import("@/routes/auth/register"));
-const OAuthSuccess = lazy(() => import("@/routes/auth/success"));
-const OAuthFailure = lazy(() => import("@/routes/auth/failure"));
-const ResetPassword = lazy(() => import("@/routes/auth/reset-password"));
-const ForgotPassword = lazy(() => import("@/routes/auth/forgot-password"));
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
 
-// Workspace routes
-const WorkspaceHome = lazy(() => import("@/routes/workspaceSlug/home"));
-const WorkspaceSettings = lazy(() => import("@/routes/workspaceSlug/settings"));
+export interface RouterRootContext {
+  user: User | null;
+  isAuthenticated: boolean;
+  queryClient: QueryClient;
+}
 
-// Individual Modules
-const HumanResources = lazy(() => import("@/routes/workspaceSlug/hr"));
+const router = createRouter({
+  routeTree,
+  context: {} as RouterRootContext,
+  defaultNotFoundComponent: NotFoundPage,
+});
 
-const Workflows = lazy(() => import("@/routes/workspaceSlug/workflows"));
-const WorkflowBuilder = lazy(() => import("@/routes/workspaceSlug/workflows/workflowSlug"));
+export function AppChildren() {
+  const { isAuthenticated, user } = useAuthStore();
 
-const Forms = lazy(() => import("@/routes/workspaceSlug/forms"));
-const FormBuilder = lazy(() => import("@/routes/workspaceSlug/forms/formSlug"));
+  // TODO: handle redirects and back-links
+  useEffect(() => {
+    const currentPathName = window.location.pathname;
+    if (!isAuthenticated && !currentPathName.startsWith("/auth")) {
+      window.location.href = `/auth/login?next=${currentPathName}`;
+    }
+  }, [isAuthenticated]);
 
-// Not found
-const NotFound = lazy(() => import("@/routes/notFound"));
-
-export function AppRouter() {
   return (
-    <Router>
-      <Route path="/" component={Home} />
-
-      <Route path="/auth">
-        <Route path="/login" component={Login} />
-        <Route path="/register" component={Register} />
-        <Route path="/reset-password" component={ResetPassword} />
-        <Route path="/forgot-password" component={ForgotPassword} />
-        <Route path="/success" component={OAuthSuccess} />
-        <Route path="/failure" component={OAuthFailure} />
-      </Route>
-
-      <Route path="/:workspaceSlug">
-        <Route path="/" component={WorkspaceHome} />
-        <Route path="/settings" component={WorkspaceSettings} />
-        <Route path="/hr" component={HumanResources} />
-
-        <Route path="/workflows">
-          <Route path="/" component={Workflows} />
-          <Route path="/:workflowSlug" component={WorkflowBuilder} />
-        </Route>
-
-        <Route path="/forms">
-          <Route path="/" component={Forms} />
-          <Route path="/:formSlug" component={FormBuilder} />
-        </Route>
-      </Route>
-
-      <Route path="*" component={NotFound} />
-    </Router>
+    <RouterProvider
+      router={router}
+      context={{ isAuthenticated, user, queryClient } as RouterRootContext}
+    />
   );
 }

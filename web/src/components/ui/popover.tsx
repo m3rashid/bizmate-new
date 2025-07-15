@@ -1,140 +1,44 @@
-import { Portal } from "solid-js/web";
-import { Show, onMount, children, onCleanup, JSXElement, mergeProps, createSignal, createEffect } from "solid-js";
+import * as React from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 
-import { cn } from "@/utils/style";
+import { cn } from "@/lib/utils";
 
-type Alignment = "start" | "center" | "end";
-type Position = "top" | "right" | "bottom" | "left";
-
-export interface PopoverProps {
-  children: JSXElement;
-  triggerRef: HTMLDivElement;
-  class?: string;
-  offset?: number;
-  position?: Position;
-  alignment?: Alignment;
+export function Popover({
+  ...props
+}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Root>>) {
+  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-export function Popover(popoverProps: PopoverProps) {
-  const props = mergeProps({ offset: 2, position: "bottom" as Position, alignment: "end" as Alignment }, popoverProps);
+export function PopoverTrigger({
+  ...props
+}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Trigger>>) {
+  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+}
 
-  const ch = children(() => props.children);
-  let popoverRef: HTMLDivElement | undefined;
-  let anchorRef: HTMLDivElement | undefined;
-
-  const [open, setOpen] = createSignal(false);
-  const [calculatedPosition, setCalculatedPosition] = createSignal({ top: 0, left: 0 });
-  const [isPositioned, setIsPositioned] = createSignal(false);
-
-  function calculatePosition() {
-    if (!popoverRef || !props.triggerRef) return;
-
-    const targetRect = props.triggerRef.getBoundingClientRect();
-    const popoverRect = popoverRef.getBoundingClientRect();
-
-    // Start with the default position
-    let pos = props.position;
-    let top = targetRect.top - popoverRect.height - props.offset;
-    let left = 0;
-
-    // If it would go above the viewport, position below
-    if (top < 0) {
-      top = targetRect.bottom + props.offset;
-      pos = "bottom";
-    }
-
-    // Handle horizontal alignment
-    if (props.alignment === "start") {
-      left = targetRect.left;
-    } else if (props.alignment === "center") {
-      left = targetRect.left + (targetRect.width - popoverRect.width) / 2;
-    } else if (props.alignment === "end") {
-      left = targetRect.right - popoverRect.width;
-    }
-
-    // Make sure popover stays within viewport horizontally
-    if (left < 0) left = 0;
-    if (left + popoverRect.width > window.innerWidth) {
-      left = window.innerWidth - popoverRect.width;
-    }
-
-    // Position the anchor point
-    if (anchorRef) {
-      anchorRef.style.top = `${pos === "top" ? "100%" : "0"}`;
-      anchorRef.style.transform = `translateY(${pos === "top" ? props.offset : -props.offset}px)`;
-    }
-
-    setCalculatedPosition({ top, left });
-    setIsPositioned(true);
-  }
-
-  function handleOutsideClick(e: MouseEvent) {
-    if (!open() || !popoverRef) return;
-    if (props.triggerRef.contains(e.target as Node) || popoverRef.contains(e.target as Node)) return;
-    setOpen(false);
-  }
-
-  function handleTogglePopover() {
-    if (open()) {
-      setOpen(false);
-      setIsPositioned(false);
-    } else {
-      setOpen(true);
-      setIsPositioned(false);
-      // Calculate position on next tick to ensure popover is rendered
-      requestAnimationFrame(() => {
-        calculatePosition();
-      });
-    }
-  }
-
-  onMount(() => {
-    props.triggerRef.addEventListener("mousedown", handleTogglePopover);
-    props.triggerRef.addEventListener("touchstart", handleTogglePopover);
-    onCleanup(() => {
-      props.triggerRef.removeEventListener("mousedown", handleTogglePopover);
-      props.triggerRef.removeEventListener("touchstart", handleTogglePopover);
-    });
-  });
-
-  createEffect(() => {
-    if (open() && isPositioned()) {
-      window.addEventListener("resize", calculatePosition);
-      window.addEventListener("scroll", calculatePosition);
-      document.addEventListener("mousedown", handleOutsideClick);
-
-      // Set up mutation observer to watch for content changes
-      const observer = new MutationObserver(calculatePosition);
-      if (popoverRef) {
-        observer.observe(popoverRef, { childList: true, subtree: true, characterData: true, attributes: true });
-      }
-
-      onCleanup(() => {
-        observer.disconnect();
-        window.removeEventListener("resize", calculatePosition);
-        window.removeEventListener("scroll", calculatePosition);
-        document.removeEventListener("mousedown", handleOutsideClick);
-      });
-    }
-  });
-
+export function PopoverContent({
+  className,
+  align = "center",
+  sideOffset = 4,
+  ...props
+}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Content>>) {
   return (
-    <Show when={open()}>
-      <Portal>
-        <div class="fixed inset-0 bg-black/20" tabindex={0} />
-        <div
-          ref={popoverRef}
-          class={cn("absolute pointer-events-auto z-50", props.class)}
-          style={{
-            top: `${calculatedPosition().top}px`,
-            left: `${calculatedPosition().left}px`,
-            visibility: isPositioned() ? "visible" : "hidden",
-          }}
-        >
-          {ch()}
-          <div ref={anchorRef} class="absolute w-full" />
-        </div>
-      </Portal>
-    </Show>
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        data-slot="popover-content"
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(
+          "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border p-4 shadow-md outline-hidden",
+          className,
+        )}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
   );
+}
+
+export function PopoverAnchor({
+  ...props
+}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Anchor>>) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }

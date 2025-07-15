@@ -22,7 +22,7 @@ exclude_dir = [
 	"cli",
 	"db",
 	"infra",
-	"landing-page"
+	"landing-page",
 ]
 exclude_file = []
 exclude_regex = ["_test.go"]

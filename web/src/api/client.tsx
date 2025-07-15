@@ -1,10 +1,12 @@
-import { JSXElement } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import type { PropsWithChildren } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 60 * 1000,
+      retry: 1,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
     },
   },
 });
@@ -18,6 +20,6 @@ export const queryKeys = {
   barePermissions: "barePermissions",
 } as const;
 
-export function ApiWrapper(props: Readonly<{ children: JSXElement }>) {
+export function ApiProvider(props: Readonly<PropsWithChildren>) {
   return <QueryClientProvider client={queryClient}>{props.children}</QueryClientProvider>;
 }
