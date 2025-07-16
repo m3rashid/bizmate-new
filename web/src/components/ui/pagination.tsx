@@ -17,13 +17,7 @@ export function Pagination({ className, ...props }: Readonly<React.ComponentProp
 }
 
 export function PaginationContent({ className, ...props }: Readonly<React.ComponentProps<"ul">>) {
-  return (
-    <ul
-      data-slot="pagination-content"
-      className={cn("flex flex-row items-center gap-1", className)}
-      {...props}
-    />
-  );
+  return <ul data-slot="pagination-content" className={cn("flex flex-row items-center gap-1", className)} {...props} />;
 }
 
 export function PaginationItem(props: Readonly<React.ComponentProps<"li">>) {
@@ -35,12 +29,7 @@ type PaginationLinkProps = {
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">;
 
-export function PaginationLink({
-  className,
-  isActive,
-  size = "icon",
-  ...props
-}: Readonly<PaginationLinkProps>) {
+export function PaginationLink({ className, isActive, size = "icon", ...props }: Readonly<PaginationLinkProps>) {
   return (
     <a
       aria-current={isActive ? "page" : undefined}
@@ -58,10 +47,7 @@ export function PaginationLink({
   );
 }
 
-export function PaginationPrevious({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof PaginationLink>>) {
+export function PaginationPrevious({ className, ...props }: Readonly<React.ComponentProps<typeof PaginationLink>>) {
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -75,10 +61,7 @@ export function PaginationPrevious({
   );
 }
 
-export function PaginationNext({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof PaginationLink>>) {
+export function PaginationNext({ className, ...props }: Readonly<React.ComponentProps<typeof PaginationLink>>) {
   return (
     <PaginationLink
       aria-label="Go to next page"
@@ -92,10 +75,7 @@ export function PaginationNext({
   );
 }
 
-export function PaginationEllipsis({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<"span">>) {
+export function PaginationEllipsis({ className, ...props }: Readonly<React.ComponentProps<"span">>) {
   return (
     <span
       aria-hidden

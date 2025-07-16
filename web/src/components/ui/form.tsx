@@ -76,10 +76,7 @@ export function FormItem({ className, ...props }: Readonly<React.ComponentProps<
   );
 }
 
-export function FormLabel({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof LabelPrimitive.Root>>) {
+export function FormLabel({ className, ...props }: Readonly<React.ComponentProps<typeof LabelPrimitive.Root>>) {
   const { error, formItemId } = useFormField();
 
   return (
@@ -126,12 +123,7 @@ export function FormMessage({ className, ...props }: Readonly<React.ComponentPro
 
   if (!body) return null;
   return (
-    <p
-      data-slot="form-message"
-      id={formMessageId}
-      className={cn("text-destructive text-sm", className)}
-      {...props}
-    >
+    <p data-slot="form-message" id={formMessageId} className={cn("text-destructive text-sm", className)} {...props}>
       {body}
     </p>
   );

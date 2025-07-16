@@ -8,9 +8,7 @@ export function Dialog(props: Readonly<React.ComponentProps<typeof DialogPrimiti
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
-export function DialogTrigger(
-  props: Readonly<React.ComponentProps<typeof DialogPrimitive.Trigger>>,
-) {
+export function DialogTrigger(props: Readonly<React.ComponentProps<typeof DialogPrimitive.Trigger>>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
@@ -22,10 +20,7 @@ export function DialogClose(props: Readonly<React.ComponentProps<typeof DialogPr
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-export function DialogOverlay({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof DialogPrimitive.Overlay>>) {
+export function DialogOverlay({ className, ...props }: Readonly<React.ComponentProps<typeof DialogPrimitive.Overlay>>) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
@@ -94,10 +89,7 @@ export function DialogFooter({ className, ...props }: Readonly<React.ComponentPr
   );
 }
 
-export function DialogTitle({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof DialogPrimitive.Title>>) {
+export function DialogTitle({ className, ...props }: Readonly<React.ComponentProps<typeof DialogPrimitive.Title>>) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"

@@ -4,39 +4,27 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export function ContextMenu(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Root>>,
-) {
+export function ContextMenu(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Root>>) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
 }
 
-export function ContextMenuTrigger(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Trigger>>,
-) {
+export function ContextMenuTrigger(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Trigger>>) {
   return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />;
 }
 
-export function ContextMenuGroup(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Group>>,
-) {
+export function ContextMenuGroup(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Group>>) {
   return <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />;
 }
 
-export function ContextMenuPortal(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Portal>>,
-) {
+export function ContextMenuPortal(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Portal>>) {
   return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />;
 }
 
-export function ContextMenuSub(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Sub>>,
-) {
+export function ContextMenuSub(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.Sub>>) {
   return <ContextMenuPrimitive.Sub data-slot="context-menu-sub" {...props} />;
 }
 
-export function ContextMenuRadioGroup(
-  props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>>,
-) {
+export function ContextMenuRadioGroup(props: Readonly<React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>>) {
   return <ContextMenuPrimitive.RadioGroup data-slot="context-menu-radio-group" {...props} />;
 }
 
@@ -199,10 +187,7 @@ export function ContextMenuSeparator({
   );
 }
 
-export function ContextMenuShortcut({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<"span">>) {
+export function ContextMenuShortcut({ className, ...props }: Readonly<React.ComponentProps<"span">>) {
   return (
     <span
       data-slot="context-menu-shortcut"

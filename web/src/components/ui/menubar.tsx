@@ -4,43 +4,29 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export function Menubar({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.Root>>) {
+export function Menubar({ className, ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.Root>>) {
   return (
     <MenubarPrimitive.Root
       data-slot="menubar"
-      className={cn(
-        "bg-background flex h-9 items-center gap-1 rounded-md border p-1 shadow-xs",
-        className,
-      )}
+      className={cn("bg-background flex h-9 items-center gap-1 rounded-md border p-1 shadow-xs", className)}
       {...props}
     />
   );
 }
 
-export function MenubarMenu({
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.Menu>>) {
+export function MenubarMenu({ ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.Menu>>) {
   return <MenubarPrimitive.Menu data-slot="menubar-menu" {...props} />;
 }
 
-export function MenubarGroup({
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.Group>>) {
+export function MenubarGroup({ ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.Group>>) {
   return <MenubarPrimitive.Group data-slot="menubar-group" {...props} />;
 }
 
-export function MenubarPortal({
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.Portal>>) {
+export function MenubarPortal({ ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.Portal>>) {
   return <MenubarPrimitive.Portal data-slot="menubar-portal" {...props} />;
 }
 
-export function MenubarRadioGroup({
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.RadioGroup>>) {
+export function MenubarRadioGroup({ ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.RadioGroup>>) {
   return <MenubarPrimitive.RadioGroup data-slot="menubar-radio-group" {...props} />;
 }
 
@@ -201,9 +187,7 @@ export function MenubarShortcut({ className, ...props }: Readonly<React.Componen
   );
 }
 
-export function MenubarSub({
-  ...props
-}: Readonly<React.ComponentProps<typeof MenubarPrimitive.Sub>>) {
+export function MenubarSub({ ...props }: Readonly<React.ComponentProps<typeof MenubarPrimitive.Sub>>) {
   return <MenubarPrimitive.Sub data-slot="menubar-sub" {...props} />;
 }
 

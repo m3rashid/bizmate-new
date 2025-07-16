@@ -17,9 +17,7 @@ export function ResizablePanelGroup({
   );
 }
 
-export function ResizablePanel({
-  ...props
-}: Readonly<React.ComponentProps<typeof ResizablePrimitive.Panel>>) {
+export function ResizablePanel({ ...props }: Readonly<React.ComponentProps<typeof ResizablePrimitive.Panel>>) {
   return <ResizablePrimitive.Panel data-slot="resizable-panel" {...props} />;
 }
 
@@ -27,9 +25,7 @@ export function ResizableHandle({
   withHandle,
   className,
   ...props
-}: Readonly<
-  React.ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & { withHandle?: boolean }
->) {
+}: Readonly<React.ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & { withHandle?: boolean }>) {
   return (
     <ResizablePrimitive.PanelResizeHandle
       data-slot="resizable-handle"

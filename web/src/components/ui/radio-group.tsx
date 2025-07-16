@@ -4,17 +4,8 @@ import { CircleIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export function RadioGroup({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof RadioGroupPrimitive.Root>>) {
-  return (
-    <RadioGroupPrimitive.Root
-      data-slot="radio-group"
-      className={cn("grid gap-3", className)}
-      {...props}
-    />
-  );
+export function RadioGroup({ className, ...props }: Readonly<React.ComponentProps<typeof RadioGroupPrimitive.Root>>) {
+  return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-3", className)} {...props} />;
 }
 
 export function RadioGroupItem({

@@ -20,10 +20,7 @@ export function SheetPortal(props: Readonly<React.ComponentProps<typeof SheetPri
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
-export function SheetOverlay({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof SheetPrimitive.Overlay>>) {
+export function SheetOverlay({ className, ...props }: Readonly<React.ComponentProps<typeof SheetPrimitive.Overlay>>) {
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
@@ -76,29 +73,14 @@ export function SheetContent({
 }
 
 export function SheetHeader({ className, ...props }: Readonly<React.ComponentProps<"div">>) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />;
 }
 
 export function SheetFooter({ className, ...props }: Readonly<React.ComponentProps<"div">>) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />;
 }
 
-export function SheetTitle({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof SheetPrimitive.Title>>) {
+export function SheetTitle({ className, ...props }: Readonly<React.ComponentProps<typeof SheetPrimitive.Title>>) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"

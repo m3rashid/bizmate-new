@@ -51,7 +51,7 @@ function RenderApp(props: Readonly<{ app: App; closeDrawer: () => void }>) {
                 params={{ workspaceSlug: params.workspaceSlug }}
                 className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-0.5 hover:bg-primaryLight hover:shadow-md"
               >
-                <route.icon className="h-8 w-8 rounded-md bg-skeletonLight p-1.5 shadow-md group-hover:bg-white" />
+                <route.icon className="h-8 w-8 rounded-md bg-skeletonLight p-1.5 group-hover:bg-white" />
 
                 <div className="flex flex-col gap-1.5">
                   <h4 className="-mb-1 mt-1 py-0 text-sm font-semibold">{route.name}</h4>
@@ -74,13 +74,14 @@ function AppsListComponent() {
   return (
     <Drawer direction="left" open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild className="hover:bg-accent">
-        <LayoutGrid className="h-6 w-6 text-gray-600 hover:text-gray-800 cursor-pointer" />
+        <LayoutGrid className="h-8 w-8 text-gray-600 hover:text-gray-800 cursor-pointer p-1 rounded-md" />
       </DrawerTrigger>
 
-      <DrawerContent>
+      <DrawerContent className="!w-72 !max-w-72">
         <DrawerHeader className="border-b h-12">
           <DrawerTitle>Apps and Services</DrawerTitle>
         </DrawerHeader>
+
         <DrawerDescription />
 
         <div className="flex flex-col gap-6 p-3">

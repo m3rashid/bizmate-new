@@ -16,9 +16,7 @@ export function ToggleGroup({
   size,
   children,
   ...props
-}: Readonly<
-  React.ComponentProps<typeof ToggleGroupPrimitive.Root> & VariantProps<typeof toggleVariants>
->) {
+}: Readonly<React.ComponentProps<typeof ToggleGroupPrimitive.Root> & VariantProps<typeof toggleVariants>>) {
   const val = React.useMemo(() => ({ variant, size }), [variant, size]);
 
   return (
@@ -43,9 +41,7 @@ export function ToggleGroupItem({
   variant,
   size,
   ...props
-}: Readonly<
-  React.ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>
->) {
+}: Readonly<React.ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>>) {
   const context = React.useContext(ToggleGroupContext);
 
   return (

@@ -3,15 +3,11 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
 
-export function Popover({
-  ...props
-}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Root>>) {
+export function Popover({ ...props }: Readonly<React.ComponentProps<typeof PopoverPrimitive.Root>>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-export function PopoverTrigger({
-  ...props
-}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Trigger>>) {
+export function PopoverTrigger({ ...props }: Readonly<React.ComponentProps<typeof PopoverPrimitive.Trigger>>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
@@ -37,8 +33,6 @@ export function PopoverContent({
   );
 }
 
-export function PopoverAnchor({
-  ...props
-}: Readonly<React.ComponentProps<typeof PopoverPrimitive.Anchor>>) {
+export function PopoverAnchor({ ...props }: Readonly<React.ComponentProps<typeof PopoverPrimitive.Anchor>>) {
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }

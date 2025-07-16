@@ -3,23 +3,11 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 
 import { cn } from "@/lib/utils";
 
-export function Tabs({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof TabsPrimitive.Root>>) {
-  return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      className={cn("flex flex-col gap-2", className)}
-      {...props}
-    />
-  );
+export function Tabs({ className, ...props }: Readonly<React.ComponentProps<typeof TabsPrimitive.Root>>) {
+  return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col gap-2", className)} {...props} />;
 }
 
-export function TabsList({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof TabsPrimitive.List>>) {
+export function TabsList({ className, ...props }: Readonly<React.ComponentProps<typeof TabsPrimitive.List>>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
@@ -32,10 +20,7 @@ export function TabsList({
   );
 }
 
-export function TabsTrigger({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof TabsPrimitive.Trigger>>) {
+export function TabsTrigger({ className, ...props }: Readonly<React.ComponentProps<typeof TabsPrimitive.Trigger>>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
@@ -48,15 +33,6 @@ export function TabsTrigger({
   );
 }
 
-export function TabsContent({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof TabsPrimitive.Content>>) {
-  return (
-    <TabsPrimitive.Content
-      data-slot="tabs-content"
-      className={cn("flex-1 outline-none", className)}
-      {...props}
-    />
-  );
+export function TabsContent({ className, ...props }: Readonly<React.ComponentProps<typeof TabsPrimitive.Content>>) {
+  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("flex-1 outline-none", className)} {...props} />;
 }

@@ -7,9 +7,7 @@ export function Drawer(props: Readonly<React.ComponentProps<typeof DrawerPrimiti
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
 
-export function DrawerTrigger(
-  props: Readonly<React.ComponentProps<typeof DrawerPrimitive.Trigger>>,
-) {
+export function DrawerTrigger(props: Readonly<React.ComponentProps<typeof DrawerPrimitive.Trigger>>) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
 }
 
@@ -21,10 +19,7 @@ export function DrawerClose(props: Readonly<React.ComponentProps<typeof DrawerPr
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
-export function DrawerOverlay({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof DrawerPrimitive.Overlay>>) {
+export function DrawerOverlay({ className, ...props }: Readonly<React.ComponentProps<typeof DrawerPrimitive.Overlay>>) {
   return (
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
@@ -78,19 +73,10 @@ export function DrawerHeader({ className, ...props }: Readonly<React.ComponentPr
 }
 
 export function DrawerFooter({ className, ...props }: Readonly<React.ComponentProps<"div">>) {
-  return (
-    <div
-      data-slot="drawer-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="drawer-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />;
 }
 
-export function DrawerTitle({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof DrawerPrimitive.Title>>) {
+export function DrawerTitle({ className, ...props }: Readonly<React.ComponentProps<typeof DrawerPrimitive.Title>>) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"

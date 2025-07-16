@@ -75,10 +75,7 @@ export function SelectContent({
   );
 }
 
-export function SelectLabel({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<typeof SelectPrimitive.Label>>) {
+export function SelectLabel({ className, ...props }: Readonly<React.ComponentProps<typeof SelectPrimitive.Label>>) {
   return (
     <SelectPrimitive.Label
       data-slot="select-label"

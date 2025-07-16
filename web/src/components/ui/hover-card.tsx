@@ -3,15 +3,11 @@ import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 
 import { cn } from "@/lib/utils";
 
-export function HoverCard({
-  ...props
-}: Readonly<React.ComponentProps<typeof HoverCardPrimitive.Root>>) {
+export function HoverCard({ ...props }: Readonly<React.ComponentProps<typeof HoverCardPrimitive.Root>>) {
   return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />;
 }
 
-export function HoverCardTrigger({
-  ...props
-}: Readonly<React.ComponentProps<typeof HoverCardPrimitive.Trigger>>) {
+export function HoverCardTrigger({ ...props }: Readonly<React.ComponentProps<typeof HoverCardPrimitive.Trigger>>) {
   return <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />;
 }
 

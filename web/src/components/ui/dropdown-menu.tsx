@@ -4,15 +4,11 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export function DropdownMenu({
-  ...props
-}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Root>>) {
+export function DropdownMenu({ ...props }: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Root>>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-export function DropdownMenuPortal({
-  ...props
-}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Portal>>) {
+export function DropdownMenuPortal({ ...props }: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Portal>>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
@@ -42,9 +38,7 @@ export function DropdownMenuContent({
   );
 }
 
-export function DropdownMenuGroup({
-  ...props
-}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Group>>) {
+export function DropdownMenuGroup({ ...props }: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Group>>) {
   return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
@@ -161,10 +155,7 @@ export function DropdownMenuSeparator({
   );
 }
 
-export function DropdownMenuShortcut({
-  className,
-  ...props
-}: Readonly<React.ComponentProps<"span">>) {
+export function DropdownMenuShortcut({ className, ...props }: Readonly<React.ComponentProps<"span">>) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"
@@ -174,9 +165,7 @@ export function DropdownMenuShortcut({
   );
 }
 
-export function DropdownMenuSub({
-  ...props
-}: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Sub>>) {
+export function DropdownMenuSub({ ...props }: Readonly<React.ComponentProps<typeof DropdownMenuPrimitive.Sub>>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }
 
