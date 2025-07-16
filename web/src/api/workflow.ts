@@ -18,15 +18,15 @@ export const createWorkflowSchema = object({
 export type CreateWorkflowInput = InferOutput<typeof createWorkflowSchema>;
 
 export function useCreateWorkflow() {
-  const params = useParams({ from: "" as any });
+  const params = useParams({ strict: false });
   return useMutation({
     mutationKey: ["workflows"],
     mutationFn: (data: CreateWorkflowInput) => {
       return apiClient("/api/workflows/create", {
-        workspaceSlug: params.workspaceSlug,
-        method: "POST",
         body: data,
+        method: "POST",
         noJsonParse: true,
+        workspaceSlug: params.workspaceSlug,
       });
     },
   });

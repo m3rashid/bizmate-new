@@ -21,12 +21,13 @@ export function BrandLogo(props: Readonly<BrandLogoProps>) {
 }
 
 export function AppLogo() {
-  const params = useParams({ from: "" as any }); // TODO: fix type
+  const params = useParams({ strict: false });
 
   return (
     <Link
       className="flex items-center gap-2 select-none"
-      to={(params.workspaceSlug ? `/${params.workspaceSlug}` : "/") as any} // TODO: fix type
+      params={{ workspaceSlug: params.workspaceSlug }}
+      to={params.workspaceSlug ? "/$workspaceSlug" : "/"}
     >
       <BrandLogo imgClassName="h-7 w-7" />
       <div className="block text-lg font-semibold">Bizmate</div>

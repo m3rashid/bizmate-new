@@ -62,10 +62,11 @@ export type RolePermission = {
 };
 
 export function useGetUserPermissions() {
-  const params = useParams({ from: "/$workspaceSlug/" });
+  const params = useParams({ strict: false });
   return useQuery({
     queryKey: ["permissions"],
     queryFn: () => {
+      if (!params.workspaceSlug) throw new Error("Workspace slug is required");
       return apiClient<RolePermission[]>("/api/hr/all", { workspaceSlug: params.workspaceSlug });
     },
   });

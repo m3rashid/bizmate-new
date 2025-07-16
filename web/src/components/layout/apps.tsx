@@ -1,6 +1,6 @@
-import { memo } from "react";
-import { Link } from "@tanstack/react-router";
+import { memo, useState } from "react";
 import { InfoIcon, LayoutGrid } from "lucide-react";
+import { Link, useParams } from "@tanstack/react-router";
 
 import {
   Drawer,
@@ -15,14 +15,15 @@ import { usePermission } from "@/hooks/usePermission";
 import { apps, type App } from "@/components/layout/appList";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-function RenderApp(props: Readonly<{ app: App; workspaceSlug: string }>) {
+function RenderApp(props: Readonly<{ app: App; closeDrawer: () => void }>) {
   const { hasPermission } = usePermission();
+  const params = useParams({ strict: false });
 
   const overallPermitted = props.app.routes.some(
     (route) => !route.objectType || (route.objectType && hasPermission(route.objectType, PERMISSION_READ)),
   );
 
-  if (!overallPermitted) return null;
+  if (!overallPermitted || !params.workspaceSlug) return null;
   return (
     <div className="h-min select-none">
       <div className="flex items-center gap-2">
@@ -46,7 +47,8 @@ function RenderApp(props: Readonly<{ app: App; workspaceSlug: string }>) {
               <Link
                 to={route.link}
                 key={route.link}
-                params={{ workspaceSlug: props.workspaceSlug }}
+                onClick={props.closeDrawer}
+                params={{ workspaceSlug: params.workspaceSlug }}
                 className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-0.5 hover:bg-primaryLight hover:shadow-md"
               >
                 <route.icon className="h-8 w-8 rounded-md bg-skeletonLight p-1.5 shadow-md group-hover:bg-white" />
@@ -64,11 +66,15 @@ function RenderApp(props: Readonly<{ app: App; workspaceSlug: string }>) {
   );
 }
 
-function AppsListComponent(props: Readonly<{ workspaceSlug: string }>) {
+function AppsListComponent() {
+  const [open, setOpen] = useState(false);
+  const params = useParams({ strict: false });
+
+  if (!params.workspaceSlug) return null;
   return (
-    <Drawer direction="left">
-      <DrawerTrigger asChild>
-        <LayoutGrid className="h-6 w-6 text-disabled" />
+    <Drawer direction="left" open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild className="hover:bg-accent">
+        <LayoutGrid className="h-6 w-6 text-gray-600 hover:text-gray-800 cursor-pointer" />
       </DrawerTrigger>
 
       <DrawerContent>
@@ -79,7 +85,7 @@ function AppsListComponent(props: Readonly<{ workspaceSlug: string }>) {
 
         <div className="flex flex-col gap-6 p-3">
           {apps.map((app) => (
-            <RenderApp key={app.name} app={app} workspaceSlug={props.workspaceSlug} />
+            <RenderApp key={app.name} app={app} closeDrawer={() => setOpen(false)} />
           ))}
         </div>
       </DrawerContent>

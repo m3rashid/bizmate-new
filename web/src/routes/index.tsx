@@ -12,8 +12,8 @@ export const Route = createFileRoute("/")({
 function RouteComponent() {
   return (
     <PageContainer>
-      <h2 className="mt-4 mb-8 text-2xl font-bold px-2 sm:px-4">Choose Workspace</h2>
-      <div className="flex flex-col justify-between gap-8 md:flex-row px-2 sm:px-4">
+      <h2 className="mt-2 mb-4 text-2xl font-bold">Choose Workspace</h2>
+      <div className="flex flex-col justify-between gap-8 md:flex-row">
         <div className="flex flex-wrap items-center gap-4">
           <WorkspaceList />
           <CreateWorkspace />

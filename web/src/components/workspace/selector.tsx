@@ -15,7 +15,7 @@ import { useGetWorkspacesQuery } from "@/api/workspace";
 export function WorkspaceSelector() {
   const navigate = useNavigate();
   const { data: workspaces } = useGetWorkspacesQuery();
-  const params = useParams({ from: "" as any }); // TODO: fix type
+  const params = useParams({ strict: false });
 
   const onWorkspaceChange = useCallback((val: string) => {
     navigate({ to: "/$workspaceSlug", params: { workspaceSlug: val } });
