@@ -18,6 +18,19 @@ services:
     volumes:
       - .data/postgresDb:/var/lib/postgresql/data
 
+  mongodb:
+    container_name: bizmate-mongodb
+    image: mongo:latest
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: genos
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: bizmatedb
+    ports:
+      - 27017:27017
+    volumes:
+      - .data/mongodb:/data/db
+
   localstack:
     container_name: bizmate-localstack
     image: localstack/localstack
