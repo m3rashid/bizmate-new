@@ -1,16 +1,10 @@
 import { lazy, Suspense } from "react";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 
-import { useAuthStore } from "@/hooks/useAuth";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { GlobalErrorPage } from "@/components/layout/error";
 
-const SonnerToaster = lazy(() =>
-  import("@/components/ui/sonner").then((mod) => ({ default: mod.SonnerToaster })),
-);
-const AppSidebar = lazy(() =>
-  import("@/components/layout/appSidebar").then((mod) => ({ default: mod.AppSidebar })),
-);
+const Header = lazy(() => import("@/components/layout/header").then((mod) => ({ default: mod.Header })));
+const SonnerToaster = lazy(() => import("@/components/ui/sonner").then((mod) => ({ default: mod.SonnerToaster })));
 
 export const Route = createRootRoute({
   component: RootRoute,
@@ -18,16 +12,17 @@ export const Route = createRootRoute({
 });
 
 function RootRoute() {
-  const { isAuthenticated } = useAuthStore();
-
   return (
-    <SidebarProvider>
-      <Suspense fallback={null}>
-        {isAuthenticated ? <AppSidebar /> : null}
-        <SonnerToaster position="top-center" duration={5000} />
+    <>
+      <Suspense fallback={<header className="h-12 bg-gray-100" />}>
+        <Header />
       </Suspense>
 
       <Outlet />
-    </SidebarProvider>
+
+      <Suspense fallback={null}>
+        <SonnerToaster position="top-center" duration={5000} />
+      </Suspense>
+    </>
   );
 }

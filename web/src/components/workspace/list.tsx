@@ -3,12 +3,12 @@ import { PingLoader } from "@/components/layout/loaders";
 import type { Workspace } from "@/types/workspace";
 import { Link } from "@tanstack/react-router";
 
-function WorkspaceCardBg(props: { color: string }) {
-  if (!props.color || !props.color.startsWith("#")) return null;
+function WorkspaceCardBg(props: Readonly<{ color: string }>) {
+  if (!props.color?.startsWith("#")) return null;
   return (
     <svg width="100%" height="100%" viewBox="0 0 400 400" className="absolute rounded-lg">
       <rect fill="#fff" width="400" height="400" />
-      <g fill-opacity={1}>
+      <g fillOpacity={1}>
         <circle fill={props.color} opacity={0.1} cx="0" cy="400" r="400" />
         <circle fill={props.color} opacity={0.2} cx="0" cy="400" r="300" />
         <circle fill={props.color} opacity={0.3} cx="0" cy="400" r="200" />

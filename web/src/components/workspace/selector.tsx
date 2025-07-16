@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectContent,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { useGetWorkspacesQuery } from "@/api/workspace";
 
 export function WorkspaceSelector() {
@@ -24,27 +23,21 @@ export function WorkspaceSelector() {
   }, []);
 
   return (
-    <div className="w-full">
-      <Label className="text-xs text-gray-500 mb-1.5 ml-1 rounded-none h-fit">
-        {params.workspaceSlug ? "Change Workspace" : "Choose a Workspace"}
-      </Label>
+    <Select value={params.workspaceSlug} onValueChange={onWorkspaceChange}>
+      <SelectTrigger className="min-w-40 w-full">
+        <SelectValue placeholder="Choose a Workspace" />
+      </SelectTrigger>
 
-      <Select value={params.workspaceSlug} onValueChange={onWorkspaceChange}>
-        <SelectTrigger className="min-w-40 w-full">
-          <SelectValue placeholder="Choose a Workspace" />
-        </SelectTrigger>
-
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Workspaces</SelectLabel>
-            {workspaces?.map((workspace) => (
-              <SelectItem key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </div>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>Workspaces</SelectLabel>
+          {workspaces?.map((workspace) => (
+            <SelectItem key={workspace.id} value={workspace.id}>
+              {workspace.name}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }

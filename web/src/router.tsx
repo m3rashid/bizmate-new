@@ -37,10 +37,5 @@ export function AppChildren() {
     }
   }, [isAuthenticated]);
 
-  return (
-    <RouterProvider
-      router={router}
-      context={{ isAuthenticated, user, queryClient } as RouterRootContext}
-    />
-  );
+  return <RouterProvider router={router} context={{ isAuthenticated, user, queryClient } as RouterRootContext} />;
 }

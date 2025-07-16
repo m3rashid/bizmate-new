@@ -9,6 +9,8 @@ export const permissionObjectTypes = [
   "workspace_invite",
   "permission",
   "role",
+  "form",
+  "activity",
 ] as const;
 
 export const PERMISSION_NONE = 1 << 0;

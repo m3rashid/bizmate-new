@@ -31,6 +31,9 @@ const AuthForgotPasswordLazyRouteImport = createFileRoute(
   '/auth/forgot-password',
 )()
 const AuthFailureLazyRouteImport = createFileRoute('/auth/failure')()
+const WorkspaceSlugFormsIndexLazyRouteImport = createFileRoute(
+  '/$workspaceSlug/forms/',
+)()
 const WorkspaceSlugHrUsersLazyRouteImport = createFileRoute(
   '/$workspaceSlug/hr/users',
 )()
@@ -102,6 +105,14 @@ const WorkspaceSlugAdminRoute = WorkspaceSlugAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => WorkspaceSlugRoute,
 } as any)
+const WorkspaceSlugFormsIndexLazyRoute =
+  WorkspaceSlugFormsIndexLazyRouteImport.update({
+    id: '/forms/',
+    path: '/forms/',
+    getParentRoute: () => WorkspaceSlugRoute,
+  } as any).lazy(() =>
+    import('./routes/$workspaceSlug/forms/index.lazy').then((d) => d.Route),
+  )
 const WorkspaceSlugHrIndexRoute = WorkspaceSlugHrIndexRouteImport.update({
   id: '/hr/',
   path: '/hr/',
@@ -169,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersLazyRoute
   '/$workspaceSlug/admin/': typeof WorkspaceSlugAdminIndexRoute
   '/$workspaceSlug/hr': typeof WorkspaceSlugHrIndexRoute
+  '/$workspaceSlug/forms': typeof WorkspaceSlugFormsIndexLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,6 +199,7 @@ export interface FileRoutesByTo {
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersLazyRoute
   '/$workspaceSlug/admin': typeof WorkspaceSlugAdminIndexRoute
   '/$workspaceSlug/hr': typeof WorkspaceSlugHrIndexRoute
+  '/$workspaceSlug/forms': typeof WorkspaceSlugFormsIndexLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -208,6 +221,7 @@ export interface FileRoutesById {
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersLazyRoute
   '/$workspaceSlug/admin/': typeof WorkspaceSlugAdminIndexRoute
   '/$workspaceSlug/hr/': typeof WorkspaceSlugHrIndexRoute
+  '/$workspaceSlug/forms/': typeof WorkspaceSlugFormsIndexLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -230,6 +244,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin/'
     | '/$workspaceSlug/hr'
+    | '/$workspaceSlug/forms'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -248,6 +263,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin'
     | '/$workspaceSlug/hr'
+    | '/$workspaceSlug/forms'
   id:
     | '__root__'
     | '/'
@@ -268,6 +284,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin/'
     | '/$workspaceSlug/hr/'
+    | '/$workspaceSlug/forms/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -355,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSlugAdminRouteImport
       parentRoute: typeof WorkspaceSlugRoute
     }
+    '/$workspaceSlug/forms/': {
+      id: '/$workspaceSlug/forms/'
+      path: '/forms'
+      fullPath: '/$workspaceSlug/forms'
+      preLoaderRoute: typeof WorkspaceSlugFormsIndexLazyRouteImport
+      parentRoute: typeof WorkspaceSlugRoute
+    }
     '/$workspaceSlug/hr/': {
       id: '/$workspaceSlug/hr/'
       path: '/hr'
@@ -430,6 +454,7 @@ interface WorkspaceSlugRouteChildren {
   WorkspaceSlugHrRolesRoute: typeof WorkspaceSlugHrRolesRoute
   WorkspaceSlugHrUsersLazyRoute: typeof WorkspaceSlugHrUsersLazyRoute
   WorkspaceSlugHrIndexRoute: typeof WorkspaceSlugHrIndexRoute
+  WorkspaceSlugFormsIndexLazyRoute: typeof WorkspaceSlugFormsIndexLazyRoute
 }
 
 const WorkspaceSlugRouteChildren: WorkspaceSlugRouteChildren = {
@@ -439,6 +464,7 @@ const WorkspaceSlugRouteChildren: WorkspaceSlugRouteChildren = {
   WorkspaceSlugHrRolesRoute: WorkspaceSlugHrRolesRoute,
   WorkspaceSlugHrUsersLazyRoute: WorkspaceSlugHrUsersLazyRoute,
   WorkspaceSlugHrIndexRoute: WorkspaceSlugHrIndexRoute,
+  WorkspaceSlugFormsIndexLazyRoute: WorkspaceSlugFormsIndexLazyRoute,
 }
 
 const WorkspaceSlugRouteWithChildren = WorkspaceSlugRoute._addFileChildren(
