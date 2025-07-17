@@ -8,10 +8,9 @@ import (
 )
 
 func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
 
-	if user == nil || workspace == 0 {
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -20,8 +19,8 @@ func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	if user == nil {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -33,7 +32,7 @@ func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	queries := repository.New(pgConn)
-	workspaces, err := queries.GetCurrentUserWorkspaces(r.Context(), user.UserId)
+	workspaces, err := queries.GetCurrentUserWorkspaces(r.Context(), userId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -50,16 +49,17 @@ func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	userEmail := utils.GetUserEmailFromRequest(r)
 
-	if user == nil || workspace == 0 {
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
 	body := updateUserToWorkspaceBody{}
 	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		go utils.LogError(add_user_to_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -72,27 +72,30 @@ func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 
 	queries := repository.New(pgConn)
 	if err = queries.AddUserToWorkspace(r.Context(), repository.AddUserToWorkspaceParams{
-		UserID:      user.UserId,
-		WorkspaceID: workspace,
+		UserID:      userId,
+		WorkspaceID: workspaceId,
 	}); err != nil {
+		go utils.LogError(add_user_to_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
+	go utils.LogInfo(add_user_to_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"user_id": body.UserId, "workspace_id": workspaceId})
 	w.WriteHeader(http.StatusOK)
 }
 
 func removeUserFromWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	workspace := r.Context().Value(utils.ContextWorkspaceKey).(int32)
+	userId, workspace := utils.GetUserAndWorkspaceIdsOrZero(r)
+	userEmail := utils.GetUserEmailFromRequest(r)
 
-	if user == nil || workspace == 0 {
+	if userId == 0 || workspace == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
 	body := updateUserToWorkspaceBody{}
 	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		go utils.LogError(remove_user_from_workspace, userEmail, workspace, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -105,13 +108,15 @@ func removeUserFromWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 
 	queries := repository.New(pgConn)
 	if err = queries.RemoveUserFromWorkspace(r.Context(), repository.RemoveUserFromWorkspaceParams{
-		UserID:      user.UserId,
+		UserID:      userId,
 		WorkspaceID: workspace,
 	}); err != nil {
+		go utils.LogError(remove_user_from_workspace, userEmail, workspace, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
+	go utils.LogInfo(remove_user_from_workspace, userEmail, workspace, repository.WorkspaceObjectType, repository.LogData{"user_id": body.UserId, "workspace_id": workspace})
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -170,6 +175,8 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 
 func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
 	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	userEmail := utils.GetUserEmailFromRequest(r)
+
 	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -177,6 +184,7 @@ func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
 
 	body := updateWorkspaceSettingsBody{}
 	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		go utils.LogError(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -194,10 +202,12 @@ func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
 		Color:       body.Color,
 		Description: &body.Description,
 	}); err != nil {
+		go utils.LogError(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
+	go utils.LogInfo(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color": body.Color, "description": body.Description})
 	w.WriteHeader(http.StatusOK)
 }
 

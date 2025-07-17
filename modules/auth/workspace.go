@@ -53,8 +53,9 @@ func createWorkspace(ctx context.Context, body repository.CreateWorkspaceParams)
 }
 
 func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	if user == nil {
+	userEmail := utils.GetUserEmailFromRequest(r)
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -69,18 +70,19 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		Name:        body.Name,
 		Color:       body.Color,
 		Description: &body.Description,
-		CreatedByID: user.UserId,
+		CreatedByID: userId,
 	}); err != nil {
 		http.Error(w, "Failed to create workspace", http.StatusInternalServerError)
 		return
 	}
 
+	go utils.LogInfo(create_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color": body.Color, "description": body.Description})
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.InputClaims)
-	if user == nil {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -98,7 +100,7 @@ func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	queries := repository.New(pgConn)
-	if _, err = queries.DeleteWorkspaceById(r.Context(), body.WorkspaceId); err != nil {
+	if _, err = queries.DeleteWorkspaceById(r.Context(), workspaceId); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}

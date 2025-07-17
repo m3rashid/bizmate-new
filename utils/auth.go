@@ -153,3 +153,12 @@ func GetUserAndWorkspaceIdsOrZero(r *http.Request) (int32, int32) {
 
 	return claims.UserId, workspaceId
 }
+
+func GetUserEmailFromRequest(r *http.Request) string {
+	claims, err := GetClaimsFromRequest(r)
+	if err != nil {
+		return ""
+	}
+
+	return claims.Email
+}

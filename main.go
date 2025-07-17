@@ -2,10 +2,10 @@ package main
 
 import (
 	"bizmate/middlewares"
+	"bizmate/modules/activity"
 	"bizmate/modules/auth"
 	"bizmate/modules/feedback"
 	"bizmate/modules/forms"
-	"bizmate/modules/hello"
 	"bizmate/modules/hr"
 	"bizmate/modules/workflows"
 	"bizmate/utils"
@@ -18,13 +18,15 @@ func init() {
 }
 
 func main() {
+	utils.InitLogsLocalPubSub()
+
 	apiRouter := http.NewServeMux()
-	apiRouter.Handle("/api/hello/", http.StripPrefix("/api/hello", hello.SetupRoute()))
 	apiRouter.Handle("/api/auth/", http.StripPrefix("/api/auth", auth.SetupRoute()))
 	apiRouter.Handle("/api/hr/", http.StripPrefix("/api/hr", hr.SetupRoute()))
 	apiRouter.Handle("/api/forms/", http.StripPrefix("/api/forms", forms.SetupRoute()))
 	apiRouter.Handle("/api/workflows/", http.StripPrefix("/api/workflows", workflows.SetupRoute()))
 	apiRouter.Handle("/api/feedback/", http.StripPrefix("/api/feedback", feedback.SetupRoute()))
+	apiRouter.Handle("/api/activity/", http.StripPrefix("/api/activity", activity.SetupRoute()))
 
 	PORT := "0.0.0.0:" + utils.Env.Port
 	server := http.Server{

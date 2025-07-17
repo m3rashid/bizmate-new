@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -25,7 +24,7 @@ type Log struct {
 	Time        time.Time          `json:"time" bson:"time"`
 	UserEmail   string             `json:"userEmail" bson:"uEmail"`
 	LogLevel    LogLevel           `json:"logLevel" bson:"level"`
-	WorkspaceID string             `json:"workspaceId" bson:"wId"`
+	WorkspaceID int32              `json:"workspaceId" bson:"wId"`
 	ObjectType  string             `json:"objectType" bson:"oType"`
 	Code        string             `json:"code" bson:"code"`
 	Data        LogData            `json:"data" bson:"data"`
@@ -41,7 +40,7 @@ func InsertLogs(ctx context.Context, db *mongo.Database, logs []interface{}) err
 type PaginateWorkspaceActivityParams struct {
 	Limit       int64
 	Offset      int64
-	WorkspaceID uuid.UUID
+	WorkspaceID int32
 }
 
 func PaginateWorkspaceActivity(
@@ -51,7 +50,7 @@ func PaginateWorkspaceActivity(
 ) ([]Log, error) {
 	cursor, err := db.Collection(LOG_COLLECTION_NAME).Find(
 		ctx,
-		bson.D{{Key: "wId", Value: params.WorkspaceID.String()}},
+		bson.D{{Key: "wId", Value: params.WorkspaceID}},
 		&options.FindOptions{
 			Limit: &params.Limit,
 			Skip:  &params.Offset,
@@ -74,8 +73,8 @@ func PaginateWorkspaceActivity(
 	return logs, nil
 }
 
-func GetWorkspaceActivityCount(ctx context.Context, db *mongo.Database, workspaceID uuid.UUID) (int64, error) {
-	count, err := db.Collection(LOG_COLLECTION_NAME).CountDocuments(ctx, bson.D{{Key: "wId", Value: workspaceID.String()}})
+func GetWorkspaceActivityCount(ctx context.Context, db *mongo.Database, workspaceID int32) (int64, error) {
+	count, err := db.Collection(LOG_COLLECTION_NAME).CountDocuments(ctx, bson.D{{Key: "wId", Value: workspaceID}})
 	if err != nil {
 		return 0, err
 	}
@@ -85,7 +84,7 @@ func GetWorkspaceActivityCount(ctx context.Context, db *mongo.Database, workspac
 type PaginateSingleUserActivityParams struct {
 	Limit       int64
 	Offset      int64
-	WorkspaceID uuid.UUID
+	WorkspaceID int32
 	UserEmail   string
 }
 
@@ -97,7 +96,7 @@ func PaginateSingleUserActivity(
 	cursor, err := db.Collection(LOG_COLLECTION_NAME).Find(
 		ctx,
 		bson.D{
-			{Key: "wId", Value: params.WorkspaceID.String()},
+			{Key: "wId", Value: params.WorkspaceID},
 			{Key: "uEmail", Value: params.UserEmail},
 		},
 		&options.FindOptions{
@@ -122,11 +121,11 @@ func PaginateSingleUserActivity(
 	return logs, nil
 }
 
-func GetSingleUserActivityCount(ctx context.Context, db *mongo.Database, workspaceID uuid.UUID, userEmail string) (int64, error) {
+func GetSingleUserActivityCount(ctx context.Context, db *mongo.Database, workspaceID int32, userEmail string) (int64, error) {
 	count, err := db.Collection(LOG_COLLECTION_NAME).CountDocuments(
 		ctx,
 		bson.D{
-			{Key: "wId", Value: workspaceID.String()},
+			{Key: "wId", Value: workspaceID},
 			{Key: "uEmail", Value: userEmail},
 		},
 	)

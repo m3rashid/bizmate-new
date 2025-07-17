@@ -16,17 +16,17 @@ func CheckPermissionMiddleware(
 	ObjectType repository.ObjectType,
 	PermissionLevel repository.PermissionLevel,
 	next http.Handler,
-	_config ...CheckPermissionMiddlewareConfig,
+	config ...CheckPermissionMiddlewareConfig,
 ) http.Handler {
-	config := CheckPermissionMiddlewareConfig{}
-	if len(_config) > 0 {
-		config = _config[0]
+	permConfig := CheckPermissionMiddlewareConfig{}
+	if len(config) > 0 {
+		permConfig = config[0]
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
 		if userId == 0 {
-			if config.AllowWithoutUser {
+			if permConfig.AllowWithoutUser {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -36,7 +36,7 @@ func CheckPermissionMiddleware(
 		}
 
 		if workspaceId == 0 {
-			if config.AllowWithoutWorkspace {
+			if permConfig.AllowWithoutWorkspace {
 				next.ServeHTTP(w, r)
 				return
 			}

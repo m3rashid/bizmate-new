@@ -21,6 +21,7 @@ const (
 	PermissionObjectType      ObjectType = "permission"
 	RoleObjectType            ObjectType = "role"
 	FormObjectType            ObjectType = "form"
+	ActivityObjectType        ObjectType = "activity"
 	FormSubmissionObjectType  ObjectType = "form_submission"
 	WorkflowObjectType        ObjectType = "workflow"
 )

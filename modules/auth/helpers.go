@@ -11,6 +11,20 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+const (
+	user_login                 = "user_login"
+	user_logout                = "user_logout"
+	user_register              = "user_register"
+	create_workspace           = "create_workspace"
+	send_workspace_invite      = "send_workspace_invite"
+	reject_workspace_invite    = "reject_workspace_invite"
+	accept_workspace_invite    = "accept_workspace_invite"
+	revoke_workspace_invite    = "revoke_workspace_invite"
+	add_user_to_workspace      = "add_user_to_workspace"
+	remove_user_from_workspace = "remove_user_from_workspace"
+	update_workspace_settings  = "update_workspace_settings"
+)
+
 type credentialsLoginBody struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`

@@ -6,7 +6,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/google/uuid"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 )
@@ -46,26 +45,6 @@ func RandomString32() string {
 		b[i] = letterBytes[rand.Int63()%int64(len(letterBytes))]
 	}
 	return string(b)
-}
-
-func GenerateUuid() string {
-	return uuid.New().String()
-}
-
-func GenerateUuidV7() (uuid.UUID, error) {
-	id, err := uuid.NewV7()
-	if err != nil {
-		return uuid.Nil, err
-	}
-	return id, nil
-}
-
-func StringToUuid(id string) (uuid.UUID, error) {
-	val, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, err
-	}
-	return val, nil
 }
 
 func ToJson(data any) []byte {

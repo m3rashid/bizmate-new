@@ -86,8 +86,8 @@ func acceptOrRejectWorkspaceInviteMutate(ctx context.Context, user *utils.Result
 }
 
 func acceptOrRejectWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	if user == nil {
+	claims, err := utils.GetClaimsFromRequest(r)
+	if err != nil {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -98,10 +98,11 @@ func acceptOrRejectWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := acceptOrRejectWorkspaceInviteMutate(r.Context(), user, reqBody); err != nil {
+	if err := acceptOrRejectWorkspaceInviteMutate(r.Context(), claims, reqBody); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
+	go utils.LogInfo(accept_workspace_invite, claims.Email, reqBody.WorkspaceID, repository.WorkspaceObjectType)
 	w.WriteHeader(http.StatusNoContent)
 }

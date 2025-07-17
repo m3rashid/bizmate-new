@@ -18,6 +18,8 @@ export const queryKeys = {
   permissions: "permissions",
   roles: "roles",
   barePermissions: "barePermissions",
+  workspaceActivity: "workspaceActivity",
+  userActivity: "userActivity",
 } as const;
 
 export function ApiProvider(props: Readonly<PropsWithChildren>) {

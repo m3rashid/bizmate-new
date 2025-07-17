@@ -4,6 +4,16 @@ import (
 	"bizmate/repository"
 )
 
+const (
+	delete_role                      = "delete_role"
+	create_role                      = "create_role"
+	update_role                      = "update_role"
+	add_user_to_role                 = "add_user_to_role"
+	remove_user_from_role            = "remove_user_from_role"
+	add_bare_permission_to_user      = "add_bare_permission_to_user"
+	remove_bare_permission_from_user = "remove_bare_permission_from_user"
+)
+
 type createRoleReqBody struct {
 	Name        string                     `json:"name" validate:"required"`
 	Description string                     `json:"description"`

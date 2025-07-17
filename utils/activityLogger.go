@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -60,7 +59,7 @@ func insertLogsToDatabase() {
 func createLog(
 	level repository.LogLevel,
 	userEmail string,
-	workspaceId uuid.UUID,
+	workspaceId int32,
 	objectType repository.ObjectType,
 	code string,
 	data ...repository.LogData,
@@ -81,8 +80,8 @@ func createLog(
 		log.UserEmail = userEmail
 	}
 
-	if workspaceId != uuid.Nil && workspaceId.String() != "" {
-		log.WorkspaceID = workspaceId.String()
+	if workspaceId != 0 {
+		log.WorkspaceID = workspaceId
 	}
 
 	return log
@@ -91,7 +90,7 @@ func createLog(
 func LogInfo(
 	code string,
 	userEmail string,
-	workspaceId uuid.UUID,
+	workspaceId int32,
 	objectType repository.ObjectType,
 	data ...repository.LogData,
 ) {
@@ -102,7 +101,7 @@ func LogInfo(
 func LogWarning(
 	code string,
 	userEmail string,
-	workspaceId uuid.UUID,
+	workspaceId int32,
 	objectType repository.ObjectType,
 	data ...repository.LogData,
 ) {
@@ -113,7 +112,7 @@ func LogWarning(
 func LogError(
 	code string,
 	userEmail string,
-	workspaceId uuid.UUID,
+	workspaceId int32,
 	objectType repository.ObjectType,
 	data ...repository.LogData,
 ) {
