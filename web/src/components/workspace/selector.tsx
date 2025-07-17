@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectContent,
 } from "@/components/ui/select";
+import { generateUniqueSlug } from "@/lib/ids";
 import { useGetWorkspacesQuery } from "@/api/workspace";
 
 export function WorkspaceSelector() {
@@ -32,7 +33,7 @@ export function WorkspaceSelector() {
         <SelectGroup>
           <SelectLabel>Workspaces</SelectLabel>
           {workspaces?.map((workspace) => (
-            <SelectItem key={workspace.id} value={workspace.id}>
+            <SelectItem key={workspace.id} value={generateUniqueSlug("workspace", workspace.id)}>
               {workspace.name}
             </SelectItem>
           ))}

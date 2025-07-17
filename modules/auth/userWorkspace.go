@@ -2,7 +2,6 @@ package auth
 
 import (
 	"bizmate/repository"
-	"bizmate/transformers"
 	"bizmate/utils"
 	"net/http"
 )
@@ -19,8 +18,8 @@ func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
-	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
-	if userId == 0 || workspaceId == 0 {
+	userId, _ := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -38,14 +37,8 @@ func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	formatted, err := transformers.TransformWorkspaces(workspaces)
-	if err != nil {
-		http.Error(w, "Internal server Error", http.StatusInternalServerError)
-		return
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	w.Write(utils.ToJson(formatted))
+	w.Write(utils.ToJson(workspaces))
 }
 
 func addUserToWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
@@ -148,22 +141,6 @@ func paginateUsersInCurrentWorkspaceHandler(w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
-	}
-
-	transformedUsers := make([]transformers.TransformedUser, len(users))
-	for i := range users {
-		transformedUsers[i], err = transformers.TransformUser(repository.User{
-			ID:          users[i].ID,
-			Name:        users[i].Name,
-			Email:       users[i].Email,
-			Provider:    users[i].Provider,
-			Deactivated: users[i].Deactivated,
-			CreatedAt:   users[i].CreatedAt,
-		})
-		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			return
-		}
 	}
 
 	paginationRes.Docs = users

@@ -138,5 +138,5 @@ func createUserAfterOauth(ctx context.Context, userBody NewUserBody) (string, er
 		user = newUser
 	}
 
-	return utils.GenerateJWT(utils.JwtPartialUser{UserId: user.ID, Name: user.Name, Email: user.Email})
+	return utils.GenerateJWT(utils.PartialUser{UserId: user.ID, Name: user.Name, Email: user.Email})
 }

@@ -63,7 +63,7 @@ export function useUpdateWorkspaceSettingsMutation(workspaceSlug: string) {
       return apiClient("/api/auth/update-workspace-settings", {
         method: "POST",
         body: data,
-        workspaceSlug,
+        workspaceId: workspaceSlug,
         noJsonParse: true,
       });
     },

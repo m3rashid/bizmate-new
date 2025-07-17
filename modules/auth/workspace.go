@@ -54,8 +54,8 @@ func createWorkspace(ctx context.Context, body repository.CreateWorkspaceParams)
 
 func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 	userEmail := utils.GetUserEmailFromRequest(r)
-	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
-	if userId == 0 || workspaceId == 0 {
+	userId, _ := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -66,12 +66,13 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _, err := createWorkspace(r.Context(), repository.CreateWorkspaceParams{
+	workspaceId, err := createWorkspace(r.Context(), repository.CreateWorkspaceParams{
 		Name:        body.Name,
 		Color:       body.Color,
 		Description: &body.Description,
 		CreatedByID: userId,
-	}); err != nil {
+	})
+	if err != nil {
 		http.Error(w, "Failed to create workspace", http.StatusInternalServerError)
 		return
 	}

@@ -29,10 +29,7 @@ export function snakeCaseToSentenceCase(str: string) {
 }
 
 export function filterBykeys(obj: Record<string, any>, keys: string[]): Record<string, any> {
-  return Object.keys(obj).reduce(
-    (acc, key) => ({ ...acc, ...(!keys.includes(key) ? { [key]: obj[key] } : {}) }),
-    {},
-  );
+  return Object.keys(obj).reduce((acc, key) => ({ ...acc, ...(!keys.includes(key) ? { [key]: obj[key] } : {}) }), {});
 }
 
 export function isUuid(id: string) {

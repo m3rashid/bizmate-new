@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -12,7 +13,7 @@ import (
 )
 
 type PartialUser struct {
-	UserId string `json:"id"`
+	UserId int32  `json:"id"`
 	Name   string `json:"name"`
 	Email  string `json:"email"`
 	// AvatarUrl *string `json:"avatar_url"` // todo: tbd
@@ -28,14 +29,8 @@ type contextKey string
 const ContextUserKey contextKey = "user"
 const ContextWorkspaceKey contextKey = "workspace"
 
-type JwtPartialUser struct {
-	UserId int32  `json:"id"`
-	Name   string `json:"name"`
-	Email  string `json:"email"`
-}
-
 type ResultClaims struct {
-	JwtPartialUser
+	PartialUser
 	jwt.RegisteredClaims
 }
 
@@ -69,14 +64,14 @@ func GetClaimsFromRequest(r *http.Request) (*ResultClaims, error) {
 		return nil, jwt.ErrSignatureInvalid
 	}
 
-	userClaimType, userId, err := IdsFromSlug(claims.UserId)
-	if err != nil || userClaimType != repository.SlugTypeUser {
-		return nil, errors.New("invalid user id")
-	}
+	// userClaimType, userId, err := IdsFromSlug(claims.UserId)
+	// if err != nil || userClaimType != repository.SlugTypeUser {
+	// 	return nil, errors.New("invalid user id")
+	// }
 
 	resultClaims := ResultClaims{
-		JwtPartialUser: JwtPartialUser{
-			UserId: userId,
+		PartialUser: PartialUser{
+			UserId: claims.UserId,
 			Name:   claims.Name,
 			Email:  claims.Email,
 		},
@@ -86,16 +81,11 @@ func GetClaimsFromRequest(r *http.Request) (*ResultClaims, error) {
 	return &resultClaims, nil
 }
 
-func GenerateJWT(user JwtPartialUser) (string, error) {
+func GenerateJWT(user PartialUser) (string, error) {
 	now := time.Now()
 
-	userId, err := NewSlugFromId(repository.SlugTypeUser, user.UserId)
-	if err != nil {
-		return "", err
-	}
-
 	claims := &InputClaims{
-		PartialUser: PartialUser{UserId: userId, Name: user.Name, Email: user.Email},
+		PartialUser: PartialUser{UserId: user.UserId, Name: user.Name, Email: user.Email},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(24 * time.Hour)),
@@ -115,26 +105,22 @@ func GenerateJWT(user JwtPartialUser) (string, error) {
 // It assumes that the token is already checked, and the user is authenticated
 func GetWorkspaceFromRequest(r *http.Request) (int32, error) {
 	workspaceId := r.Header.Get("X-Workspace-Id")
+	fmt.Println("workspaceId", workspaceId)
 	if workspaceId == "" {
 		return 0, errors.New("workspace id is required")
 	}
 
-	workspaceClaimType, wId, err := IdsFromSlug(workspaceId)
-	if err != nil || workspaceClaimType != repository.SlugTypeWorkspace {
+	workspaceIdInt, err := strconv.ParseInt(workspaceId, 10, 32)
+	if err != nil {
 		return 0, errors.New("invalid workspace id")
 	}
 
-	return wId, nil
+	return int32(workspaceIdInt), nil
 }
 
 func ToPartialUser(user repository.User) PartialUser {
-	userId, err := NewSlugFromId(repository.SlugTypeUser, user.ID)
-	if err != nil {
-		return PartialUser{}
-	}
-
 	return PartialUser{
-		UserId: userId,
+		UserId: user.ID,
 		Name:   user.Name,
 		Email:  user.Email,
 	}
@@ -148,7 +134,7 @@ func GetUserAndWorkspaceIdsOrZero(r *http.Request) (int32, int32) {
 
 	workspaceId, err := GetWorkspaceFromRequest(r)
 	if err != nil {
-		return 0, 0
+		return claims.UserId, 0
 	}
 
 	return claims.UserId, workspaceId

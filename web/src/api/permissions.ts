@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 
 import { apiClient } from "@/api/base";
+import { parseUniqueSlug } from "@/lib/ids";
 
 export const permissionObjectTypes = [
   "user",
@@ -67,7 +68,8 @@ export function useGetUserPermissions() {
     queryKey: ["permissions"],
     queryFn: () => {
       if (!params.workspaceSlug) throw new Error("Workspace slug is required");
-      return apiClient<RolePermission[]>("/api/hr/all", { workspaceSlug: params.workspaceSlug });
+      const res = parseUniqueSlug(params.workspaceSlug);
+      return apiClient<RolePermission[]>("/api/hr/all", { workspaceId: res?.id });
     },
   });
 }

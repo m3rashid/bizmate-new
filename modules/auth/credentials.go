@@ -45,7 +45,7 @@ func credentialsRegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	partialUser := utils.ToPartialUser(user)
-	token, err := utils.GenerateJWT(utils.JwtPartialUser{UserId: user.ID, Name: user.Name, Email: user.Email})
+	token, err := utils.GenerateJWT(partialUser)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -86,7 +86,7 @@ func credentialsLoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	partialUser := utils.ToPartialUser(dbUser)
-	token, err := utils.GenerateJWT(utils.JwtPartialUser{UserId: dbUser.ID, Name: dbUser.Name, Email: dbUser.Email})
+	token, err := utils.GenerateJWT(partialUser)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return

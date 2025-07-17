@@ -52,11 +52,12 @@ type AuthAndWorkspaceConfig struct {
 }
 
 func AuthAndWorkspaceMiddleware(next http.Handler, configs ...AuthAndWorkspaceConfig) http.Handler {
-	if len(configs) == 0 {
-		configs = append(configs, AuthAndWorkspaceConfig{})
+	config := AuthAndWorkspaceConfig{}
+
+	if len(configs) > 0 {
+		config = configs[0]
 	}
 
-	config := configs[0]
 	allowAnonymous := false
 	allowWithoutWorkspace := false
 

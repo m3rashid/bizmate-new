@@ -26,7 +26,7 @@ export function useCreateWorkflow() {
         body: data,
         method: "POST",
         noJsonParse: true,
-        workspaceSlug: params.workspaceSlug,
+        workspaceId: params.workspaceSlug,
       });
     },
   });

@@ -1,7 +1,9 @@
+import { Link } from "@tanstack/react-router";
+
+import { generateUniqueSlug } from "@/lib/ids";
+import type { Workspace } from "@/types/workspace";
 import { useGetWorkspacesQuery } from "@/api/workspace";
 import { PingLoader } from "@/components/layout/loaders";
-import type { Workspace } from "@/types/workspace";
-import { Link } from "@tanstack/react-router";
 
 function WorkspaceCardBg(props: Readonly<{ color: string }>) {
   if (!props.color?.startsWith("#")) return null;
@@ -23,7 +25,7 @@ function WorkspaceCard(props: Readonly<{ workspace: Workspace }>) {
     <Link
       replace
       to="/$workspaceSlug"
-      params={{ workspaceSlug: props.workspace.id }}
+      params={{ workspaceSlug: generateUniqueSlug("workspace", props.workspace.id) }}
       className="relative flex h-52 w-52 cursor-pointer select-none items-center justify-center overflow-hidden rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary"
     >
       <WorkspaceCardBg color={props.workspace.color} />

@@ -1,18 +1,13 @@
 import { parse } from "valibot";
+import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogContent,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { createWorkspaceSchema } from "@/types/workspace";
 import { useCreateWorkspaceMutation } from "@/api/workspace";
+import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogContent } from "@/components/ui/dialog";
 
 function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
   const { mutateAsync: createWorkspace, isPending } = useCreateWorkspaceMutation();
@@ -38,13 +33,7 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
       </div>
 
       <div className="flex items-center justify-between border-t border-disabledlight p-2">
-        <Button
-          size="sm"
-          type="button"
-          variant="outline"
-          disabled={isPending}
-          onClick={props.closeModal}
-        >
+        <Button size="sm" type="button" variant="outline" disabled={isPending} onClick={props.closeModal}>
           Close
         </Button>
         <Button size="sm" type="submit" disabled={isPending}>
@@ -56,8 +45,9 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
 }
 
 export function CreateWorkspace() {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger>
         <div className="group flex h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary">
           <div className="flex flex-col items-center justify-center rounded-lg bg-skeletonLight p-4 group-hover:bg-skeletonDark">
@@ -72,7 +62,7 @@ export function CreateWorkspace() {
           <DialogTitle>Create new workspace</DialogTitle>
         </DialogHeader>
 
-        <CreateWorkspaceForm closeModal={() => {}} />
+        <CreateWorkspaceForm closeModal={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

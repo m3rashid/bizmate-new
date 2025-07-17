@@ -11,7 +11,6 @@ require (
 	github.com/jackc/pgx/v5 v5.7.3
 	github.com/joho/godotenv v1.5.1
 	github.com/lib/pq v1.10.9
-	github.com/sqids/sqids-go v0.4.1
 	go.mongodb.org/mongo-driver v1.17.4
 	golang.org/x/crypto v0.35.0
 	golang.org/x/oauth2 v0.30.0

@@ -2,19 +2,19 @@ package workflows
 
 import (
 	"bizmate/repository"
-	"bizmate/transformers"
 	"bizmate/utils"
 	"net/http"
+	"strconv"
 )
 
 func getOneWorkflow(w http.ResponseWriter, r *http.Request) {
-	workflowSlug := r.PathValue("workflowSlug")
-	if workflowSlug == "" {
+	workflowIdStr := r.PathValue("workflowId")
+	if workflowIdStr == "" {
 		http.Error(w, "Workflow ID is required", http.StatusBadRequest)
 		return
 	}
 
-	workflowId, err := transformers.GetWorkflowIdFromSlug(workflowSlug)
+	workflowId, err := strconv.ParseInt(workflowIdStr, 10, 32)
 	if err != nil {
 		http.Error(w, "Invalid Workflow ID", http.StatusBadRequest)
 		return
@@ -27,20 +27,14 @@ func getOneWorkflow(w http.ResponseWriter, r *http.Request) {
 	}
 
 	queries := repository.New(pgConn)
-	workflow, err := queries.GetWorkflowById(r.Context(), workflowId)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	transformedWorkflow, err := transformers.TransformWorkflow(workflow)
+	workflow, err := queries.GetWorkflowById(r.Context(), int32(workflowId))
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	w.Write(utils.ToJson(transformedWorkflow))
+	w.Write(utils.ToJson(workflow))
 }
 
 func createNewWorkflow(w http.ResponseWriter, r *http.Request) {
@@ -87,8 +81,8 @@ func updateWorkflow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowSlug := r.PathValue("workflowSlug")
-	if workflowSlug == "" {
+	workflowIdStr := r.PathValue("workflowId")
+	if workflowIdStr == "" {
 		http.Error(w, "Workflow ID is required", http.StatusBadRequest)
 		return
 	}
@@ -99,7 +93,7 @@ func updateWorkflow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workflowId, err := transformers.GetWorkflowIdFromSlug(workflowSlug)
+	workflowId, err := strconv.ParseInt(workflowIdStr, 10, 32)
 	if err != nil {
 		http.Error(w, "Invalid Workflow ID", http.StatusBadRequest)
 		return
@@ -113,7 +107,7 @@ func updateWorkflow(w http.ResponseWriter, r *http.Request) {
 
 	queries := repository.New(pgConn)
 	if err := queries.UpdateWorkflow(r.Context(), repository.UpdateWorkflowParams{
-		ID:          workflowId,
+		ID:          int32(workflowId),
 		Name:        body.Name,
 		Description: body.Description,
 		TriggerType: body.TriggerType,
@@ -135,7 +129,7 @@ func paginateWorkflows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	paginationRes := utils.PaginationResponse[transformers.TransformedWorkflow]{}
+	paginationRes := utils.PaginationResponse[repository.Workflow]{}
 	if err := paginationRes.ParseQuery(r, 50); err != nil {
 		http.Error(w, "Incorrect Parameters", http.StatusBadRequest)
 		return
@@ -158,16 +152,7 @@ func paginateWorkflows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	transformedWorkflows := make([]transformers.TransformedWorkflow, len(workflows))
-	for i := range workflows {
-		transformedWorkflows[i], err = transformers.TransformWorkflow(workflows[i])
-		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			return
-		}
-	}
-
-	paginationRes.Docs = transformedWorkflows
+	paginationRes.Docs = workflows
 	paginationRes.BuildPaginationResponse()
 
 	w.Header().Set("Content-Type", "application/json")

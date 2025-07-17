@@ -20,7 +20,7 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"GET /one/{workflowSlug}",
+		"GET /one/{workflowId}",
 		middlewares.AuthMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.WorkflowObjectType, repository.PermissionLevelRead,
@@ -39,7 +39,7 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"POST /update/{workflowSlug}",
+		"POST /update/{workflowId}",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.WorkflowObjectType, repository.PermissionLevelUpdate,

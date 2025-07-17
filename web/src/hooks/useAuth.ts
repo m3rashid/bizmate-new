@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
-import type { User } from "@/types/user";
 import { apiClient } from "@/api/base";
+import type { User } from "@/types/user";
 import { getUserFromJwtToken } from "@/lib/helpers";
 
 export type AuthState = {

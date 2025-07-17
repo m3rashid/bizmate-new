@@ -1,13 +1,15 @@
 import {
-  type InferOutput,
-  minLength,
-  nonEmpty,
-  object,
   pipe,
   string,
-  maxLength,
-  hexColor,
+  object,
+  number,
+  nonEmpty,
   optional,
+  hexColor,
+  minValue,
+  maxLength,
+  minLength,
+  type InferOutput,
 } from "valibot";
 
 export const createWorkspaceSchema = object({
@@ -19,7 +21,7 @@ export type CreateWorkspaceData = InferOutput<typeof createWorkspaceSchema>;
 
 export const updateWorkspaceSchema = object({
   ...createWorkspaceSchema.entries,
-  id: pipe(string(), nonEmpty()),
+  id: pipe(number(), minValue(1)),
 });
 
 export type Workspace = InferOutput<typeof updateWorkspaceSchema> & {

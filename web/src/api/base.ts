@@ -5,7 +5,7 @@ interface ApiClientOptions {
 
   requireAuth?: boolean;
   noJsonParse?: boolean;
-  workspaceSlug?: string;
+  workspaceId?: number;
 }
 
 export const baseUrl = import.meta.env.DEV ? "http://localhost:4000" : "http://localhost:4000";
@@ -29,7 +29,7 @@ export async function apiClient<T = unknown>(endpoint: string, options?: ApiClie
       "Content-Type": "application/json",
       ...(options?.headers || {}),
       ...(requireAuth && !!token ? { Authorization: token } : {}),
-      ...(options?.workspaceSlug ? { "X-Workspace-Id": options.workspaceSlug } : {}),
+      ...(options?.workspaceId ? { "X-Workspace-Id": options.workspaceId.toString() } : {}),
     },
     ...(options?.body ? { body: JSON.stringify(options.body) } : {}),
   });

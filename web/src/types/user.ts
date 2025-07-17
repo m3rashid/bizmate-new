@@ -3,7 +3,7 @@ import { email, type InferOutput, minValue, nonEmpty, number, object, pipe, stri
 import type { RolePermission } from "@/api/permissions";
 
 export const userSchema = object({
-  id: pipe(string(), nonEmpty()),
+  id: pipe(number(), minValue(1)),
   email: pipe(string(), nonEmpty(), email()),
   name: pipe(string(), nonEmpty()),
 });
