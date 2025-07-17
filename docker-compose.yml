@@ -43,3 +43,4 @@ services:
     volumes:
       - .data/localstack:/var/lib/localstack
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./localstack.init.sh:/etc/localstack/init/ready.d/script.sh
