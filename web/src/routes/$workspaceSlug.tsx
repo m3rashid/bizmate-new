@@ -7,7 +7,7 @@ export const Route = createFileRoute("/$workspaceSlug")({
   component: RouteComponent,
   beforeLoad: (ctx) => {
     const context = ctx.context as RouterRootContext;
-    if (!context.isAuthenticated) throw redirect({ to: "/auth/login", search: { next: ctx.location.href } });
+    if (!context.isAuthenticated) throw redirect({ to: "/auth/login", search: { next: ctx.location.pathname } });
   },
 });
 

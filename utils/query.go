@@ -116,24 +116,35 @@ func setFieldValue(field reflect.Value, value string) error {
 	switch field.Kind() {
 	case reflect.String:
 		field.SetString(value)
+
 	case reflect.Int, reflect.Int64:
 		val, err := strconv.ParseInt(value, 10, 64)
 		if err != nil {
 			return err
 		}
 		field.SetInt(val)
+
+	case reflect.Int32:
+		val, err := strconv.ParseInt(value, 10, 32)
+		if err != nil {
+			return err
+		}
+		field.SetInt(val)
+
 	case reflect.Float64:
 		val, err := strconv.ParseFloat(value, 64)
 		if err != nil {
 			return err
 		}
 		field.SetFloat(val)
+
 	case reflect.Bool:
 		val, err := strconv.ParseBool(value)
 		if err != nil {
 			return err
 		}
 		field.SetBool(val)
+
 	case reflect.Struct:
 		// Special handling for time.Time
 		if field.Type() == reflect.TypeOf(time.Time{}) {
@@ -149,6 +160,7 @@ func setFieldValue(field reflect.Value, value string) error {
 		} else {
 			return fmt.Errorf("unsupported struct type")
 		}
+
 	default:
 		return fmt.Errorf("unsupported field type: %s", field.Kind())
 	}

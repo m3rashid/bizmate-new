@@ -23,8 +23,8 @@ func GetMongoDB() (*mongo.Database, error) {
 }
 
 func getMongoDbConnection() (*mongo.Database, error) {
-	loggerOptions := options.Logger().SetComponentLevel(options.LogComponentCommand, options.LogLevelDebug)
-	clientOptions := options.Client().ApplyURI(Env.MongoUrl).SetLoggerOptions(loggerOptions)
+	// loggerOptions := options.Logger().SetComponentLevel(options.LogComponentCommand, options.LogLevelDebug)
+	clientOptions := options.Client().ApplyURI(Env.MongoUrl) // .SetLoggerOptions(loggerOptions)
 	if *Env.IsProduction {
 		clientOptions.SetTLSConfig(&tls.Config{InsecureSkipVerify: true}) // Skip certificate verification, not recommended for production
 	}

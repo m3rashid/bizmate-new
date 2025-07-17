@@ -105,7 +105,6 @@ func GenerateJWT(user PartialUser) (string, error) {
 // It assumes that the token is already checked, and the user is authenticated
 func GetWorkspaceFromRequest(r *http.Request) (int32, error) {
 	workspaceId := r.Header.Get("X-Workspace-Id")
-	fmt.Println("workspaceId", workspaceId)
 	if workspaceId == "" {
 		return 0, errors.New("workspace id is required")
 	}

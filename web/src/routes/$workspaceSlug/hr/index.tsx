@@ -1,9 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/$workspaceSlug/hr/")({
-  component: RouteComponent,
+  beforeLoad: (ctx) => {
+    throw redirect({ to: "/$workspaceSlug/hr/users", params: { workspaceSlug: ctx.params.workspaceSlug } });
+  },
 });
-
-function RouteComponent() {
-  return <div>Hello "/$workspaceSlug/hr/"!</div>;
-}

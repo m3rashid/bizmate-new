@@ -8,37 +8,34 @@ type TableFieldsResponse = {
   fields: Array<{ name: string; label: string }>;
 };
 
-export function useGetExportTableFieldsQuery(
-  tableName: string,
-  workspaceSlug: string,
-  formId?: string,
-) {
+export function useGetExportTableFieldsQuery(tableName: string, workspaceId: number, formId?: string) {
   return useQuery({
     queryKey: [tableName],
-    queryFn: () =>
-      apiClient<TableFieldsResponse>(`/${workspaceSlug}/export/table-fields`, {
+    queryFn: () => {
+      return apiClient<TableFieldsResponse>(`/${workspaceId}/export/table-fields`, {
         method: "POST",
         body: { tableName, ...(formId ? { formId } : {}) },
-      }),
+      });
+    },
   });
 }
 
 export function useExportTableMutation(
   tableName: string,
-  workspaceSlug: string,
+  workspaceId: number,
   result: TableFieldsResponse | null | undefined,
   props: { onSuccess: () => void; onError: () => void },
 ) {
   return useMutation({
     onSuccess: props.onSuccess,
-    onError: (error, _, __) => {
+    onError: (error) => {
       props.onError();
       toast.error((error as any)?.message || "An error occurred");
     },
 
     mutationKey: [tableName],
     mutationFn: async (data: any) => {
-      const res: Response | null = await apiClient(`/${workspaceSlug}/export/table`, {
+      const res: Response | null = await apiClient(`/${workspaceId}/export/table`, {
         method: "POST",
         body: data,
         noJsonParse: true,

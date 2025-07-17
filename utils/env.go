@@ -65,7 +65,7 @@ func SetupEnv() {
 		ClientUrl:           getEnv("WEB_CLIENT_ORIGIN", "http://localhost:3000"),
 
 		PostgresUrl:       getEnv("POSTGRES_URI", "postgres://genos:password@localhost:5432/bizmatedb"),
-		MongoUrl:          getEnv("MONGO_URI", "mongodb://genos:password@localhost:27017/bizmatedb"),
+		MongoUrl:          getEnv("MONGO_URI", "mongodb://genos:password@localhost:27017/bizmatedb?authSource=admin"),
 		MongoDatabaseName: getEnv("MONGO_DATABASE_NAME", "bizmatedb"),
 
 		AwsRegion:          getEnv("AWS_REGION", "us-east-1"),
