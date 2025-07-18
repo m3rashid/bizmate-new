@@ -80,6 +80,10 @@ type updateWorkspaceSettingsBody struct {
 	Description string `json:"description"`
 }
 
+type revokeWorkspaceInviteBody struct {
+	Email string `json:"email" validate:"required,email"`
+}
+
 func comparePassword(plain, hash string) bool {
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)); err != nil {
 		fmt.Println(err)

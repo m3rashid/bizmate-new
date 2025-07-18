@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { object, string, optional, pipe, startsWith, length, type InferOutput } from "valibot";
 
 import { apiClient } from "@/api/base";
+import { parseUniqueSlug } from "@/lib/ids";
 import { queryClient, queryKeys } from "@/api/client";
 import type { Workspace, CreateWorkspaceData, WorkspaceInvite } from "@/types/workspace";
-import { parseUniqueSlug } from "@/lib/ids";
 
 export function useGetWorkspacesQuery() {
   return useQuery({
@@ -44,6 +44,13 @@ export function useAcceptOrRejectWorkspaceInviteMutation() {
       const res = await apiClient("/api/auth/accept-reject-workspace-invite", { body: data });
       console.log(res);
     },
+  });
+}
+
+export function useRevokeWorkspaceInviteMutation() {
+  return useMutation({
+    mutationKey: [queryKeys.workspaceInvites],
+    mutationFn: (data: { email: string }) => apiClient("/api/auth/revoke-workspace-invite", { body: data }),
   });
 }
 

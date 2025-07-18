@@ -47,6 +47,11 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
+		"POST /revoke-workspace-invite",
+		middlewares.AuthMiddleware(http.HandlerFunc(revokeWorkspaceInviteHandler)),
+	)
+
+	router.Handle(
 		"POST /create-workspace",
 		middlewares.AuthMiddleware(http.HandlerFunc(createWorkspaceHandler)),
 	)

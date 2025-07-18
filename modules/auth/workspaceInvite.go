@@ -106,3 +106,39 @@ func acceptOrRejectWorkspaceInvite(w http.ResponseWriter, r *http.Request) {
 	go utils.LogInfo(accept_workspace_invite, claims.Email, reqBody.WorkspaceID, repository.WorkspaceObjectType)
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func revokeWorkspaceInviteHandler(w http.ResponseWriter, r *http.Request) {
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	userEmail := utils.GetUserEmailFromRequest(r)
+
+	if userId == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	body := revokeWorkspaceInviteBody{}
+	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		go utils.LogError(revoke_workspace_invite, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	queries := repository.New(pgConn)
+	if err = queries.RevokeWorkspaceInvite(r.Context(), repository.RevokeWorkspaceInviteParams{
+		WorkspaceID: workspaceId,
+		Email:       body.Email,
+	}); err != nil {
+		go utils.LogError(revoke_workspace_invite, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	go utils.LogInfo(revoke_workspace_invite, userEmail, workspaceId, repository.WorkspaceObjectType)
+	w.WriteHeader(http.StatusNoContent)
+}

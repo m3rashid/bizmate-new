@@ -46,14 +46,13 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
 
 export function CreateWorkspace() {
   const [open, setOpen] = useState(false);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger>
-        <div className="group flex h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-white p-2.5 shadow-lg ring-2 ring-gray-100 hover:ring-primary">
-          <div className="flex flex-col items-center justify-center rounded-lg bg-skeletonLight p-4 group-hover:bg-skeletonDark">
-            <PlusIcon className="h-20 w-20 text-disabled group-hover:text-black" />
-            New workspace
-          </div>
+        <div className="group flex flex-col h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-primary/5 p-2.5 shadow-lg ring-2 ring-transparent hover:ring-primary">
+          <PlusIcon className="h-20 w-20" />
+          New workspace
         </div>
       </DialogTrigger>
 

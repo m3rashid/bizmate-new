@@ -105,3 +105,17 @@ func (q *Queries) GetWorkspaceInviteByEmail(ctx context.Context, email string) (
 	}
 	return items, nil
 }
+
+const revokeWorkspaceInvite = `-- name: RevokeWorkspaceInvite :exec
+DELETE FROM workspace_invites WHERE workspace_id = $1 AND email = $2
+`
+
+type RevokeWorkspaceInviteParams struct {
+	WorkspaceID int32  `json:"workspace_id"`
+	Email       string `json:"email"`
+}
+
+func (q *Queries) RevokeWorkspaceInvite(ctx context.Context, arg RevokeWorkspaceInviteParams) error {
+	_, err := q.db.Exec(ctx, revokeWorkspaceInvite, arg.WorkspaceID, arg.Email)
+	return err
+}

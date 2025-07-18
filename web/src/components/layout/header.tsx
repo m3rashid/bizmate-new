@@ -2,6 +2,7 @@ import { useAuthStore } from "@/hooks/useAuth";
 import { AppList } from "@/components/layout/apps";
 import { AppLogo } from "@/components/layout/logo";
 import { UserActions } from "@/components/layout/userActions";
+import { ThemeSelector } from "@/components/ui/themeSelector";
 import { WorkspaceSelector } from "@/components/workspace/selector";
 
 export function Header() {
@@ -17,6 +18,7 @@ export function Header() {
 
       <div className="flex items-center gap-2">
         <WorkspaceSelector />
+        <ThemeSelector />
         <UserActions />
       </div>
     </header>

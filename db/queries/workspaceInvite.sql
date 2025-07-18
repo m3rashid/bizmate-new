@@ -17,3 +17,6 @@ SELECT
 FROM workspace_invites 
 INNER JOIN workspaces ON workspace_invites.workspace_id = workspaces.id 
 WHERE email = $1;
+
+-- name: RevokeWorkspaceInvite :exec
+DELETE FROM workspace_invites WHERE workspace_id = $1 AND email = $2;
