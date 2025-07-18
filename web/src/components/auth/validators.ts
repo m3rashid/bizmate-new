@@ -1,13 +1,4 @@
-import {
-  pipe,
-  email,
-  string,
-  object,
-  nonEmpty,
-  maxLength,
-  minLength,
-  type InferOutput,
-} from "valibot";
+import { pipe, email, string, object, nonEmpty, maxLength, minLength, type InferOutput } from "valibot";
 
 export const loginSchema = object({
   email: pipe(
@@ -35,3 +26,24 @@ export const registerSchema = object({
 });
 
 export type RegisterData = InferOutput<typeof registerSchema>;
+
+export const forgotPasswordSchema = object({
+  email: pipe(
+    string("Email must be a string"),
+    nonEmpty("Please enter your email"),
+    email("Email must be a valid email address"),
+  ),
+});
+
+export type ForgotPasswordData = InferOutput<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = object({
+  ...forgotPasswordSchema.entries,
+  password: pipe(
+    string("Password must be a string"),
+    nonEmpty("Please enter your password"),
+    minLength(6, "Password must have 6 characters or more"),
+  ),
+});
+
+export type ResetPasswordData = InferOutput<typeof resetPasswordSchema>;

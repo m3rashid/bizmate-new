@@ -1,36 +1,29 @@
 import { toast } from "sonner";
-import { safeParse } from "valibot";
+import { memo, useState } from "react";
+import { useForm } from "react-hook-form";
 import { MessageCircle } from "lucide-react";
-import { memo, useState, type FormEvent } from "react";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { feedbackSchema, useCreateFeedbackMutation } from "@/api/feedback";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { feedbackSchema, useCreateFeedbackMutation, type FeedbackData } from "@/api/feedback";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
 function FeedbackComponent() {
   const [open, setOpen] = useState(false);
   const { mutate: createFeedback, isPending } = useCreateFeedbackMutation();
+  const form = useForm<FeedbackData>({
+    resolver: valibotResolver(feedbackSchema),
+    defaultValues: { name: "", email: "", feedback: "" },
+  });
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    e.stopPropagation();
-
-    try {
-      const rawData = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
-      const data = safeParse(feedbackSchema, rawData);
-      if (!data.success) {
-        toast.error("Invalid values", { description: "Please resolve the issues" });
-        return;
-      }
-
-      createFeedback(data.output);
-      setOpen(false);
-      toast.success("Feedback submitted", { description: "Thank you for your feedback" });
-    } catch (err) {
-      console.error(err);
-    }
+  function onSubmit(data: FeedbackData) {
+    createFeedback(data);
+    setOpen(false);
+    form.reset({ name: "", email: "", feedback: "" });
+    toast.success("Feedback submitted", { description: "Thank you for your feedback" });
   }
 
   return (
@@ -39,19 +32,59 @@ function FeedbackComponent() {
         <MessageCircle className="h-10 w-10 text-foreground bg-primary/80 hover:bg-primary cursor-pointer p-2 rounded-full shadow-md" />
       </PopoverTrigger>
 
-      <PopoverContent className="w-80">
+      <PopoverContent className="w-80" align="end">
         <h3 className="font-semibold">Feedback</h3>
         <p className="text-sm text-muted-foreground mb-6">Your feedback is valuable to us</p>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input type="text" name="name" placeholder="John Doe" />
-          <Input type="email" name="email" placeholder="johndoe@bizmate.com" />
-          <Textarea name="feedback" placeholder="Your feedback here..." />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
+            <FormField
+              name="name"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="John Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <Button type="submit" className="w-full" disabled={isPending}>
-            Submit
-          </Button>
-        </form>
+            <FormField
+              name="email"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="johndoe@bizmate.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              name="feedback"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Feedback</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Your feedback here..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button type="submit" className="w-full" disabled={isPending}>
+              Submit
+            </Button>
+          </form>
+        </Form>
       </PopoverContent>
     </Popover>
   );

@@ -1,10 +1,9 @@
-import { useParams } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { object, string, optional, pipe, startsWith, length, type InferOutput } from "valibot";
 
 import { apiClient } from "@/api/base";
-import { parseUniqueSlug } from "@/lib/ids";
 import { queryClient, queryKeys } from "@/api/client";
+import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
 import type { Workspace, CreateWorkspaceData, WorkspaceInvite } from "@/types/workspace";
 
 export function useGetWorkspacesQuery() {
@@ -77,19 +76,18 @@ export const updateWorkspaceSettingsSchema = object({
 export type UpdateWorkspaceSettingsSchema = InferOutput<typeof updateWorkspaceSettingsSchema>;
 
 export function useUpdateWorkspaceSettingsMutation() {
-  const params = useParams({ strict: false });
+  const workspaceId = useGetWorkspaceIdFromParams();
 
   return useMutation({
     mutationKey: [queryKeys.workspaces],
     mutationFn: (data: UpdateWorkspaceSettingsSchema) => {
-      if (!params.workspaceSlug) throw new Error("Workspace slug is required");
-      const res = parseUniqueSlug(params.workspaceSlug);
+      if (!workspaceId) throw new Error("Workspace id is required");
 
       return apiClient("/api/auth/update-workspace-settings", {
         method: "POST",
         body: data,
         noJsonParse: true,
-        workspaceId: res?.id,
+        workspaceId,
       });
     },
     onSuccess: () => {

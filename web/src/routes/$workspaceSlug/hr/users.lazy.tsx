@@ -1,9 +1,17 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
+import { createLazyFileRoute } from "@tanstack/react-router";
 
-export const Route = createLazyFileRoute('/$workspaceSlug/hr/users')({
+import { UsersTable } from "@/components/hr/users";
+import { PERMISSION_READ } from "@/api/permissions";
+import { usePermission } from "@/hooks/usePermission";
+import { Unauthorized } from "@/components/layout/notFound";
+
+export const Route = createLazyFileRoute("/$workspaceSlug/hr/users")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  return <div>Hello "/$workspaceSlug/hr/users"!</div>
+  const { hasPermission } = usePermission();
+
+  if (!hasPermission("user", PERMISSION_READ)) return <Unauthorized />;
+  return <UsersTable />;
 }

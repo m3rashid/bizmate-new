@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
 
 import { apiClient } from "@/api/base";
 import { queryKeys } from "@/api/client";
-import { parseUniqueSlug } from "@/lib/ids";
+import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
 
 export type Activity = {
   id: number;
@@ -17,14 +16,13 @@ export type Activity = {
 };
 
 export function useGetWorkspaceActivityQuery(page: number, limit: number) {
-  const params = useParams({ strict: false });
+  const workspaceId = useGetWorkspaceIdFromParams();
 
   return useQuery({
     queryKey: [queryKeys.workspaceActivity, page],
     queryFn: () => {
-      if (!params.workspaceSlug) throw new Error("Workspace slug is required");
-      const res = parseUniqueSlug(params.workspaceSlug);
-      return apiClient<Activity[]>(`/api/activity/all?page=${page}&limit=${limit}`, { workspaceId: res?.id });
+      if (!workspaceId) throw new Error("Workspace id is required");
+      return apiClient<Activity[]>(`/api/activity/all?page=${page}&limit=${limit}`, { workspaceId });
     },
     staleTime: 0,
     refetchOnMount: "always",
@@ -33,15 +31,14 @@ export function useGetWorkspaceActivityQuery(page: number, limit: number) {
 }
 
 export function useGetSingleUserActivity(userEmail: string, page: number, limit: number) {
-  const params = useParams({ strict: false });
+  const workspaceId = useGetWorkspaceIdFromParams();
 
   return useQuery({
     queryKey: [queryKeys.userActivity, userEmail, page],
     queryFn: () => {
-      if (!params.workspaceSlug) throw new Error("Workspace slug is required");
-      const res = parseUniqueSlug(params.workspaceSlug);
+      if (!workspaceId) throw new Error("Workspace id is required");
       return apiClient<Activity[]>(`/api/activity/user/${userEmail}/all?page=${page}&limit=${limit}`, {
-        workspaceId: res?.id,
+        workspaceId,
       });
     },
     staleTime: 0,

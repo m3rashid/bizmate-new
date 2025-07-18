@@ -1,22 +1,26 @@
-import { parse } from "valibot";
 import { useState } from "react";
 import { PlusIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { createWorkspaceSchema } from "@/types/workspace";
 import { useCreateWorkspaceMutation } from "@/api/workspace";
+import { createWorkspaceSchema, type CreateWorkspaceData } from "@/types/workspace";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogContent } from "@/components/ui/dialog";
 
 function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
   const { mutateAsync: createWorkspace, isPending } = useCreateWorkspaceMutation();
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const form = useForm<CreateWorkspaceData>({
+    resolver: valibotResolver(createWorkspaceSchema),
+    defaultValues: { name: "", color: "#f48a8a", description: "" },
+  });
+
+  async function onSubmit(data: CreateWorkspaceData) {
     try {
-      e.preventDefault();
-      const formData = Object.fromEntries(new FormData(e.target as HTMLFormElement).entries());
-      const data = parse(createWorkspaceSchema, formData);
       await createWorkspace(data);
       props.closeModal();
     } catch (err) {
@@ -25,22 +29,62 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-4">
-        <Input name="name" type="name" placeholder="BizMate Hero" required />
-        <Input name="color" type="color" defaultValue="#f48a8a" required />
-        <Textarea name="description" placeholder="Description" />
-      </div>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="BizMate Hero" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <div className="flex items-center justify-between border-t border-disabledlight p-2">
-        <Button size="sm" type="button" variant="outline" disabled={isPending} onClick={props.closeModal}>
-          Close
-        </Button>
-        <Button size="sm" type="submit" disabled={isPending}>
-          Create workspace
-        </Button>
-      </div>
-    </form>
+          <FormField
+            control={form.control}
+            name="color"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Color</FormLabel>
+                <FormControl>
+                  <Input type="color" defaultValue="#f48a8a" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl>
+                  <Textarea placeholder="Description" className="resize-none" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="flex items-center justify-between border-t border-disabledlight p-2">
+          <Button size="sm" type="button" variant="outline" disabled={isPending} onClick={props.closeModal}>
+            Close
+          </Button>
+          <Button size="sm" type="submit" disabled={isPending}>
+            Create workspace
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
 

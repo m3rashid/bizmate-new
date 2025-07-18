@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { memo, useCallback } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 
 import {
@@ -13,13 +13,13 @@ import {
 import { generateUniqueSlug } from "@/lib/ids";
 import { useGetWorkspacesQuery } from "@/api/workspace";
 
-export function WorkspaceSelector() {
+function WorkspaceSelectorComponent() {
   const navigate = useNavigate();
   const { data: workspaces } = useGetWorkspacesQuery();
   const params = useParams({ strict: false });
 
   const onWorkspaceChange = useCallback((val: string) => {
-    navigate({ to: "/$workspaceSlug", params: { workspaceSlug: val } });
+    navigate({ to: "/$workspaceSlug", params: { workspaceSlug: val }, replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -42,3 +42,5 @@ export function WorkspaceSelector() {
     </Select>
   );
 }
+
+export const WorkspaceSelector = memo(WorkspaceSelectorComponent);

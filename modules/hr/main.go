@@ -25,6 +25,11 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
+		"GET /users/all",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(paginateUsersInCurrentWorkspaceHandler)),
+	)
+
+	router.Handle(
 		"GET /roles/all",
 		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(getAllRolesByWorkspaceId)),
 	)

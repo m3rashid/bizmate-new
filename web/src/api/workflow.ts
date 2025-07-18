@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
 import { type InferOutput, maxLength, minLength, object, pipe, string } from "valibot";
 
 import { apiClient } from "@/api/base";
+import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
 
 export const workflowTriggers = ["manual", "form_submission", "cron"] as const;
 
@@ -18,15 +18,16 @@ export const createWorkflowSchema = object({
 export type CreateWorkflowInput = InferOutput<typeof createWorkflowSchema>;
 
 export function useCreateWorkflow() {
-  const params = useParams({ strict: false });
+  const workspaceId = useGetWorkspaceIdFromParams();
   return useMutation({
     mutationKey: ["workflows"],
     mutationFn: (data: CreateWorkflowInput) => {
+      if (!workspaceId) throw new Error("Workspace id is required");
       return apiClient("/api/workflows/create", {
         body: data,
         method: "POST",
         noJsonParse: true,
-        workspaceId: params.workspaceSlug,
+        workspaceId,
       });
     },
   });

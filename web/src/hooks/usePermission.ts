@@ -1,3 +1,5 @@
+import { useParams } from "@tanstack/react-router";
+
 import {
   PERMISSION_ADMIN,
   type RolePermission,
@@ -5,6 +7,17 @@ import {
   useGetUserPermissions,
   type PermissionObjectType,
 } from "@/api/permissions";
+import { parseUniqueSlug, uniqueIdPrefixes } from "@/lib/ids";
+
+export function useGetWorkspaceIdFromParams() {
+  const params = useParams({ strict: false });
+
+  if (!params.workspaceSlug) return null;
+  const res = parseUniqueSlug(params.workspaceSlug);
+
+  if (res?.type !== uniqueIdPrefixes.workspace[1]) return null;
+  return res.id;
+}
 
 export function checkPermission(permissions: RolePermission[], checkFor: Omit<RolePermission, "user_id">) {
   if (!permissions || permissions.length === 0) return false;
