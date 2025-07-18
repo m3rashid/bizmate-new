@@ -11,6 +11,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkspaceSlugRouteImport } from './routes/$workspaceSlug'
 import { Route as IndexRouteImport } from './routes/index'
@@ -48,6 +49,11 @@ const WorkspaceSlugAdminActivityLogLazyRouteImport = createFileRoute(
   '/$workspaceSlug/admin/activity-log',
 )()
 
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$workspaceSlug': typeof WorkspaceSlugRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/unauthorized': typeof UnauthorizedRoute
   '/$workspaceSlug/admin': typeof WorkspaceSlugAdminRouteWithChildren
   '/auth/failure': typeof AuthFailureLazyRoute
   '/auth/forgot-password': typeof AuthForgotPasswordLazyRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/unauthorized': typeof UnauthorizedRoute
   '/auth/failure': typeof AuthFailureLazyRoute
   '/auth/forgot-password': typeof AuthForgotPasswordLazyRoute
   '/auth/login': typeof AuthLoginLazyRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$workspaceSlug': typeof WorkspaceSlugRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/unauthorized': typeof UnauthorizedRoute
   '/$workspaceSlug/admin': typeof WorkspaceSlugAdminRouteWithChildren
   '/auth/failure': typeof AuthFailureLazyRoute
   '/auth/forgot-password': typeof AuthForgotPasswordLazyRoute
@@ -238,6 +247,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$workspaceSlug'
     | '/auth'
+    | '/unauthorized'
     | '/$workspaceSlug/admin'
     | '/auth/failure'
     | '/auth/forgot-password'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/unauthorized'
     | '/auth/failure'
     | '/auth/forgot-password'
     | '/auth/login'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$workspaceSlug'
     | '/auth'
+    | '/unauthorized'
     | '/$workspaceSlug/admin'
     | '/auth/failure'
     | '/auth/forgot-password'
@@ -300,10 +312,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   WorkspaceSlugRoute: typeof WorkspaceSlugRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  UnauthorizedRoute: typeof UnauthorizedRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unauthorized': {
+      id: '/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof UnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -504,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   WorkspaceSlugRoute: WorkspaceSlugRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  UnauthorizedRoute: UnauthorizedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

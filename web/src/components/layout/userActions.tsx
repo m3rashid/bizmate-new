@@ -23,7 +23,7 @@ function UserActionsComponent() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="cursor-pointer select-none rounded-full">
+        <Button variant="ghost" size="icon" className="cursor-pointer select-none">
           <UserIcon className="size-6 text-gray-500" />
         </Button>
       </PopoverTrigger>

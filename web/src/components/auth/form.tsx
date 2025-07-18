@@ -46,20 +46,13 @@ export function AuthForm(props: Readonly<{ type: Extract<AuthType, "login" | "re
           : await registerUser(res.output.email, res.output.password, (res.output as any).name);
 
       if (success) {
-        if (props.type === "login") {
-          toast.success("Welcome", { description: "You are logged in" });
-        } else {
-          toast.success("You account was created");
-        }
-
+        if (props.type === "login") toast.success("Welcome", { description: "You are logged in" });
+        else toast.success("You account was created");
         navigate({ to: location.search.next ?? "/", replace: true });
       }
     } catch {
-      if (props.type === "login") {
-        toast.error("Could not log you in", { description: "Please try again later" });
-      } else {
-        toast.error("Could not create your account", { description: "Please try again later" });
-      }
+      if (props.type === "login") toast.error("Could not log you in", { description: "Please try again later" });
+      else toast.error("Could not create your account", { description: "Please try again later" });
     } finally {
       setLoading(false);
     }

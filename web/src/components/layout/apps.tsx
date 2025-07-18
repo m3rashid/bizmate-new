@@ -49,7 +49,7 @@ function RenderApp(props: Readonly<{ app: App; closeDrawer: () => void }>) {
                 key={route.link}
                 onClick={props.closeDrawer}
                 params={{ workspaceSlug: params.workspaceSlug }}
-                className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-0.5 hover:bg-primaryLight hover:shadow-md"
+                className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-0.5 hover:bg-primary/20"
               >
                 <route.icon className="h-8 w-8 rounded-md bg-skeletonLight p-1.5 group-hover:bg-primary/50" />
 

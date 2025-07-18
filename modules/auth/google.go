@@ -5,6 +5,7 @@ import (
 	"bizmate/utils"
 	"encoding/json"
 	"net/http"
+	"net/url"
 
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
@@ -26,18 +27,19 @@ func getGoogleOAuthConfig() *oauth2.Config {
 func getGoogleAuthorizeUrl(w http.ResponseWriter, r *http.Request) {
 	googleOauthConfig := getGoogleOAuthConfig()
 
-	authURL := googleOauthConfig.AuthCodeURL("state-token", oauth2.AccessTypeOffline, oauth2.SetAuthURLParam("prompt", "consent"))
-	w.Header().Set("Content-Type", "application/json")
+	state := getStateWithNextQuery(r.URL.Query().Get("next"))
 
+	authURL := googleOauthConfig.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.SetAuthURLParam("prompt", "consent"))
 	http.Redirect(w, r, authURL, http.StatusTemporaryRedirect)
 }
 
 func googleOauthCallback(w http.ResponseWriter, r *http.Request) {
 	baseUri := utils.Env.ClientUrl + "/auth"
-
 	state := r.URL.Query().Get("state")
-	if state != "state-token" {
-		http.Redirect(w, r, baseUri+"/failure?error=no_state", http.StatusBadRequest)
+
+	next, err := getNextFromState(state)
+	if err != nil {
+		http.Redirect(w, r, baseUri+"/failure?error=no_state", http.StatusTemporaryRedirect)
 		return
 	}
 
@@ -79,5 +81,10 @@ func googleOauthCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, baseUri+"/success?token="+jwtToken, http.StatusTemporaryRedirect)
+	successUrl := baseUri + "/success?token=" + jwtToken
+	if next != "" {
+		successUrl += "&next=" + url.QueryEscape(next)
+	}
+
+	http.Redirect(w, r, successUrl, http.StatusTemporaryRedirect)
 }

@@ -1,6 +1,6 @@
 import Sqids from "sqids";
 
-const uniqueIdPrefixes = {
+export const uniqueIdPrefixes = {
   user: ["u", 1],
   workspace: ["ws", 2],
   role: ["r", 3],

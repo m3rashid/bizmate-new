@@ -54,6 +54,17 @@ export function useRevokeWorkspaceInviteMutation() {
   });
 }
 
+export function checkIfUserExistsInWorkspace(workspaceId: number) {
+  return apiClient<Response>("/api/auth/check-user-workspace", { noJsonParse: true, workspaceId });
+}
+
+export function useCheckIfUserExistsInWorkspaceMutation() {
+  return useMutation({
+    mutationKey: ["check-user-workspace"],
+    mutationFn: (data: { workspaceId: number }) => checkIfUserExistsInWorkspace(data.workspaceId),
+  });
+}
+
 export const updateWorkspaceSettingsSchema = object({
   name: string("Name is required"),
   color: pipe(

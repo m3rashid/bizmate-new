@@ -7,6 +7,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"net/url"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -107,6 +109,37 @@ type NewUserBody struct {
 	provider      repository.AuthProvider
 	avatarUrl     string
 	oauthUsername string
+}
+
+func getStateWithNextQuery(next string) string {
+	state := "state-token"
+	if next != "" {
+		state = state + "|next=" + url.QueryEscape(next)
+	}
+
+	return state
+}
+
+func getNextFromState(state string) (string, error) {
+	stateParts := strings.Split(state, "|")
+	if len(stateParts) == 0 || stateParts[0] != "state-token" {
+		return "", errors.New("no_state")
+	}
+
+	var next string
+	for _, part := range stateParts[1:] {
+		if after, ok := strings.CutPrefix(part, "next="); ok {
+			nextEncoded := after
+			var err error
+			next, err = url.QueryUnescape(nextEncoded)
+			if err != nil {
+				next = "" // If decoding fails, ignore the next parameter
+			}
+			break
+		}
+	}
+
+	return next, nil
 }
 
 func createUserAfterOauth(ctx context.Context, userBody NewUserBody) (string, error) {

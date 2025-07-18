@@ -1,7 +1,8 @@
 import { toast } from "sonner";
 import { useCallback, useEffect } from "react";
-import { useAuthStore } from "@/hooks/useAuth";
 import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
+
+import { useAuthStore } from "@/hooks/useAuth";
 
 export const Route = createLazyFileRoute("/auth/success")({
   component: RouteComponent,
@@ -13,14 +14,17 @@ function RouteComponent() {
 
   const checkSuccess = useCallback(async () => {
     try {
-      const token = new URLSearchParams(window.location.search).get("token");
+      const searchParams = new URLSearchParams(window.location.search);
+      const token = searchParams.get("token");
       if (!token) throw new Error("Token not found");
+
+      const next = searchParams.get("next");
 
       const success = await getUserAfterOauthSuccess(token);
       if (!success) throw new Error("User could not be found");
-
       toast.success("Welcome", { description: "You are logged in" });
-      navigate({ to: "/", replace: true }); // handle next param
+
+      navigate({ to: next ?? "/", replace: true });
     } catch (err) {
       console.error(err);
       toast.error("Could not log you in", { description: "Please try again later" });

@@ -15,7 +15,7 @@ export const Route = createRootRoute({
 function RootRoute() {
   return (
     <>
-      <Suspense fallback={<header className="h-12 bg-gray-100" />}>
+      <Suspense fallback={<header className="h-12 bg-background" />}>
         <Header />
       </Suspense>
 

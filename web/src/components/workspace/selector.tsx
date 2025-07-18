@@ -25,7 +25,7 @@ export function WorkspaceSelector() {
 
   return (
     <Select value={params.workspaceSlug} onValueChange={onWorkspaceChange}>
-      <SelectTrigger className="min-w-40 w-full">
+      <SelectTrigger className="min-w-40 w-full" size="sm">
         <SelectValue placeholder="Choose a Workspace" />
       </SelectTrigger>
 
