@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { InfoIcon } from "lucide-react";
 import { type ColumnDef } from "@tanstack/react-table";
 
-import { DataTable } from "@/components/ui/dataTable";
+import { PaginatedDataTable } from "@/components/ui/paginatedDataTable";
 import { useGetWorkspaceActivityQuery, type Activity } from "@/api/activity";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -51,7 +51,12 @@ const activityLogColumns: ColumnDef<Activity>[] = [
 ];
 
 export function ActivityLogTable() {
-  const { data: activityLogs } = useGetWorkspaceActivityQuery(1, 10);
-
-  return <DataTable columns={activityLogColumns} data={activityLogs ?? []} />;
+  return (
+    <PaginatedDataTable
+      apiQuery={useGetWorkspaceActivityQuery}
+      columns={activityLogColumns}
+      title="Activity Log"
+      description="View all activity logs for the workspace"
+    />
+  );
 }

@@ -1,11 +1,4 @@
-import {
-  Activity,
-  CogIcon,
-  FileText,
-  UsersIcon,
-  ShieldCheckIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { Activity, CogIcon, FileText, UsersIcon, ShieldCheckIcon, type LucideIcon, MailIcon } from "lucide-react";
 import type { FileRouteTypes } from "@/routeTree.gen";
 import type { PermissionObjectType } from "@/api/permissions";
 
@@ -58,6 +51,14 @@ export const apps: App[] = [
         icon: ShieldCheckIcon,
         description: "Manage roles and permissions",
         link: "/$workspaceSlug/hr/roles",
+      },
+      {
+        name: "Invites",
+        objectType: "workspace_invite",
+        hideInSidebar: false,
+        icon: MailIcon,
+        description: "Manage workspace invites",
+        link: "/$workspaceSlug/hr/invites",
       },
     ],
   },

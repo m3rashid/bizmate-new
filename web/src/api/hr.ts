@@ -4,25 +4,30 @@ import { apiClient } from "@/api/base";
 import type { Role, User } from "@/types/user";
 import type { PaginationResponse } from "@/lib/types";
 import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
+import { queryKeys } from "./client";
 
-export function useGetAllUsersQuery() {
+export function useGetAllUsersQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();
   return useQuery({
-    queryKey: ["users"],
+    queryKey: [queryKeys.users],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
-      return apiClient<PaginationResponse<User>>("/api/hr/users/all", { workspaceId });
+      return apiClient<PaginationResponse<User>>(`/api/hr/users/all?page=${props.page}&limit=${props.limit}`, {
+        workspaceId,
+      });
     },
   });
 }
 
-export function useGetAllRolesQuery() {
+export function useGetAllRolesQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();
   return useQuery({
-    queryKey: ["roles"],
+    queryKey: [queryKeys.roles],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
-      return apiClient<PaginationResponse<Role>>("/api/hr/roles/all", { workspaceId });
+      return apiClient<PaginationResponse<Role>>(`/api/hr/roles/all?page=${props.page}&limit=${props.limit}`, {
+        workspaceId,
+      });
     },
   });
 }

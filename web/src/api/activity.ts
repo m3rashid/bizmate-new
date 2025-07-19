@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/api/base";
 import { queryKeys } from "@/api/client";
+import type { PaginationResponse } from "@/lib/types";
 import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
 
 export type Activity = {
@@ -15,14 +16,16 @@ export type Activity = {
   data: Record<string, any>;
 };
 
-export function useGetWorkspaceActivityQuery(page: number, limit: number) {
+export function useGetWorkspaceActivityQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();
 
   return useQuery({
-    queryKey: [queryKeys.workspaceActivity, page],
+    queryKey: [queryKeys.workspaceActivity, props.page],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
-      return apiClient<Activity[]>(`/api/activity/all?page=${page}&limit=${limit}`, { workspaceId });
+      return apiClient<PaginationResponse<Activity>>(`/api/activity/all?page=${props.page}&limit=${props.limit}`, {
+        workspaceId,
+      });
     },
     staleTime: 0,
     refetchOnMount: "always",
