@@ -4,6 +4,7 @@ import (
 	"bizmate/middlewares"
 	"bizmate/modules/activity"
 	"bizmate/modules/auth"
+	"bizmate/modules/drive"
 	"bizmate/modules/feedback"
 	"bizmate/modules/forms"
 	"bizmate/modules/hr"
@@ -34,6 +35,7 @@ func main() {
 	apiRouter.Handle("/api/workflows/", http.StripPrefix("/api/workflows", workflows.SetupRoute()))
 	apiRouter.Handle("/api/feedback/", http.StripPrefix("/api/feedback", feedback.SetupRoute()))
 	apiRouter.Handle("/api/activity/", http.StripPrefix("/api/activity", activity.SetupRoute()))
+	apiRouter.Handle("/api/drive/", http.StripPrefix("/api/drive", drive.SetupRoute()))
 
 	PORT := "0.0.0.0:" + utils.Env.Port
 	server := http.Server{

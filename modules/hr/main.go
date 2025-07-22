@@ -43,7 +43,8 @@ func SetupRoute() *http.ServeMux {
 		"POST /roles/create",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
-				repository.RoleObjectType, repository.PermissionLevelCreate,
+				repository.RoleObjectType,
+				repository.PermissionLevelCreate,
 				http.HandlerFunc(createRole),
 			),
 		),

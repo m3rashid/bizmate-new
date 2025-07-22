@@ -17,6 +17,20 @@ type BarePermission struct {
 	Level       PermissionLevel `json:"level"`
 }
 
+type DriveNode struct {
+	ID          int32              `json:"id"`
+	Name        string             `json:"name"`
+	Size        *int32             `json:"size"`
+	UrlPath     *string            `json:"url_path"`
+	Type        string             `json:"type"`
+	FileType    *string            `json:"file_type"`
+	Deleted     *bool              `json:"deleted"`
+	ParentID    *int32             `json:"parent_id"`
+	CreatedBy   int32              `json:"created_by"`
+	WorkspaceID int32              `json:"workspace_id"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type EmailVerification struct {
 	ID                int32              `json:"id"`
 	Email             string             `json:"email"`
@@ -101,11 +115,6 @@ type User struct {
 	CreatedAt     pgtype.Timestamptz `json:"created_at"`
 }
 
-type UserConfig struct {
-	UserID int32  `json:"user_id"`
-	Config []byte `json:"config"`
-}
-
 type UsersWorkspacesRelation struct {
 	UserID      int32 `json:"user_id"`
 	WorkspaceID int32 `json:"workspace_id"`
@@ -137,11 +146,6 @@ type Workspace struct {
 	Deleted     *bool              `json:"deleted"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	CreatedByID int32              `json:"created_by_id"`
-}
-
-type WorkspaceConfig struct {
-	WorkspaceID int32  `json:"workspace_id"`
-	Config      []byte `json:"config"`
 }
 
 type WorkspaceInvite struct {

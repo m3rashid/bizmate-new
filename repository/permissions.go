@@ -24,6 +24,7 @@ const (
 	ActivityObjectType        ObjectType = "activity"
 	FormSubmissionObjectType  ObjectType = "form_submission"
 	WorkflowObjectType        ObjectType = "workflow"
+	DriveNodeObjectType       ObjectType = "drive_node"
 )
 
 type SingleRolePermission struct {

@@ -11,11 +11,6 @@ CREATE TABLE IF NOT EXISTS workspaces (
   created_by_id INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS workspace_config (
-	workspace_id INTEGER PRIMARY KEY,
-	config JSONB NOT NULL -- validate this JSON
-);
-
 CREATE TABLE IF NOT EXISTS users_workspaces_relation (
   user_id INTEGER NOT NULL,
   workspace_id INTEGER NOT NULL,
@@ -41,7 +36,6 @@ ALTER TABLE ONLY workspaces ADD CONSTRAINT fk_workspaces_created_by_user FOREIGN
 -- +goose Down
 -- +goose StatementBegin
 DROP TABLE IF EXISTS workspaces CASCADE;
-DROP TABLE IF EXISTS workspace_config CASCADE;
 DROP TABLE IF EXISTS workspace_invites CASCADE;
 DROP TABLE IF EXISTS users_workspaces_relation CASCADE;
 -- +goose StatementEnd
