@@ -52,6 +52,11 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
+		"POST /update-workspace",
+		middlewares.AuthAndWorkspaceMiddleware(http.HandlerFunc(updateWorkspaceHandler)),
+	)
+
+	router.Handle(
 		"DELETE /delete-workspace",
 		middlewares.AuthMiddleware(http.HandlerFunc(deleteWorkspaceHandler)),
 	)

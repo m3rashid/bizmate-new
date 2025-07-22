@@ -5,16 +5,20 @@ import {
   number,
   nonEmpty,
   optional,
-  hexColor,
   minValue,
+  picklist,
+  maxValue,
   maxLength,
   minLength,
   type InferOutput,
 } from "valibot";
 
+import { themeConfigs } from "@/lib/themes";
+
 export const createWorkspaceSchema = object({
-  color: pipe(string(), nonEmpty(), hexColor()),
-  name: pipe(string(), nonEmpty(), minLength(3), maxLength(15)),
+  color_theme: pipe(string(), nonEmpty("Color theme is required"), picklist(themeConfigs.map((theme) => theme.id))),
+  color_mode: pipe(number(), minValue(0), maxValue(2)),
+  name: pipe(string(), nonEmpty("Name is required"), minLength(3), maxLength(15)),
   description: optional(pipe(string(), maxLength(255))),
 });
 export type CreateWorkspaceData = InferOutput<typeof createWorkspaceSchema>;

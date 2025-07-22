@@ -5,6 +5,7 @@ import (
 	"bizmate/repository"
 	"bizmate/utils"
 	"context"
+	"fmt"
 	"net/http"
 )
 
@@ -28,6 +29,7 @@ func AuthMiddleware(next http.Handler, configs ...AuthConfig) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		claims, err := utils.GetClaimsFromRequest(r)
 		if err != nil {
+			fmt.Println("AuthMiddleware 1", err)
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}

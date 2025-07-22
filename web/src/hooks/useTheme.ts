@@ -46,90 +46,66 @@ const applyThemeToDocument = (theme: ThemeConfig, resolvedMode: ResolvedColorMod
   else root.classList.remove(colorModes.dark);
 };
 
-export const useThemeStore = create<ThemeStore>()(
-  persist(
-    (set, get) => ({
-      theme: themeConfigs[0],
-      colorMode: colorModes.system,
-      resolvedMode: getSystemColorMode(),
-      availableThemes: themeConfigs,
+export const useThemeStore = create<ThemeStore>()((set, get) => ({
+  theme: themeConfigs[0],
+  colorMode: colorModes.system,
+  resolvedMode: getSystemColorMode(),
+  availableThemes: themeConfigs,
 
-      setTheme: (themeId: string) => {
-        const newTheme = getThemeById(themeId);
-        if (newTheme) {
-          set((state) => {
-            const newState = { ...state, theme: newTheme };
-            applyThemeToDocument(newTheme, state.resolvedMode);
-            return newState;
+  setTheme: (themeId: string) => {
+    const newTheme = getThemeById(themeId);
+    if (newTheme) {
+      set((state) => {
+        const newState = { ...state, theme: newTheme };
+        applyThemeToDocument(newTheme, state.resolvedMode);
+        return newState;
+      });
+    }
+  },
+
+  setColorMode: (mode: ColorMode) => {
+    set((state) => {
+      const systemMode = getSystemColorMode();
+      const newResolvedMode = mode === colorModes.system ? systemMode : mode;
+      applyThemeToDocument(state.theme, newResolvedMode);
+
+      return {
+        ...state,
+        colorMode: mode,
+        resolvedMode: newResolvedMode,
+      };
+    });
+  },
+
+  toggleColorMode: () => {
+    const { colorMode, setColorMode } = get();
+    if (colorMode === colorModes.system) setColorMode(colorModes.light);
+    else if (colorMode === colorModes.light) setColorMode(colorModes.dark);
+    else setColorMode(colorModes.system);
+  },
+
+  initializeTheme: () => {
+    const state = get();
+
+    if (typeof window !== "undefined") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      const handleChange = (event: MediaQueryListEvent) => {
+        if (state.colorMode === colorModes.system) {
+          const newResolvedMode = event.matches ? colorModes.dark : colorModes.light;
+          set((currentState) => {
+            applyThemeToDocument(currentState.theme, newResolvedMode);
+            return { ...currentState, resolvedMode: newResolvedMode };
           });
         }
-      },
+      };
 
-      setColorMode: (mode: ColorMode) => {
-        set((state) => {
-          const systemMode = getSystemColorMode();
-          const newResolvedMode = mode === colorModes.system ? systemMode : mode;
-          applyThemeToDocument(state.theme, newResolvedMode);
+      mediaQuery.addEventListener("change", handleChange);
+    }
 
-          return {
-            ...state,
-            colorMode: mode,
-            resolvedMode: newResolvedMode,
-          };
-        });
-      },
-
-      toggleColorMode: () => {
-        const { colorMode, setColorMode } = get();
-        if (colorMode === colorModes.system) setColorMode(colorModes.light);
-        else if (colorMode === colorModes.light) setColorMode(colorModes.dark);
-        else setColorMode(colorModes.system);
-      },
-
-      initializeTheme: () => {
-        const state = get();
-
-        if (typeof window !== "undefined") {
-          const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-          const handleChange = (event: MediaQueryListEvent) => {
-            if (state.colorMode === colorModes.system) {
-              const newResolvedMode = event.matches ? colorModes.dark : colorModes.light;
-              set((currentState) => {
-                applyThemeToDocument(currentState.theme, newResolvedMode);
-                return { ...currentState, resolvedMode: newResolvedMode };
-              });
-            }
-          };
-
-          mediaQuery.addEventListener("change", handleChange);
-        }
-
-        applyThemeToDocument(state.theme, state.resolvedMode);
-      },
-    }),
-    {
-      name: "theme-storage",
-      partialize: (state) => ({
-        theme: { id: state.theme.id, name: state.theme.name },
-        colorMode: state.colorMode,
-      }),
-      onRehydrateStorage: () => (state) => {
-        if (state) {
-          const fullTheme = getThemeById(state.theme.id) || themeConfigs[0];
-          const systemMode = getSystemColorMode();
-          const resolvedMode = state.colorMode === colorModes.system ? systemMode : state.colorMode;
-
-          state.theme = fullTheme;
-          state.resolvedMode = resolvedMode;
-          state.availableThemes = themeConfigs;
-
-          applyThemeToDocument(fullTheme, resolvedMode);
-        }
-      },
-    },
-  ),
-);
+    applyThemeToDocument(state.theme, state.resolvedMode);
+  },
+}));
 
 export function useTheme() {
   const store = useThemeStore();

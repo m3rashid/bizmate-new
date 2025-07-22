@@ -1,9 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 
+import { oklchToHex } from "@/lib/helpers";
+import { useTheme } from "@/hooks/useTheme";
 import { generateUniqueSlug } from "@/lib/ids";
 import type { Workspace } from "@/types/workspace";
 import { useGetWorkspacesQuery } from "@/api/workspace";
 import { PingLoader } from "@/components/layout/loaders";
+import { numberToColorMode } from "@/components/workspace/themeSelector";
 
 function WorkspaceCardBg(props: Readonly<{ color: string }>) {
   if (!props.color?.startsWith("#")) return null;
@@ -21,16 +24,30 @@ function WorkspaceCardBg(props: Readonly<{ color: string }>) {
 }
 
 function WorkspaceCard(props: Readonly<{ workspace: Workspace }>) {
+  const navigate = useNavigate();
+  const { availableThemes, setTheme, setColorMode } = useTheme();
+
+  function onWorkspaceClick() {
+    console.log({ theme: props.workspace.color_theme, colorMode: numberToColorMode[props.workspace.color_mode] });
+    setTheme(props.workspace.color_theme);
+    setColorMode(numberToColorMode[props.workspace.color_mode]);
+    navigate({
+      replace: true,
+      to: "/$workspaceSlug",
+      params: { workspaceSlug: generateUniqueSlug("workspace", props.workspace.id) },
+    });
+  }
+
+  const theme = availableThemes.find((theme) => theme.id === props.workspace.color_theme);
+  if (!theme) return null;
   return (
-    <Link
-      replace
-      to="/$workspaceSlug"
-      params={{ workspaceSlug: generateUniqueSlug("workspace", props.workspace.id) }}
+    <button
+      onClick={onWorkspaceClick}
       className="relative flex h-52 w-52 cursor-pointer select-none items-center justify-center overflow-hidden rounded-lg bg-background p-2.5 shadow-lg ring-2 ring-transparent hover:ring-primary"
     >
-      <WorkspaceCardBg color={props.workspace.color} />
+      <WorkspaceCardBg color={oklchToHex(theme.light.primary)} />
       <h3 className="z-50 text-center font-semibold text-primary">{props.workspace.name}</h3>
-    </Link>
+    </button>
   );
 }
 

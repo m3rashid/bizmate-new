@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 
-import { PERMISSION_READ } from "@/api/permissions";
+import { permissions } from "@/api/permissions";
 import { usePermission } from "@/hooks/usePermission";
 import { Unauthorized } from "@/components/layout/notFound";
 import { ActivityLogTable } from "@/components/admin/activityLog";
@@ -12,6 +12,6 @@ export const Route = createLazyFileRoute("/$workspaceSlug/admin/activity-log")({
 function RouteComponent() {
   const { hasPermission } = usePermission();
 
-  if (!hasPermission("activity", PERMISSION_READ)) return <Unauthorized />;
+  if (!hasPermission("activity", permissions.PERMISSION_READ)) return <Unauthorized />;
   return <ActivityLogTable />;
 }

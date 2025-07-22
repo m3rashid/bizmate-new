@@ -11,6 +11,7 @@ import (
 	"bizmate/utils"
 	"log"
 	"net/http"
+	"os"
 )
 
 func init() {
@@ -18,6 +19,12 @@ func init() {
 }
 
 func main() {
+	err := utils.PingDatabaseToCheck()
+	if err != nil {
+		log.Fatalf("Error pinging database: %v", err)
+		os.Exit(1)
+	}
+
 	utils.InitLogsLocalPubSub()
 
 	apiRouter := http.NewServeMux()

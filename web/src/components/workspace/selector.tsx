@@ -10,16 +10,28 @@ import {
   SelectTrigger,
   SelectContent,
 } from "@/components/ui/select";
+import { useTheme } from "@/hooks/useTheme";
 import { generateUniqueSlug } from "@/lib/ids";
 import { useGetWorkspacesQuery } from "@/api/workspace";
+import { numberToColorMode } from "@/components/workspace/themeSelector";
 
 function WorkspaceSelectorComponent() {
   const navigate = useNavigate();
-  const { data: workspaces } = useGetWorkspacesQuery();
   const params = useParams({ strict: false });
+  const { setTheme, setColorMode } = useTheme();
+  const { data: workspaces } = useGetWorkspacesQuery();
 
-  const onWorkspaceChange = useCallback((val: string) => {
-    navigate({ to: "/$workspaceSlug", params: { workspaceSlug: val }, replace: true });
+  const onWorkspaceChange = useCallback((workspaceSlug: string) => {
+    const workspace = workspaces?.find((w) => generateUniqueSlug("workspace", w.id) === workspaceSlug);
+    if (!workspace) return;
+
+    setTheme(workspace.color_theme);
+    setColorMode(numberToColorMode[workspace.color_mode]);
+    navigate({
+      replace: true,
+      to: "/$workspaceSlug",
+      params: { workspaceSlug: generateUniqueSlug("workspace", workspace.id) },
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

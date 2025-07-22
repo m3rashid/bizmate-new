@@ -29,6 +29,23 @@ export function useCreateWorkspaceMutation() {
   });
 }
 
+export function useUpdateWorkspaceMutation() {
+  return useMutation({
+    mutationKey: [queryKeys.workspaces],
+    mutationFn: (data: CreateWorkspaceData & { workspaceId: number }) => {
+      return apiClient("/api/auth/update-workspace", {
+        method: "POST",
+        body: data,
+        noJsonParse: true,
+        workspaceId: data.workspaceId,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [queryKeys.workspaces] });
+    },
+  });
+}
+
 export function useGetWorkspaceInvitesQuery() {
   return useQuery({
     queryKey: [queryKeys.workspaceInvites],

@@ -1,12 +1,13 @@
 import { useParams } from "@tanstack/react-router";
 
 import {
-  PERMISSION_ADMIN,
-  type RolePermission,
+  permissions,
   type PermissionLevel,
   useGetUserPermissions,
   type PermissionObjectType,
+  type UserPermissions,
 } from "@/api/permissions";
+import type { RolePermission } from "@/types/permission";
 import { parseUniqueSlug, uniqueIdPrefixes } from "@/lib/ids";
 
 export function useGetWorkspaceIdFromParams() {
@@ -19,13 +20,21 @@ export function useGetWorkspaceIdFromParams() {
   return res.id;
 }
 
-export function checkPermission(permissions: RolePermission[], checkFor: Omit<RolePermission, "user_id">) {
-  if (!permissions || permissions.length === 0) return false;
-  for (const permission of permissions) {
-    if (permission.object_type === "workspace" && permission.level === PERMISSION_ADMIN) return true;
-    if (permission.object_type === checkFor.object_type && (permission.level & checkFor.level) === 0) return true;
-    return false;
+export function checkPermission(allPermissions: UserPermissions, checkFor: Omit<RolePermission, "user_id">) {
+  if (Object.keys(allPermissions).length === 0) return false;
+
+  const isAdmin = allPermissions.workspace?.some((perm) => perm.level === permissions.PERMISSION_ADMIN);
+  if (isAdmin) return true;
+
+  const requiredObjectType = allPermissions[checkFor.object_type];
+  if (!requiredObjectType || requiredObjectType.length === 0) return false;
+
+  if (checkFor.object_id) {
+    const requiredObject = requiredObjectType.find((perm) => perm.object_id === checkFor.object_id);
+    if (requiredObject) return requiredObject.level >= checkFor.level;
   }
+
+  return requiredObjectType.some((perm) => perm.level >= checkFor.level);
 }
 
 export function usePermission() {

@@ -5,8 +5,8 @@ import {
   useRevokeWorkspaceInviteMutation,
   useAcceptOrRejectWorkspaceInviteMutation,
 } from "@/api/workspace";
+import { permissions } from "@/api/permissions";
 import { usePermission } from "@/hooks/usePermission";
-import { PERMISSION_DELETE } from "@/api/permissions";
 import { PingLoader } from "@/components/layout/loaders";
 import type { WorkspaceInvite } from "@/types/workspace";
 
@@ -34,7 +34,7 @@ function WorkspaceInviteItem(props: Readonly<{ invite: WorkspaceInvite }>) {
           Reject
         </button>
 
-        {hasPermission("workspace_invite", PERMISSION_DELETE) ? (
+        {hasPermission("workspace_invite", permissions.PERMISSION_DELETE) ? (
           <button
             disabled={revokeInvitePending}
             onClick={() => revokeInvite({ email: props.invite.email })}

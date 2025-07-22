@@ -10,7 +10,7 @@ import {
   DrawerContent,
   DrawerDescription,
 } from "@/components/ui/drawer";
-import { PERMISSION_READ } from "@/api/permissions";
+import { permissions } from "@/api/permissions";
 import { usePermission } from "@/hooks/usePermission";
 import { apps, type App } from "@/components/layout/appList";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -20,7 +20,7 @@ function RenderApp(props: Readonly<{ app: App; closeDrawer: () => void }>) {
   const params = useParams({ strict: false });
 
   const overallPermitted = props.app.routes.some(
-    (route) => !route.objectType || (route.objectType && hasPermission(route.objectType, PERMISSION_READ)),
+    (route) => !route.objectType || (route.objectType && hasPermission(route.objectType, permissions.PERMISSION_READ)),
   );
 
   if (!overallPermitted || !params.workspaceSlug) return null;
@@ -41,7 +41,7 @@ function RenderApp(props: Readonly<{ app: App; closeDrawer: () => void }>) {
         {props.app.routes.map((route) => {
           if (
             !route.hideInSidebar &&
-            (!route.objectType || (route.objectType && hasPermission(route.objectType, PERMISSION_READ)))
+            (!route.objectType || (route.objectType && hasPermission(route.objectType, permissions.PERMISSION_READ)))
           ) {
             return (
               <Link

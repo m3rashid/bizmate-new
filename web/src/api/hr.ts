@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/api/base";
+import { queryKeys } from "@/api/client";
 import type { Role, User } from "@/types/user";
 import type { PaginationResponse } from "@/lib/types";
 import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
-import { queryKeys } from "./client";
 
 export function useGetAllUsersQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();

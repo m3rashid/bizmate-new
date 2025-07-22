@@ -51,20 +51,33 @@ func CheckPermissionMiddleware(
 			return
 		}
 
-		permitted := false
-		for _, permission := range permissions {
-			if permission.ObjectType == repository.WorkspaceObjectType && permission.Level == repository.PermissionLevelAdmin {
-				permitted = true
-				break
-			}
-
-			// TODO: handle check for specific object id
-
-			if ObjectType == permission.ObjectType && permission.Level&PermissionLevel == 0 {
-				permitted = true
-				break
+		isAdmin := false
+		if objectPermissions, ok := permissions[repository.WorkspaceObjectType]; ok {
+			for _, permission := range objectPermissions {
+				if permission.Level == repository.PermissionLevelAdmin {
+					isAdmin = true
+					break
+				}
 			}
 		}
+
+		if isAdmin {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		permitted := false
+
+		if objectPermissions, ok := permissions[ObjectType]; ok {
+			for _, permission := range objectPermissions {
+				if permission.Level&PermissionLevel == 0 {
+					permitted = true
+					break
+				}
+			}
+		}
+
+		// 	// TODO: handle check for specific object id
 
 		if !permitted {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)

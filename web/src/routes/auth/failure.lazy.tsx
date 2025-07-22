@@ -21,6 +21,7 @@ function RouteComponent() {
   useEffect(() => {
     const error = new URLSearchParams(window.location.search).get("error");
     if (error) {
+      console.log("error", error);
       const message = errorMap[error] ?? "Internal server error";
       toast.error(message);
     }
@@ -28,7 +29,7 @@ function RouteComponent() {
 
   return (
     <div className="flex items-center justify-center h-screen">
-      <Button onClick={() => navigate({ to: "/" })}>Go Home</Button>
+      <Button onClick={() => navigate({ to: "/auth/login" })}>Go Home</Button>
     </div>
   );
 }

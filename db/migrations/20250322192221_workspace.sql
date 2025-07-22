@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS workspaces (
   id SERIAL PRIMARY KEY,
   name VARCHAR(50) NOT NULL,
 	description VARCHAR(500),
-	color VARCHAR(15) NOT NULL, 
+	color_theme VARCHAR(50) NOT NULL,
+	color_mode INTEGER DEFAULT 0, -- 0:System, 1:Light, 2:Dark
   deleted BOOLEAN DEFAULT false,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   created_by_id INTEGER NOT NULL

@@ -3,13 +3,13 @@ package repository
 type PermissionLevel int32
 
 const (
-	PermissionLevelNone   PermissionLevel = 1
-	PermissionLevelRead   PermissionLevel = 2
-	PermissionLevelCreate PermissionLevel = 4
-	PermissionLevelUpdate PermissionLevel = 8
-	PermissionLevelDelete PermissionLevel = 16
-	PermissionLevelExport PermissionLevel = 32
-	PermissionLevelAdmin  PermissionLevel = 64
+	PermissionLevelNone PermissionLevel = 1 << iota
+	PermissionLevelRead
+	PermissionLevelCreate
+	PermissionLevelUpdate
+	PermissionLevelDelete
+	PermissionLevelExport
+	PermissionLevelAdmin
 )
 
 type ObjectType string

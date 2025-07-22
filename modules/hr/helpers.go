@@ -44,10 +44,3 @@ type addBarePermissionReqBody struct {
 	UserId     int32                      `json:"user_id" validate:"required"`
 	Level      repository.PermissionLevel `json:"level" validate:"required"`
 }
-
-/* type SingleRolePermission struct {
-	ObjectType ObjectType      `json:"object_type" validate:"required"`
-	ObjectID   int32       `json:"object_id"`
-	UserID     int32       `json:"user_id"`
-	Level      PermissionLevel `json:"level" validate:"required"`
-} */

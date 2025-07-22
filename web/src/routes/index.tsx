@@ -1,12 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import type { RouterRootContext } from "@/router";
 import { WorkspaceList } from "@/components/workspace/list";
-import { CreateWorkspace } from "@/components/workspace/create";
+import { CreateUpdateWorkspace } from "@/components/workspace/create";
 import { WorkspaceInvites } from "@/components/workspace/invites";
 import { PageContainer } from "@/components/layout/pageContainer";
 
 export const Route = createFileRoute("/")({
   component: RouteComponent,
+  beforeLoad: (ctx) => {
+    const context = ctx.context as RouterRootContext;
+    if (!context.isAuthenticated) throw redirect({ to: "/auth/login", search: { next: "/" } });
+  },
 });
 
 function RouteComponent() {
@@ -16,7 +21,7 @@ function RouteComponent() {
       <div className="flex flex-col justify-between gap-8 md:flex-row">
         <div className="flex flex-wrap items-center gap-4">
           <WorkspaceList />
-          <CreateWorkspace />
+          <CreateUpdateWorkspace />
         </div>
 
         <WorkspaceInvites />

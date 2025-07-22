@@ -44,7 +44,8 @@ type updateUserToWorkspaceBody struct {
 
 type createWorkspaceBody struct {
 	Name        string `json:"name" validate:"required,min=3,max=15"`
-	Color       string `json:"color" validate:"required"`
+	ColorTheme  string `json:"color_theme" validate:"required"`
+	ColorMode   int32  `json:"color_mode" validate:"required"`
 	Description string `json:"description"`
 }
 
@@ -78,7 +79,8 @@ type acceptOrRejectWorkspaceInviteReq struct {
 
 type updateWorkspaceSettingsBody struct {
 	Name        string `json:"name" validate:"required,min=3,max=15"`
-	Color       string `json:"color" validate:"required"`
+	ColorTheme  string `json:"color_theme" validate:"required"`
+	ColorMode   int32  `json:"color_mode" validate:"required"`
 	Description string `json:"description"`
 }
 

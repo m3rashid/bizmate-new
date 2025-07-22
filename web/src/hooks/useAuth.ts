@@ -35,6 +35,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
       const res = await apiClient<User>("/api/auth", { requireAuth: true });
       set({ isAuthenticated: true, user: res, isLoading: false });
     } catch {
+      localStorage.removeItem("token");
       set({ isAuthenticated: false, user: null, isLoading: false });
     }
   },

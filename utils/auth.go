@@ -64,11 +64,6 @@ func GetClaimsFromRequest(r *http.Request) (*ResultClaims, error) {
 		return nil, jwt.ErrSignatureInvalid
 	}
 
-	// userClaimType, userId, err := IdsFromSlug(claims.UserId)
-	// if err != nil || userClaimType != repository.SlugTypeUser {
-	// 	return nil, errors.New("invalid user id")
-	// }
-
 	resultClaims := ResultClaims{
 		PartialUser: PartialUser{
 			UserId: claims.UserId,

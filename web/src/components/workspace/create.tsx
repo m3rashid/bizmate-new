@@ -1,28 +1,51 @@
-import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 
+import {
+  Dialog,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogContent,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { useTheme } from "@/hooks/useTheme";
+import {
+  colorModeToNumber,
+  ThemeColorModeSelector,
+  ThemeColorThemeSelector,
+} from "@/components/workspace/themeSelector";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateWorkspaceMutation } from "@/api/workspace";
-import { createWorkspaceSchema, type CreateWorkspaceData } from "@/types/workspace";
+import { useCreateWorkspaceMutation, useUpdateWorkspaceMutation } from "@/api/workspace";
+import { createWorkspaceSchema, type CreateWorkspaceData, type Workspace } from "@/types/workspace";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogContent } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
-function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
-  const { mutateAsync: createWorkspace, isPending } = useCreateWorkspaceMutation();
+function CreateUpdateWorkspaceForm(
+  props: Readonly<{ closeModalOnSuccess: () => void; closeModalOnCancel: () => void; workspace?: Workspace }>,
+) {
+  const { mutateAsync: createWorkspace, isPending: isCreating } = useCreateWorkspaceMutation();
+  const { mutateAsync: updateWorkspace, isPending: isUpdating } = useUpdateWorkspaceMutation();
 
   const form = useForm<CreateWorkspaceData>({
     resolver: valibotResolver(createWorkspaceSchema),
-    defaultValues: { name: "", color: "#f48a8a", description: "" },
+    defaultValues: {
+      name: props.workspace?.name ?? "",
+      color_mode: props.workspace?.color_mode ?? 0,
+      description: props.workspace?.description ?? "",
+      color_theme: props.workspace?.color_theme ?? "default",
+    },
   });
 
   async function onSubmit(data: CreateWorkspaceData) {
     try {
-      await createWorkspace(data);
-      props.closeModal();
+      if (props.workspace) await updateWorkspace({ ...data, workspaceId: props.workspace.id });
+      else await createWorkspace(data);
+      props.closeModalOnSuccess();
     } catch (err) {
       console.error(err);
     }
@@ -48,12 +71,28 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
 
           <FormField
             control={form.control}
-            name="color"
-            render={({ field }) => (
+            name="color_mode"
+            render={() => (
               <FormItem>
-                <FormLabel>Color</FormLabel>
+                <FormLabel>Color Mode</FormLabel>
                 <FormControl>
-                  <Input type="color" defaultValue="#f48a8a" {...field} />
+                  <ThemeColorModeSelector
+                    onChange={(colorMode) => form.setValue("color_mode", colorModeToNumber[colorMode])}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="color_theme"
+            render={() => (
+              <FormItem>
+                <FormLabel>Color Theme</FormLabel>
+                <FormControl>
+                  <ThemeColorThemeSelector onChange={(theme) => form.setValue("color_theme", theme)} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -76,11 +115,17 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
         </div>
 
         <div className="flex items-center justify-between border-t border-disabledlight p-2">
-          <Button size="sm" type="button" variant="outline" disabled={isPending} onClick={props.closeModal}>
+          <Button
+            size="sm"
+            type="button"
+            variant="outline"
+            onClick={props.closeModalOnCancel}
+            disabled={isCreating || isUpdating}
+          >
             Close
           </Button>
-          <Button size="sm" type="submit" disabled={isPending}>
-            Create workspace
+          <Button size="sm" type="submit" disabled={isCreating || isUpdating}>
+            {props.workspace ? "Update workspace" : "Create workspace"}
           </Button>
         </div>
       </form>
@@ -88,24 +133,47 @@ function CreateWorkspaceForm(props: Readonly<{ closeModal: () => void }>) {
   );
 }
 
-export function CreateWorkspace() {
+export function CreateUpdateWorkspace(props: Readonly<{ workspace?: Workspace }>) {
   const [open, setOpen] = useState(false);
+  const { colorMode, theme, setTheme, setColorMode } = useTheme();
+
+  const initialTheme = useRef(theme.id);
+  const initialColorMode = useRef(colorMode);
+
+  function onModalOpenChange(toOpen: boolean) {
+    setOpen(toOpen);
+    // if the user closes the modal without creating a workspace, reset the theme and color mode to the initial values
+    if (!toOpen) {
+      setTheme(initialTheme.current);
+      setColorMode(initialColorMode.current);
+    }
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onModalOpenChange}>
       <DialogTrigger>
-        <div className="group flex flex-col h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-primary/5 p-2.5 shadow-lg ring-2 ring-transparent hover:ring-primary">
-          <PlusIcon className="h-20 w-20" />
-          New workspace
+        <div
+          className={cn(
+            "group flex flex-col h-52 w-52 cursor-pointer select-none items-center justify-center rounded-lg bg-primary/5 p-2.5 shadow-lg ring-2 ring-transparent hover:ring-primary",
+            props.workspace ? "gap-4" : "",
+          )}
+        >
+          {props.workspace ? <PencilIcon className="h-12 w-12" /> : <PlusIcon className="h-20 w-20" />}
+          {props.workspace ? "Update workspace" : "New workspace"}
         </div>
       </DialogTrigger>
 
       <DialogContent className="p-4 md:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Create new workspace</DialogTitle>
+          <DialogTitle>{props.workspace ? "Update workspace" : "Create new workspace"}</DialogTitle>
         </DialogHeader>
+        <DialogDescription />
 
-        <CreateWorkspaceForm closeModal={() => setOpen(false)} />
+        <CreateUpdateWorkspaceForm
+          workspace={props.workspace}
+          closeModalOnSuccess={() => setOpen(false)}
+          closeModalOnCancel={() => onModalOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );

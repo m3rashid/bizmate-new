@@ -7,8 +7,8 @@ import (
 )
 
 func currentUserHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(utils.ContextUserKey).(*utils.ResultClaims)
-	if user == nil {
+	userId, _ := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -20,7 +20,7 @@ func currentUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	queries := repository.New(pgConn)
-	dbUser, err := queries.GetUserById(r.Context(), user.UserId)
+	dbUser, err := queries.GetUserById(r.Context(), userId)
 	if err != nil {
 		http.Error(w, "User not found", http.StatusNotFound)
 		return

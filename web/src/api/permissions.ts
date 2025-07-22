@@ -13,53 +13,55 @@ export const permissionObjectTypes = [
   "activity",
 ] as const;
 
-export const PERMISSION_NONE = 1 << 0;
-export const PERMISSION_READ = 1 << 1;
-export const PERMISSION_CREATE = 1 << 2;
-export const PERMISSION_UPDATE = 1 << 3;
-export const PERMISSION_DELETE = 1 << 4;
-export const PERMISSION_EXPORT = 1 << 5;
-export const PERMISSION_ADMIN = 1 << 6;
+export const permissions = {
+  PERMISSION_NONE: 1 << 0,
+  PERMISSION_READ: 1 << 1,
+  PERMISSION_CREATE: 1 << 2,
+  PERMISSION_UPDATE: 1 << 3,
+  PERMISSION_DELETE: 1 << 4,
+  PERMISSION_EXPORT: 1 << 5,
+  PERMISSION_ADMIN: 1 << 6,
+} as const;
 
 export const permissionLevelNumbers = [
-  PERMISSION_NONE,
-  PERMISSION_READ,
-  PERMISSION_CREATE,
-  PERMISSION_UPDATE,
-  PERMISSION_DELETE,
-  PERMISSION_EXPORT,
-  PERMISSION_ADMIN,
+  permissions.PERMISSION_NONE,
+  permissions.PERMISSION_READ,
+  permissions.PERMISSION_CREATE,
+  permissions.PERMISSION_UPDATE,
+  permissions.PERMISSION_DELETE,
+  permissions.PERMISSION_EXPORT,
+  permissions.PERMISSION_ADMIN,
 ] as const;
 
 export const permissionLevelNumberToStringMap = {
-  [PERMISSION_NONE]: "none",
-  [PERMISSION_READ]: "read",
-  [PERMISSION_CREATE]: "create",
-  [PERMISSION_UPDATE]: "update",
-  [PERMISSION_DELETE]: "delete",
-  [PERMISSION_EXPORT]: "export",
-  [PERMISSION_ADMIN]: "admin",
+  [permissions.PERMISSION_NONE]: "none",
+  [permissions.PERMISSION_READ]: "read",
+  [permissions.PERMISSION_CREATE]: "create",
+  [permissions.PERMISSION_UPDATE]: "update",
+  [permissions.PERMISSION_DELETE]: "delete",
+  [permissions.PERMISSION_EXPORT]: "export",
+  [permissions.PERMISSION_ADMIN]: "admin",
 } as const;
 
 export const permissionLevelStringToNumberMap = {
-  none: PERMISSION_NONE,
-  read: PERMISSION_READ,
-  create: PERMISSION_CREATE,
-  update: PERMISSION_UPDATE,
-  delete: PERMISSION_DELETE,
-  export: PERMISSION_EXPORT,
-  admin: PERMISSION_ADMIN,
+  none: permissions.PERMISSION_NONE,
+  read: permissions.PERMISSION_READ,
+  create: permissions.PERMISSION_CREATE,
+  update: permissions.PERMISSION_UPDATE,
+  delete: permissions.PERMISSION_DELETE,
+  export: permissions.PERMISSION_EXPORT,
+  admin: permissions.PERMISSION_ADMIN,
 } as const;
 
 export type PermissionObjectType = (typeof permissionObjectTypes)[number];
 export type PermissionLevel = (typeof permissionLevelNumbers)[number];
 
-export type RolePermission = {
-  object_type: PermissionObjectType;
-  object_id?: number;
-  user_id?: number;
-  level: PermissionLevel;
+export type UserPermissionObject = {
+  object_id: number;
+  level: number;
 };
+
+export type UserPermissions = Partial<Record<PermissionObjectType, UserPermissionObject[]>>;
 
 export function useGetUserPermissions() {
   const workspaceId = useGetWorkspaceIdFromParams();
@@ -67,7 +69,7 @@ export function useGetUserPermissions() {
     queryKey: ["permissions"],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
-      return apiClient<RolePermission[]>("/api/hr/all", { workspaceId });
+      return apiClient<UserPermissions>("/api/hr/all", { workspaceId });
     },
   });
 }

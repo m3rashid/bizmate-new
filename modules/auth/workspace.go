@@ -68,7 +68,8 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 
 	workspaceId, err := createWorkspace(r.Context(), repository.CreateWorkspaceParams{
 		Name:        body.Name,
-		Color:       body.Color,
+		ColorTheme:  body.ColorTheme,
+		ColorMode:   &body.ColorMode,
 		Description: &body.Description,
 		CreatedByID: userId,
 	})
@@ -77,7 +78,7 @@ func createWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go utils.LogInfo(create_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color": body.Color, "description": body.Description})
+	go utils.LogInfo(create_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color_theme": body.ColorTheme, "color_mode": body.ColorMode, "description": body.Description})
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -109,4 +110,38 @@ func deleteWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// func updateWorkspaceHandler(w http.ResponseWriter, r *http.Request) {}
+func updateWorkspaceHandler(w http.ResponseWriter, r *http.Request) {
+	userEmail := utils.GetUserEmailFromRequest(r)
+	userId, workspaceId := utils.GetUserAndWorkspaceIdsOrZero(r)
+	if userId == 0 || workspaceId == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	body := createWorkspaceBody{}
+	if err := utils.ParseBodyAndValidate(w, r, &body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	queries := repository.New(pgConn)
+	if err := queries.UpdateWorkspaceSettings(r.Context(), repository.UpdateWorkspaceSettingsParams{
+		ID:          workspaceId,
+		Name:        body.Name,
+		ColorTheme:  body.ColorTheme,
+		ColorMode:   &body.ColorMode,
+		Description: &body.Description,
+	}); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	go utils.LogInfo(create_workspace, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color_theme": body.ColorTheme, "color_mode": body.ColorMode, "description": body.Description})
+	w.WriteHeader(http.StatusNoContent)
+}

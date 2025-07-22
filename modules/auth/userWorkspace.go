@@ -139,7 +139,8 @@ func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
 	if err = queries.UpdateWorkspaceSettings(r.Context(), repository.UpdateWorkspaceSettingsParams{
 		ID:          workspaceId,
 		Name:        body.Name,
-		Color:       body.Color,
+		ColorTheme:  body.ColorTheme,
+		ColorMode:   &body.ColorMode,
 		Description: &body.Description,
 	}); err != nil {
 		go utils.LogError(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"error": err.Error()})
@@ -147,7 +148,7 @@ func updateWorkspaceSettingsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go utils.LogInfo(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color": body.Color, "description": body.Description})
+	go utils.LogInfo(update_workspace_settings, userEmail, workspaceId, repository.WorkspaceObjectType, repository.LogData{"workspace_id": workspaceId, "name": body.Name, "color_theme": body.ColorTheme, "color_mode": body.ColorMode, "description": body.Description})
 	w.WriteHeader(http.StatusOK)
 }
 
