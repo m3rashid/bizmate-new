@@ -20,7 +20,6 @@ function UserActionsComponent() {
   const handleLogout = useCallback(() => {
     logout();
     navigate({ to: "/auth/login" });
-    toast.success("Logged out successfully");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

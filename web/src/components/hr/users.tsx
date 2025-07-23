@@ -17,7 +17,7 @@ function renderCard(user: Readonly<User>) {
   );
 }
 
-export function UsersTable() {
+export function UsersList() {
   return (
     <PaginatedCardList
       gridCols="6"

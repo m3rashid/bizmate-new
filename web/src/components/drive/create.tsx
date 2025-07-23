@@ -29,9 +29,9 @@ function CreateDriveForm(props: Readonly<{ closeModal: () => void; parentId?: nu
 
       props.closeModal();
       form.reset();
-      toast.success("Folder created");
     } catch (err: any) {
       console.error(err);
+      toast.error("Failed to create folder");
     }
   }
 

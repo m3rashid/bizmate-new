@@ -30,13 +30,8 @@ function RenderCard(node: Readonly<DriveNode>) {
 
   async function handleDeleteRestore() {
     try {
-      if (node.deleted) {
-        await restoreDriveNode({ id: node.id });
-        toast.success("Drive node restored");
-      } else {
-        await deleteDriveNode({ id: node.id });
-        toast.success("Drive node deleted");
-      }
+      if (node.deleted) await restoreDriveNode({ id: node.id });
+      else await deleteDriveNode({ id: node.id });
     } catch (error) {
       console.error(error);
     }

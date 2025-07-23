@@ -17,7 +17,6 @@ const (
 type createRoleReqBody struct {
 	Name        string                     `json:"name" validate:"required"`
 	Description string                     `json:"description"`
-	WorkspaceId int32                      `json:"workspaceId" validate:"required"`
 	Permissions repository.RolePermissions `json:"permissions" validate:"required"`
 }
 
@@ -25,7 +24,6 @@ type updateRoleReqBody struct {
 	RoleId      int32                      `json:"roleId" validate:"required"`
 	Name        string                     `json:"name" validate:"required"`
 	Description string                     `json:"description"`
-	WorkspaceId int32                      `json:"workspaceId" validate:"required"`
 	Permissions repository.RolePermissions `json:"permissions" validate:"required"`
 }
 
