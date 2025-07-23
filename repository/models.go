@@ -77,6 +77,20 @@ type FormSubmission struct {
 	Response        map[string]interface{} `json:"response"`
 }
 
+type InAppNotification struct {
+	ID          int32            `json:"id"`
+	UserID      int32            `json:"user_id"`
+	WorkspaceID int32            `json:"workspace_id"`
+	Title       string           `json:"title"`
+	Message     *string          `json:"message"`
+	Read        bool             `json:"read"`
+	ActionUrl   *string          `json:"action_url"`
+	ActionText  *string          `json:"action_text"`
+	ActionIcon  *string          `json:"action_icon"`
+	CreatedAt   pgtype.Timestamp `json:"created_at"`
+	UpdatedAt   pgtype.Timestamp `json:"updated_at"`
+}
+
 type PasswordReset struct {
 	ID           int32              `json:"id"`
 	Email        string             `json:"email"`

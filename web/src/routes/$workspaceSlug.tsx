@@ -1,9 +1,12 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouteContext } from "@tanstack/react-router";
 
 import type { RouterRootContext } from "@/router";
 import { parseUniqueSlug, uniqueIdPrefixes } from "@/lib/ids";
-import { checkIfUserExistsInWorkspace } from "@/api/workspace";
+import { getCurrentWorkspace } from "@/api/workspace";
 import { PageContainer } from "@/components/layout/pageContainer";
+import { useTheme } from "@/hooks/useTheme";
+import { useLayoutEffect } from "react";
+import { numberToColorMode } from "@/components/workspace/themeSelector";
 
 export const Route = createFileRoute("/$workspaceSlug")({
   component: RouteComponent,
@@ -14,12 +17,21 @@ export const Route = createFileRoute("/$workspaceSlug")({
     const decRes = parseUniqueSlug(ctx.params.workspaceSlug);
     if (decRes?.type !== uniqueIdPrefixes.workspace[1]) throw redirect({ to: "/unauthorized" });
 
-    const res = await checkIfUserExistsInWorkspace(decRes.id);
-    if (!res?.ok || res?.status !== 200) throw redirect({ to: "/unauthorized" });
+    const workspace = await getCurrentWorkspace(decRes.id);
+    return { workspace };
   },
 });
 
 function RouteComponent() {
+  const { setTheme, setColorMode } = useTheme();
+  const { workspace } = useRouteContext({ from: Route.id });
+
+  useLayoutEffect(() => {
+    setTheme(workspace?.color_theme ?? "default");
+    setColorMode(numberToColorMode[workspace?.color_mode ?? 0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace]);
+
   return (
     <PageContainer>
       <Outlet />

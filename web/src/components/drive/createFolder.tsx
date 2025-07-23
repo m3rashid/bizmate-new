@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogTitle, DialogHeader, DialogContent, DialogDescription } from "@/components/ui/dialog";
 
-function CreateDriveForm(props: Readonly<{ closeModal: () => void; parentId?: number }>) {
+function CreateDriveFolderForm(props: Readonly<{ closeModal: () => void; parentId?: number }>) {
   const { mutateAsync: createDriveFolderNode, isPending } = useCreateDriveFolderNodeMutation();
 
   const form = useForm<CreateDriveFolderNodeMutationData>({
@@ -65,7 +65,7 @@ function CreateDriveForm(props: Readonly<{ closeModal: () => void; parentId?: nu
   );
 }
 
-export function CreateDriveModal(
+export function CreateDriveFolderModal(
   props: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void; parentId: number }>,
 ) {
   const handleCancel = useCallback(() => {
@@ -81,7 +81,7 @@ export function CreateDriveModal(
         </DialogHeader>
         <DialogDescription />
 
-        <CreateDriveForm closeModal={handleCancel} parentId={props.parentId} />
+        <CreateDriveFolderForm closeModal={handleCancel} parentId={props.parentId} />
       </DialogContent>
     </Dialog>
   );

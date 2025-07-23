@@ -70,14 +70,14 @@ export function useRevokeWorkspaceInviteMutation() {
   });
 }
 
-export function checkIfUserExistsInWorkspace(workspaceId: number) {
-  return apiClient<Response>("/api/auth/check-user-workspace", { noJsonParse: true, workspaceId });
+export function getCurrentWorkspace(workspaceId: number) {
+  return apiClient<Workspace>("/api/auth/check-user-workspace", { workspaceId });
 }
 
 export function useCheckIfUserExistsInWorkspaceMutation() {
   return useMutation({
     mutationKey: ["check-user-workspace"],
-    mutationFn: (data: { workspaceId: number }) => checkIfUserExistsInWorkspace(data.workspaceId),
+    mutationFn: (data: { workspaceId: number }) => getCurrentWorkspace(data.workspaceId),
   });
 }
 

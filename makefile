@@ -26,3 +26,6 @@ migrate-up:
 
 migrate-down:
 	goose -dir db/migrations postgres $(POSTGRES_URI) down
+
+migrate-status:
+	goose -dir db/migrations postgres $(POSTGRES_URI) status

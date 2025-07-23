@@ -28,7 +28,6 @@ function WorkspaceCard(props: Readonly<{ workspace: Workspace }>) {
   const { availableThemes, setTheme, setColorMode } = useTheme();
 
   function onWorkspaceClick() {
-    console.log({ theme: props.workspace.color_theme, colorMode: numberToColorMode[props.workspace.color_mode] });
     setTheme(props.workspace.color_theme);
     setColorMode(numberToColorMode[props.workspace.color_mode]);
     navigate({

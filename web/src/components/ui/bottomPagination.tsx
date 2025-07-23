@@ -16,7 +16,7 @@ type BottomPaginationProps = PaginationType & {
   onLimitChange: (limit: number) => void;
 };
 
-const LIMIT_OPTIONS = [10, 20, 50, 100];
+const LIMIT_OPTIONS = [10, 15, 20, 50, 75, 100];
 
 export function BottomPagination(props: Readonly<BottomPaginationProps>) {
   if (!props.limit || !props.count) return null;

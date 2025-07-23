@@ -14,7 +14,21 @@ func checkIfUserExistsInWorkspaceHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	pgConn, err := utils.GetPostgresDB()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	queries := repository.New(pgConn)
+	ws, err := queries.GetWorkspaceById(r.Context(), workspaceId)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(utils.ToJson(ws))
 }
 
 func getCurrentUserWorkspaceHandler(w http.ResponseWriter, r *http.Request) {

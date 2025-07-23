@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { FileIcon, FolderIcon, TrashIcon, ArchiveRestore, PlusIcon, Info } from "lucide-react";
@@ -19,8 +18,8 @@ import {
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
 import { Button } from "@/components/ui/button";
-import { CreateDriveModal } from "@/components/drive/create";
 import { PaginatedCardList } from "@/components/ui/paginatedCardList";
+import { CreateDriveFolderModal } from "@/components/drive/createFolder";
 
 function RenderCard(node: Readonly<DriveNode>) {
   const navigate = useNavigate();
@@ -107,7 +106,7 @@ export function DriveList(props: Readonly<DriveListProps>) {
   const isLive = props.type === "live";
   return (
     <>
-      {isLive ? <CreateDriveModal open={open} onOpenChange={setOpen} parentId={props.parentId} /> : null}
+      {isLive ? <CreateDriveFolderModal open={open} onOpenChange={setOpen} parentId={props.parentId} /> : null}
 
       <ContextMenu>
         <ContextMenuTrigger>

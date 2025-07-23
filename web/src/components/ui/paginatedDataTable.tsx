@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
 import { DataTable } from "@/components/ui/dataTable";
@@ -25,10 +26,15 @@ type PaginatedDataTableProps<TData extends { id: number | string }, TValue> = Om
 export function PaginatedDataTable<TData extends { id: number | string }, TValue>(
   props: Readonly<PaginatedDataTableProps<TData, TValue>>,
 ) {
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const navigate = useNavigate();
+  const searchParams = useSearch({ strict: false });
 
-  const { data: paginationData, isPending, refetch, isFetching } = props.apiQuery({ page, limit });
+  const {
+    refetch,
+    isPending,
+    isFetching,
+    data: paginationData,
+  } = props.apiQuery({ page: searchParams.page ?? 1, limit: searchParams.limit ?? 10 });
 
   if (isPending) return <SkeletonTable contentLength={10} />;
   if (!paginationData) return <NotFoundPage />;
@@ -59,14 +65,14 @@ export function PaginatedDataTable<TData extends { id: number | string }, TValue
       </div>
 
       <BottomPagination
-        limit={limit}
-        page={page}
-        onLimitChange={setLimit}
+        page={searchParams.page ?? 1}
+        limit={searchParams.limit ?? 10}
+        onLimitChange={(val) => navigate({ to: ".", search: { limit: val, page: searchParams.page ?? 1 } })}
         count={paginationData?.count ?? 0}
         hasNextPage={paginationData?.hasNextPage ?? false}
         hasPreviousPage={paginationData?.hasPreviousPage ?? true}
-        onNextClick={() => setPage((prev) => prev + 1)}
-        onPreviousClick={() => setPage((prev) => prev - 1)}
+        onNextClick={() => navigate({ to: ".", search: { page: searchParams.page ?? 1 + 1 } })}
+        onPreviousClick={() => navigate({ to: ".", search: { page: searchParams.page ?? 1 - 1 } })}
       />
     </div>
   );

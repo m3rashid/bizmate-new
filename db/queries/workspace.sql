@@ -16,7 +16,7 @@ INSERT INTO workspaces (
 ) VALUES ($1, $2, $3, $4, $5) RETURNING id;
 
 -- name: GetWorkspaceById :one
-SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE;
+SELECT * FROM workspaces WHERE id = $1 AND deleted = FALSE LIMIT 1;
 
 -- name: DeleteWorkspaceById :one
 UPDATE workspaces SET deleted = TRUE WHERE id = $1 RETURNING *;

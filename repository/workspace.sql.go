@@ -99,7 +99,7 @@ func (q *Queries) GetCurrentUserWorkspaces(ctx context.Context, userID int32) ([
 }
 
 const getWorkspaceById = `-- name: GetWorkspaceById :one
-SELECT id, name, description, color_theme, color_mode, deleted, created_at, created_by_id FROM workspaces WHERE id = $1 AND deleted = FALSE
+SELECT id, name, description, color_theme, color_mode, deleted, created_at, created_by_id FROM workspaces WHERE id = $1 AND deleted = FALSE LIMIT 1
 `
 
 func (q *Queries) GetWorkspaceById(ctx context.Context, id int32) (Workspace, error) {
