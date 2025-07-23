@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useCallback, type FC, type ReactNode, useState } from "react";
+import { useCallback, type FC, type ReactNode } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
 import type { PaginationResponse } from "@/lib/types";
@@ -35,23 +36,33 @@ const gridColsClass = {
 export function PaginatedCardList<TData extends { id: string | number }, ApiProps = Record<string, any>>(
   props: Readonly<PaginatedCardListProps<TData, ApiProps>>,
 ) {
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  // const [page, setPage] = useState(1);
+  // const [limit, setLimit] = useState(10);
+  const navigate = useNavigate();
+  const searchParams = useSearch({ strict: false });
 
   const {
     data: cardData,
     isPending,
     refetch,
     isFetching,
-  } = props.apiQuery({ page, limit, ...(props.apiProps as ApiProps) });
+  } = props.apiQuery({
+    page: searchParams.page ?? 1,
+    limit: searchParams.limit ?? 10,
+    ...(props.apiProps as ApiProps),
+  });
 
-  const handlePrevious = useCallback(() => {
-    if (cardData?.hasPreviousPage) setPage((prev) => prev - 1);
-  }, [cardData?.hasPreviousPage]);
+  function handlePrevious() {
+    if (cardData?.hasPreviousPage) {
+      navigate({ to: ".", search: { page: searchParams.page ?? 1 - 1 } });
+    }
+  }
 
-  const handleNext = useCallback(() => {
-    if (cardData?.hasNextPage) setPage((prev) => prev + 1);
-  }, [cardData?.hasNextPage]);
+  function handleNext() {
+    if (cardData?.hasNextPage) {
+      navigate({ to: ".", search: { page: searchParams.page ?? 1 + 1 } });
+    }
+  }
 
   if (isPending) return <SkeletonCardList contentLength={10} />;
   if (!cardData) return <NotFoundPage />;
@@ -91,7 +102,7 @@ export function PaginatedCardList<TData extends { id: string | number }, ApiProp
         count={cardData?.count ?? 0}
         hasNextPage={cardData?.hasNextPage ?? false}
         hasPreviousPage={cardData?.hasPreviousPage ?? true}
-        onLimitChange={setLimit}
+        onLimitChange={(val) => navigate({ to: ".", search: { limit: val, page: searchParams.page ?? 1 } })}
       />
     </div>
   );

@@ -36,6 +36,18 @@ export function PaginatedDataTable<TData extends { id: number | string }, TValue
     data: paginationData,
   } = props.apiQuery({ page: searchParams.page ?? 1, limit: searchParams.limit ?? 10 });
 
+  function handlePrevious() {
+    if (paginationData?.hasPreviousPage) {
+      navigate({ to: ".", search: { page: searchParams.page ?? 1 - 1, limit: searchParams.limit ?? 10 } });
+    }
+  }
+
+  function handleNext() {
+    if (paginationData?.hasNextPage) {
+      navigate({ to: ".", search: { page: searchParams.page ?? 1 + 1, limit: searchParams.limit ?? 10 } });
+    }
+  }
+
   if (isPending) return <SkeletonTable contentLength={10} />;
   if (!paginationData) return <NotFoundPage />;
   return (
@@ -65,14 +77,14 @@ export function PaginatedDataTable<TData extends { id: number | string }, TValue
       </div>
 
       <BottomPagination
+        onNextClick={handleNext}
+        onPreviousClick={handlePrevious}
         page={searchParams.page ?? 1}
         limit={searchParams.limit ?? 10}
-        onLimitChange={(val) => navigate({ to: ".", search: { limit: val, page: searchParams.page ?? 1 } })}
         count={paginationData?.count ?? 0}
         hasNextPage={paginationData?.hasNextPage ?? false}
         hasPreviousPage={paginationData?.hasPreviousPage ?? true}
-        onNextClick={() => navigate({ to: ".", search: { page: searchParams.page ?? 1 + 1 } })}
-        onPreviousClick={() => navigate({ to: ".", search: { page: searchParams.page ?? 1 - 1 } })}
+        onLimitChange={(val) => navigate({ to: ".", search: { limit: val, page: searchParams.page ?? 1 } })}
       />
     </div>
   );
