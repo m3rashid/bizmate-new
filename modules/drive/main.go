@@ -10,7 +10,7 @@ func SetupRoute() *http.ServeMux {
 	router := http.NewServeMux()
 
 	router.Handle(
-		"GET /",
+		"GET /live",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.DriveNodeObjectType,
@@ -21,18 +21,7 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"GET /trash",
-		middlewares.AuthAndWorkspaceMiddleware(
-			middlewares.CheckPermissionMiddleware(
-				repository.DriveNodeObjectType,
-				repository.PermissionLevelRead,
-				http.HandlerFunc(paginateTrashDriveNodesHandler),
-			),
-		),
-	)
-
-	router.Handle(
-		"GET /{parentId}",
+		"GET /live/{parentId}",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.DriveNodeObjectType,
@@ -43,7 +32,18 @@ func SetupRoute() *http.ServeMux {
 	)
 
 	router.Handle(
-		"POST /",
+		"GET /trash",
+		middlewares.AuthAndWorkspaceMiddleware(
+			middlewares.CheckPermissionMiddleware(
+				repository.DriveNodeObjectType,
+				repository.PermissionLevelRead,
+				http.HandlerFunc(paginateTrashDriveNodesRootHandler),
+			),
+		),
+	)
+
+	router.Handle(
+		"POST /new-folder",
 		middlewares.AuthAndWorkspaceMiddleware(
 			middlewares.CheckPermissionMiddleware(
 				repository.DriveNodeObjectType,

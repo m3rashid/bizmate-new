@@ -3,7 +3,7 @@ import { useGetAllUsersQuery } from "@/api/hr";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { PaginatedCardList } from "@/components/ui/paginatedCardList";
 
-function renderCard(user: User) {
+function renderCard(user: Readonly<User>) {
   return (
     <div className="flex items-center gap-4 ring-2 ring-transparent hover:ring-primary/50 rounded-md px-4 py-2">
       <Avatar className="size-10">

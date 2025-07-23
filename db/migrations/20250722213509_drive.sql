@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS drive_nodes (
 	type VARCHAR(50) NOT NULL CHECK(type IN ('file', 'folder')),
 	file_type VARCHAR(50) DEFAULT NULL,
 	deleted BOOLEAN DEFAULT false,
-	parent_id INTEGER DEFAULT 0,
+	parent_id INTEGER DEFAULT NULL,
 	created_by INTEGER NOT NULL,
 	workspace_id INTEGER NOT NULL,
 	created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP

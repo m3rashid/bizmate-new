@@ -20,7 +20,7 @@ export function useGetWorkspaceActivityQuery(props: { page: number; limit: numbe
   const workspaceId = useGetWorkspaceIdFromParams();
 
   return useQuery({
-    queryKey: [queryKeys.workspaceActivity, props.page],
+    queryKey: [queryKeys.workspaceActivity, props.page, props.limit],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
       return apiClient<PaginationResponse<Activity>>(`/api/activity/all?page=${props.page}&limit=${props.limit}`, {

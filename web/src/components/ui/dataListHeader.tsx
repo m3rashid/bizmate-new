@@ -1,9 +1,9 @@
+import { memo, type ReactNode } from "react";
 import { PlusIcon, RefreshCcw } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { memo, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 
 export type DataListHeaderProps = {
   title?: string;
@@ -13,7 +13,7 @@ export type DataListHeaderProps = {
   hideRefresh?: boolean;
   addButtonLink?: string;
   otherActions?: ReactNode;
-  addButtonProps?: ComponentProps<"button">;
+  addButtonProps?: ButtonProps;
   defaultEmptyStateName?: string;
   // tableExportprops?: TableExportProps;
 };
@@ -46,10 +46,7 @@ function DataListHeaderComponent(props: Readonly<DataListHeaderProps>) {
             size="icon"
             onClick={() => navigate({ to: props.addButtonLink || "/not-found" })}
             {...props.addButtonProps}
-          >
-            <PlusIcon className="h-5 w-5" />
-            {`Create ${props.title || props.defaultEmptyStateName}`}
-          </Button>
+          />
         ) : null}
 
         {/* {props.tableExportprops ? <TableExport {...props.tableExportprops} /> : null} */}

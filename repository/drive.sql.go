@@ -134,6 +134,48 @@ func (q *Queries) PaginateDriveNodesByParentId(ctx context.Context, arg Paginate
 	return items, nil
 }
 
+const paginateDriveNodesRoot = `-- name: PaginateDriveNodesRoot :many
+SELECT id, name, size, url_path, type, file_type, deleted, parent_id, created_by, workspace_id, created_at FROM drive_nodes WHERE parent_id IS NULL AND workspace_id = $1 AND deleted = false LIMIT $2 OFFSET $3
+`
+
+type PaginateDriveNodesRootParams struct {
+	WorkspaceID int32 `json:"workspace_id"`
+	Limit       int32 `json:"limit"`
+	Offset      int32 `json:"offset"`
+}
+
+func (q *Queries) PaginateDriveNodesRoot(ctx context.Context, arg PaginateDriveNodesRootParams) ([]DriveNode, error) {
+	rows, err := q.db.Query(ctx, paginateDriveNodesRoot, arg.WorkspaceID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DriveNode
+	for rows.Next() {
+		var i DriveNode
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Size,
+			&i.UrlPath,
+			&i.Type,
+			&i.FileType,
+			&i.Deleted,
+			&i.ParentID,
+			&i.CreatedBy,
+			&i.WorkspaceID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const paginateTrashDriveNodes = `-- name: PaginateTrashDriveNodes :many
 SELECT id, name, size, url_path, type, file_type, deleted, parent_id, created_by, workspace_id, created_at FROM drive_nodes WHERE workspace_id = $1 AND deleted = true LIMIT $2 OFFSET $3
 `
@@ -146,6 +188,54 @@ type PaginateTrashDriveNodesParams struct {
 
 func (q *Queries) PaginateTrashDriveNodes(ctx context.Context, arg PaginateTrashDriveNodesParams) ([]DriveNode, error) {
 	rows, err := q.db.Query(ctx, paginateTrashDriveNodes, arg.WorkspaceID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DriveNode
+	for rows.Next() {
+		var i DriveNode
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Size,
+			&i.UrlPath,
+			&i.Type,
+			&i.FileType,
+			&i.Deleted,
+			&i.ParentID,
+			&i.CreatedBy,
+			&i.WorkspaceID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const paginateTrashDriveNodesByParentId = `-- name: PaginateTrashDriveNodesByParentId :many
+SELECT id, name, size, url_path, type, file_type, deleted, parent_id, created_by, workspace_id, created_at FROM drive_nodes WHERE parent_id = $1 AND workspace_id = $2 AND deleted = true LIMIT $3 OFFSET $4
+`
+
+type PaginateTrashDriveNodesByParentIdParams struct {
+	ParentID    *int32 `json:"parent_id"`
+	WorkspaceID int32  `json:"workspace_id"`
+	Limit       int32  `json:"limit"`
+	Offset      int32  `json:"offset"`
+}
+
+func (q *Queries) PaginateTrashDriveNodesByParentId(ctx context.Context, arg PaginateTrashDriveNodesByParentIdParams) ([]DriveNode, error) {
+	rows, err := q.db.Query(ctx, paginateTrashDriveNodesByParentId,
+		arg.ParentID,
+		arg.WorkspaceID,
+		arg.Limit,
+		arg.Offset,
+	)
 	if err != nil {
 		return nil, err
 	}

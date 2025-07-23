@@ -26,8 +26,9 @@ export function PaginatedDataTable<TData extends { id: number | string }, TValue
   props: Readonly<PaginatedDataTableProps<TData, TValue>>,
 ) {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
 
-  const { data: paginationData, isPending, refetch, isFetching } = props.apiQuery({ page, limit: 10 });
+  const { data: paginationData, isPending, refetch, isFetching } = props.apiQuery({ page, limit });
 
   if (isPending) return <SkeletonTable contentLength={10} />;
   if (!paginationData) return <NotFoundPage />;
@@ -58,8 +59,9 @@ export function PaginatedDataTable<TData extends { id: number | string }, TValue
       </div>
 
       <BottomPagination
-        page={paginationData?.page ?? 1}
-        limit={paginationData?.limit ?? 10}
+        limit={limit}
+        page={page}
+        onLimitChange={setLimit}
         count={paginationData?.count ?? 0}
         hasNextPage={paginationData?.hasNextPage ?? false}
         hasPreviousPage={paginationData?.hasPreviousPage ?? true}

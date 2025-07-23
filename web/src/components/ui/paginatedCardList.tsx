@@ -9,11 +9,14 @@ import { SkeletonCardList } from "@/components/layout/loaders";
 import { BottomPagination } from "@/components/ui/bottomPagination";
 import { DataListHeader, type DataListHeaderProps } from "@/components/ui/dataListHeader";
 
-type PaginatedCardListProps<TData extends { id: string | number }> = Omit<
+type PaginatedCardListProps<TData extends { id: string | number }, ApiProps = Record<string, any>> = Omit<
   DataListHeaderProps,
   "isFetching" | "refetch"
 > & {
-  apiQuery: (props: { page: number; limit: number }) => UseQueryResult<PaginationResponse<TData> | null | undefined>;
+  apiProps?: ApiProps;
+  apiQuery: (
+    props: { page: number; limit: number } & ApiProps,
+  ) => UseQueryResult<PaginationResponse<TData> | null | undefined>;
   RenderCard: FC<TData>;
   className?: string;
   gridCols?: "1" | "2" | "3" | "4" | "5" | "6";
@@ -29,12 +32,18 @@ const gridColsClass = {
   "6": "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6",
 };
 
-export function PaginatedCardList<TData extends { id: string | number }>(
-  props: Readonly<PaginatedCardListProps<TData>>,
+export function PaginatedCardList<TData extends { id: string | number }, ApiProps = Record<string, any>>(
+  props: Readonly<PaginatedCardListProps<TData, ApiProps>>,
 ) {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
 
-  const { data: cardData, isPending, refetch, isFetching } = props.apiQuery({ page, limit: 10 });
+  const {
+    data: cardData,
+    isPending,
+    refetch,
+    isFetching,
+  } = props.apiQuery({ page, limit, ...(props.apiProps as ApiProps) });
 
   const handlePrevious = useCallback(() => {
     if (cardData?.hasPreviousPage) setPage((prev) => prev - 1);
@@ -55,6 +64,7 @@ export function PaginatedCardList<TData extends { id: string | number }>(
         refetch={refetch}
         addButtonLink={props.addButtonLink}
         hideRefresh={props.hideRefresh}
+        addButtonProps={props.addButtonProps}
       />
 
       {cardData.docs?.length > 0 ? (
@@ -81,6 +91,7 @@ export function PaginatedCardList<TData extends { id: string | number }>(
         count={cardData?.count ?? 0}
         hasNextPage={cardData?.hasNextPage ?? false}
         hasPreviousPage={cardData?.hasPreviousPage ?? true}
+        onLimitChange={setLimit}
       />
     </div>
   );

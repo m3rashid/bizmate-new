@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { memo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { MessageCircle } from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ function FeedbackComponent() {
             />
 
             <Button type="submit" className="w-full" disabled={isPending}>
-              Submit
+              {isPending ? <Loader2 className="size-4 animate-spin" /> : "Submit"}
             </Button>
           </form>
         </Form>

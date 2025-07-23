@@ -16,14 +16,14 @@ const (
 
 type createDriveFolderReqBody struct {
 	Name     string `json:"name" validate:"required"`
-	ParentID int32  `json:"parentId" validate:"required"`
+	ParentID int32  `json:"parentId"`
 }
 
 type deleteRestoreDriveNodeReqBody struct {
 	Id int32 `json:"id" validate:"required"`
 }
 
-func paginateDriveNodes(r *http.Request, parentId int32) (utils.PaginationResponse[repository.DriveNode], error) {
+func paginateLiveDriveNodes(r *http.Request, parentId int32) (utils.PaginationResponse[repository.DriveNode], error) {
 	paginationRes := utils.PaginationResponse[repository.DriveNode]{}
 	if err := paginationRes.ParseQuery(r, 50); err != nil {
 		return paginationRes, err
@@ -39,13 +39,23 @@ func paginateDriveNodes(r *http.Request, parentId int32) (utils.PaginationRespon
 		return paginationRes, err
 	}
 
+	var driveNodes []repository.DriveNode
 	queries := repository.New(pgConn)
-	driveNodes, err := queries.PaginateDriveNodesByParentId(r.Context(), repository.PaginateDriveNodesByParentIdParams{
-		ParentID:    &parentId,
-		WorkspaceID: workspaceId,
-		Limit:       paginationRes.Limit + 1,
-		Offset:      (paginationRes.CurrentPage - 1) * paginationRes.Limit,
-	})
+	if parentId == 0 {
+		driveNodes, err = queries.PaginateDriveNodesRoot(r.Context(), repository.PaginateDriveNodesRootParams{
+			WorkspaceID: workspaceId,
+			Limit:       paginationRes.Limit + 1,
+			Offset:      (paginationRes.CurrentPage - 1) * paginationRes.Limit,
+		})
+	} else {
+		driveNodes, err = queries.PaginateDriveNodesByParentId(r.Context(), repository.PaginateDriveNodesByParentIdParams{
+			ParentID:    &parentId,
+			WorkspaceID: workspaceId,
+			Limit:       paginationRes.Limit + 1,
+			Offset:      (paginationRes.CurrentPage - 1) * paginationRes.Limit,
+		})
+	}
+
 	if err != nil {
 		return paginationRes, err
 	}

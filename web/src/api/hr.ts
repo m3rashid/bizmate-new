@@ -9,7 +9,7 @@ import { useGetWorkspaceIdFromParams } from "@/hooks/usePermission";
 export function useGetAllUsersQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();
   return useQuery({
-    queryKey: [queryKeys.users],
+    queryKey: [queryKeys.users, props.page, props.limit],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
       return apiClient<PaginationResponse<User>>(`/api/hr/users/all?page=${props.page}&limit=${props.limit}`, {
@@ -22,7 +22,7 @@ export function useGetAllUsersQuery(props: { page: number; limit: number }) {
 export function useGetAllRolesQuery(props: { page: number; limit: number }) {
   const workspaceId = useGetWorkspaceIdFromParams();
   return useQuery({
-    queryKey: [queryKeys.roles],
+    queryKey: [queryKeys.roles, props.page, props.limit],
     queryFn: () => {
       if (!workspaceId) throw new Error("Workspace id is required");
       return apiClient<PaginationResponse<Role>>(`/api/hr/roles/all?page=${props.page}&limit=${props.limit}`, {

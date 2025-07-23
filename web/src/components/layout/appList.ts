@@ -1,4 +1,15 @@
-import { Activity, CogIcon, FileText, UsersIcon, ShieldCheckIcon, type LucideIcon, MailIcon } from "lucide-react";
+import {
+  CogIcon,
+  Activity,
+  FileText,
+  MailIcon,
+  UsersIcon,
+  TrashIcon,
+  FolderIcon,
+  ShieldCheckIcon,
+  type LucideIcon,
+} from "lucide-react";
+
 import type { FileRouteTypes } from "@/routeTree.gen";
 import type { PermissionObjectType } from "@/api/permissions";
 
@@ -29,6 +40,26 @@ export const apps: App[] = [
         hideInSidebar: false,
         description: "Manage all forms",
         link: "/$workspaceSlug/forms",
+      },
+    ],
+  },
+  {
+    name: "Drive",
+    description: "Manage your workspace's drive",
+    routes: [
+      {
+        name: "Drive",
+        icon: FolderIcon,
+        hideInSidebar: false,
+        description: "Manage your workspace's drive",
+        link: "/$workspaceSlug/drive",
+      },
+      {
+        name: "Trash",
+        icon: TrashIcon,
+        hideInSidebar: false,
+        description: "Manage your workspace's trash",
+        link: "/$workspaceSlug/drive/trash",
       },
     ],
   },
