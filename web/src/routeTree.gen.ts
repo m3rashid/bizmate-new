@@ -17,16 +17,15 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkspaceSlugRouteImport } from './routes/$workspaceSlug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkspaceSlugFormsRouteImport } from './routes/$workspaceSlug/forms'
-import { Route as WorkspaceSlugDriveRouteImport } from './routes/$workspaceSlug/drive'
 import { Route as WorkspaceSlugHrIndexRouteImport } from './routes/$workspaceSlug/hr/index'
+import { Route as WorkspaceSlugDriveIndexRouteImport } from './routes/$workspaceSlug/drive/index'
 import { Route as WorkspaceSlugAdminIndexRouteImport } from './routes/$workspaceSlug/admin/index'
 import { Route as WorkspaceSlugHrUsersRouteImport } from './routes/$workspaceSlug/hr/users'
 import { Route as WorkspaceSlugHrRolesRouteImport } from './routes/$workspaceSlug/hr/roles'
 import { Route as WorkspaceSlugHrPermissionsRouteImport } from './routes/$workspaceSlug/hr/permissions'
 import { Route as WorkspaceSlugHrInvitesRouteImport } from './routes/$workspaceSlug/hr/invites'
-import { Route as WorkspaceSlugDriveTrashRouteImport } from './routes/$workspaceSlug/drive/trash'
-import { Route as WorkspaceSlugDriveParentIdRouteImport } from './routes/$workspaceSlug/drive/$parentId'
 import { Route as WorkspaceSlugAdminActivityLogRouteImport } from './routes/$workspaceSlug/admin/activity-log'
+import { Route as WorkspaceSlugDriveDriveTypeIndexRouteImport } from './routes/$workspaceSlug/drive/$driveType/index'
 
 const WorkspaceSlugIndexLazyRouteImport = createFileRoute('/$workspaceSlug/')()
 const AuthSuccessLazyRouteImport = createFileRoute('/auth/success')()
@@ -42,11 +41,11 @@ const AuthFailureLazyRouteImport = createFileRoute('/auth/failure')()
 const WorkspaceSlugFormsIndexLazyRouteImport = createFileRoute(
   '/$workspaceSlug/forms/',
 )()
-const WorkspaceSlugDriveIndexLazyRouteImport = createFileRoute(
-  '/$workspaceSlug/drive/',
-)()
 const WorkspaceSlugAdminSettingsLazyRouteImport = createFileRoute(
   '/$workspaceSlug/admin/settings',
+)()
+const WorkspaceSlugDriveDriveTypeSlugLazyRouteImport = createFileRoute(
+  '/$workspaceSlug/drive/$driveType/$slug',
 )()
 
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
@@ -120,11 +119,6 @@ const WorkspaceSlugFormsRoute = WorkspaceSlugFormsRouteImport.update({
   path: '/forms',
   getParentRoute: () => WorkspaceSlugRoute,
 } as any)
-const WorkspaceSlugDriveRoute = WorkspaceSlugDriveRouteImport.update({
-  id: '/drive',
-  path: '/drive',
-  getParentRoute: () => WorkspaceSlugRoute,
-} as any)
 const WorkspaceSlugFormsIndexLazyRoute =
   WorkspaceSlugFormsIndexLazyRouteImport.update({
     id: '/',
@@ -133,17 +127,14 @@ const WorkspaceSlugFormsIndexLazyRoute =
   } as any).lazy(() =>
     import('./routes/$workspaceSlug/forms/index.lazy').then((d) => d.Route),
   )
-const WorkspaceSlugDriveIndexLazyRoute =
-  WorkspaceSlugDriveIndexLazyRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => WorkspaceSlugDriveRoute,
-  } as any).lazy(() =>
-    import('./routes/$workspaceSlug/drive/index.lazy').then((d) => d.Route),
-  )
 const WorkspaceSlugHrIndexRoute = WorkspaceSlugHrIndexRouteImport.update({
   id: '/hr/',
   path: '/hr/',
+  getParentRoute: () => WorkspaceSlugRoute,
+} as any)
+const WorkspaceSlugDriveIndexRoute = WorkspaceSlugDriveIndexRouteImport.update({
+  id: '/drive/',
+  path: '/drive/',
   getParentRoute: () => WorkspaceSlugRoute,
 } as any)
 const WorkspaceSlugAdminIndexRoute = WorkspaceSlugAdminIndexRouteImport.update({
@@ -188,21 +179,6 @@ const WorkspaceSlugHrInvitesRoute = WorkspaceSlugHrInvitesRouteImport.update({
 } as any).lazy(() =>
   import('./routes/$workspaceSlug/hr/invites.lazy').then((d) => d.Route),
 )
-const WorkspaceSlugDriveTrashRoute = WorkspaceSlugDriveTrashRouteImport.update({
-  id: '/trash',
-  path: '/trash',
-  getParentRoute: () => WorkspaceSlugDriveRoute,
-} as any).lazy(() =>
-  import('./routes/$workspaceSlug/drive/trash.lazy').then((d) => d.Route),
-)
-const WorkspaceSlugDriveParentIdRoute =
-  WorkspaceSlugDriveParentIdRouteImport.update({
-    id: '/$parentId',
-    path: '/$parentId',
-    getParentRoute: () => WorkspaceSlugDriveRoute,
-  } as any).lazy(() =>
-    import('./routes/$workspaceSlug/drive/$parentId.lazy').then((d) => d.Route),
-  )
 const WorkspaceSlugAdminActivityLogRoute =
   WorkspaceSlugAdminActivityLogRouteImport.update({
     id: '/admin/activity-log',
@@ -213,6 +189,26 @@ const WorkspaceSlugAdminActivityLogRoute =
       (d) => d.Route,
     ),
   )
+const WorkspaceSlugDriveDriveTypeIndexRoute =
+  WorkspaceSlugDriveDriveTypeIndexRouteImport.update({
+    id: '/drive/$driveType/',
+    path: '/drive/$driveType/',
+    getParentRoute: () => WorkspaceSlugRoute,
+  } as any).lazy(() =>
+    import('./routes/$workspaceSlug/drive/$driveType/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspaceSlugDriveDriveTypeSlugLazyRoute =
+  WorkspaceSlugDriveDriveTypeSlugLazyRouteImport.update({
+    id: '/drive/$driveType/$slug',
+    path: '/drive/$driveType/$slug',
+    getParentRoute: () => WorkspaceSlugRoute,
+  } as any).lazy(() =>
+    import('./routes/$workspaceSlug/drive/$driveType/$slug.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -220,7 +216,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRouteWithChildren
   '/not-found': typeof NotFoundRoute
   '/unauthorized': typeof UnauthorizedRoute
-  '/$workspaceSlug/drive': typeof WorkspaceSlugDriveRouteWithChildren
   '/$workspaceSlug/forms': typeof WorkspaceSlugFormsRouteWithChildren
   '/auth/failure': typeof AuthFailureLazyRoute
   '/auth/forgot-password': typeof AuthForgotPasswordLazyRoute
@@ -230,17 +225,17 @@ export interface FileRoutesByFullPath {
   '/auth/success': typeof AuthSuccessLazyRoute
   '/$workspaceSlug/': typeof WorkspaceSlugIndexLazyRoute
   '/$workspaceSlug/admin/activity-log': typeof WorkspaceSlugAdminActivityLogRoute
-  '/$workspaceSlug/drive/$parentId': typeof WorkspaceSlugDriveParentIdRoute
-  '/$workspaceSlug/drive/trash': typeof WorkspaceSlugDriveTrashRoute
   '/$workspaceSlug/hr/invites': typeof WorkspaceSlugHrInvitesRoute
   '/$workspaceSlug/hr/permissions': typeof WorkspaceSlugHrPermissionsRoute
   '/$workspaceSlug/hr/roles': typeof WorkspaceSlugHrRolesRoute
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersRoute
   '/$workspaceSlug/admin/settings': typeof WorkspaceSlugAdminSettingsLazyRoute
   '/$workspaceSlug/admin': typeof WorkspaceSlugAdminIndexRoute
+  '/$workspaceSlug/drive': typeof WorkspaceSlugDriveIndexRoute
   '/$workspaceSlug/hr': typeof WorkspaceSlugHrIndexRoute
-  '/$workspaceSlug/drive/': typeof WorkspaceSlugDriveIndexLazyRoute
   '/$workspaceSlug/forms/': typeof WorkspaceSlugFormsIndexLazyRoute
+  '/$workspaceSlug/drive/$driveType/$slug': typeof WorkspaceSlugDriveDriveTypeSlugLazyRoute
+  '/$workspaceSlug/drive/$driveType': typeof WorkspaceSlugDriveDriveTypeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -255,17 +250,17 @@ export interface FileRoutesByTo {
   '/auth/success': typeof AuthSuccessLazyRoute
   '/$workspaceSlug': typeof WorkspaceSlugIndexLazyRoute
   '/$workspaceSlug/admin/activity-log': typeof WorkspaceSlugAdminActivityLogRoute
-  '/$workspaceSlug/drive/$parentId': typeof WorkspaceSlugDriveParentIdRoute
-  '/$workspaceSlug/drive/trash': typeof WorkspaceSlugDriveTrashRoute
   '/$workspaceSlug/hr/invites': typeof WorkspaceSlugHrInvitesRoute
   '/$workspaceSlug/hr/permissions': typeof WorkspaceSlugHrPermissionsRoute
   '/$workspaceSlug/hr/roles': typeof WorkspaceSlugHrRolesRoute
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersRoute
   '/$workspaceSlug/admin/settings': typeof WorkspaceSlugAdminSettingsLazyRoute
   '/$workspaceSlug/admin': typeof WorkspaceSlugAdminIndexRoute
+  '/$workspaceSlug/drive': typeof WorkspaceSlugDriveIndexRoute
   '/$workspaceSlug/hr': typeof WorkspaceSlugHrIndexRoute
-  '/$workspaceSlug/drive': typeof WorkspaceSlugDriveIndexLazyRoute
   '/$workspaceSlug/forms': typeof WorkspaceSlugFormsIndexLazyRoute
+  '/$workspaceSlug/drive/$driveType/$slug': typeof WorkspaceSlugDriveDriveTypeSlugLazyRoute
+  '/$workspaceSlug/drive/$driveType': typeof WorkspaceSlugDriveDriveTypeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -274,7 +269,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRouteWithChildren
   '/not-found': typeof NotFoundRoute
   '/unauthorized': typeof UnauthorizedRoute
-  '/$workspaceSlug/drive': typeof WorkspaceSlugDriveRouteWithChildren
   '/$workspaceSlug/forms': typeof WorkspaceSlugFormsRouteWithChildren
   '/auth/failure': typeof AuthFailureLazyRoute
   '/auth/forgot-password': typeof AuthForgotPasswordLazyRoute
@@ -284,17 +278,17 @@ export interface FileRoutesById {
   '/auth/success': typeof AuthSuccessLazyRoute
   '/$workspaceSlug/': typeof WorkspaceSlugIndexLazyRoute
   '/$workspaceSlug/admin/activity-log': typeof WorkspaceSlugAdminActivityLogRoute
-  '/$workspaceSlug/drive/$parentId': typeof WorkspaceSlugDriveParentIdRoute
-  '/$workspaceSlug/drive/trash': typeof WorkspaceSlugDriveTrashRoute
   '/$workspaceSlug/hr/invites': typeof WorkspaceSlugHrInvitesRoute
   '/$workspaceSlug/hr/permissions': typeof WorkspaceSlugHrPermissionsRoute
   '/$workspaceSlug/hr/roles': typeof WorkspaceSlugHrRolesRoute
   '/$workspaceSlug/hr/users': typeof WorkspaceSlugHrUsersRoute
   '/$workspaceSlug/admin/settings': typeof WorkspaceSlugAdminSettingsLazyRoute
   '/$workspaceSlug/admin/': typeof WorkspaceSlugAdminIndexRoute
+  '/$workspaceSlug/drive/': typeof WorkspaceSlugDriveIndexRoute
   '/$workspaceSlug/hr/': typeof WorkspaceSlugHrIndexRoute
-  '/$workspaceSlug/drive/': typeof WorkspaceSlugDriveIndexLazyRoute
   '/$workspaceSlug/forms/': typeof WorkspaceSlugFormsIndexLazyRoute
+  '/$workspaceSlug/drive/$driveType/$slug': typeof WorkspaceSlugDriveDriveTypeSlugLazyRoute
+  '/$workspaceSlug/drive/$driveType/': typeof WorkspaceSlugDriveDriveTypeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -304,7 +298,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/not-found'
     | '/unauthorized'
-    | '/$workspaceSlug/drive'
     | '/$workspaceSlug/forms'
     | '/auth/failure'
     | '/auth/forgot-password'
@@ -314,17 +307,17 @@ export interface FileRouteTypes {
     | '/auth/success'
     | '/$workspaceSlug/'
     | '/$workspaceSlug/admin/activity-log'
-    | '/$workspaceSlug/drive/$parentId'
-    | '/$workspaceSlug/drive/trash'
     | '/$workspaceSlug/hr/invites'
     | '/$workspaceSlug/hr/permissions'
     | '/$workspaceSlug/hr/roles'
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin/settings'
     | '/$workspaceSlug/admin'
+    | '/$workspaceSlug/drive'
     | '/$workspaceSlug/hr'
-    | '/$workspaceSlug/drive/'
     | '/$workspaceSlug/forms/'
+    | '/$workspaceSlug/drive/$driveType/$slug'
+    | '/$workspaceSlug/drive/$driveType'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -339,17 +332,17 @@ export interface FileRouteTypes {
     | '/auth/success'
     | '/$workspaceSlug'
     | '/$workspaceSlug/admin/activity-log'
-    | '/$workspaceSlug/drive/$parentId'
-    | '/$workspaceSlug/drive/trash'
     | '/$workspaceSlug/hr/invites'
     | '/$workspaceSlug/hr/permissions'
     | '/$workspaceSlug/hr/roles'
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin/settings'
     | '/$workspaceSlug/admin'
-    | '/$workspaceSlug/hr'
     | '/$workspaceSlug/drive'
+    | '/$workspaceSlug/hr'
     | '/$workspaceSlug/forms'
+    | '/$workspaceSlug/drive/$driveType/$slug'
+    | '/$workspaceSlug/drive/$driveType'
   id:
     | '__root__'
     | '/'
@@ -357,7 +350,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/not-found'
     | '/unauthorized'
-    | '/$workspaceSlug/drive'
     | '/$workspaceSlug/forms'
     | '/auth/failure'
     | '/auth/forgot-password'
@@ -367,17 +359,17 @@ export interface FileRouteTypes {
     | '/auth/success'
     | '/$workspaceSlug/'
     | '/$workspaceSlug/admin/activity-log'
-    | '/$workspaceSlug/drive/$parentId'
-    | '/$workspaceSlug/drive/trash'
     | '/$workspaceSlug/hr/invites'
     | '/$workspaceSlug/hr/permissions'
     | '/$workspaceSlug/hr/roles'
     | '/$workspaceSlug/hr/users'
     | '/$workspaceSlug/admin/settings'
     | '/$workspaceSlug/admin/'
-    | '/$workspaceSlug/hr/'
     | '/$workspaceSlug/drive/'
+    | '/$workspaceSlug/hr/'
     | '/$workspaceSlug/forms/'
+    | '/$workspaceSlug/drive/$driveType/$slug'
+    | '/$workspaceSlug/drive/$driveType/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -481,13 +473,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSlugFormsRouteImport
       parentRoute: typeof WorkspaceSlugRoute
     }
-    '/$workspaceSlug/drive': {
-      id: '/$workspaceSlug/drive'
-      path: '/drive'
-      fullPath: '/$workspaceSlug/drive'
-      preLoaderRoute: typeof WorkspaceSlugDriveRouteImport
-      parentRoute: typeof WorkspaceSlugRoute
-    }
     '/$workspaceSlug/forms/': {
       id: '/$workspaceSlug/forms/'
       path: '/'
@@ -495,18 +480,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSlugFormsIndexLazyRouteImport
       parentRoute: typeof WorkspaceSlugFormsRoute
     }
-    '/$workspaceSlug/drive/': {
-      id: '/$workspaceSlug/drive/'
-      path: '/'
-      fullPath: '/$workspaceSlug/drive/'
-      preLoaderRoute: typeof WorkspaceSlugDriveIndexLazyRouteImport
-      parentRoute: typeof WorkspaceSlugDriveRoute
-    }
     '/$workspaceSlug/hr/': {
       id: '/$workspaceSlug/hr/'
       path: '/hr'
       fullPath: '/$workspaceSlug/hr'
       preLoaderRoute: typeof WorkspaceSlugHrIndexRouteImport
+      parentRoute: typeof WorkspaceSlugRoute
+    }
+    '/$workspaceSlug/drive/': {
+      id: '/$workspaceSlug/drive/'
+      path: '/drive'
+      fullPath: '/$workspaceSlug/drive'
+      preLoaderRoute: typeof WorkspaceSlugDriveIndexRouteImport
       parentRoute: typeof WorkspaceSlugRoute
     }
     '/$workspaceSlug/admin/': {
@@ -551,20 +536,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSlugHrInvitesRouteImport
       parentRoute: typeof WorkspaceSlugRoute
     }
-    '/$workspaceSlug/drive/trash': {
-      id: '/$workspaceSlug/drive/trash'
-      path: '/trash'
-      fullPath: '/$workspaceSlug/drive/trash'
-      preLoaderRoute: typeof WorkspaceSlugDriveTrashRouteImport
-      parentRoute: typeof WorkspaceSlugDriveRoute
-    }
-    '/$workspaceSlug/drive/$parentId': {
-      id: '/$workspaceSlug/drive/$parentId'
-      path: '/$parentId'
-      fullPath: '/$workspaceSlug/drive/$parentId'
-      preLoaderRoute: typeof WorkspaceSlugDriveParentIdRouteImport
-      parentRoute: typeof WorkspaceSlugDriveRoute
-    }
     '/$workspaceSlug/admin/activity-log': {
       id: '/$workspaceSlug/admin/activity-log'
       path: '/admin/activity-log'
@@ -572,23 +543,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSlugAdminActivityLogRouteImport
       parentRoute: typeof WorkspaceSlugRoute
     }
+    '/$workspaceSlug/drive/$driveType/': {
+      id: '/$workspaceSlug/drive/$driveType/'
+      path: '/drive/$driveType'
+      fullPath: '/$workspaceSlug/drive/$driveType'
+      preLoaderRoute: typeof WorkspaceSlugDriveDriveTypeIndexRouteImport
+      parentRoute: typeof WorkspaceSlugRoute
+    }
+    '/$workspaceSlug/drive/$driveType/$slug': {
+      id: '/$workspaceSlug/drive/$driveType/$slug'
+      path: '/drive/$driveType/$slug'
+      fullPath: '/$workspaceSlug/drive/$driveType/$slug'
+      preLoaderRoute: typeof WorkspaceSlugDriveDriveTypeSlugLazyRouteImport
+      parentRoute: typeof WorkspaceSlugRoute
+    }
   }
 }
-
-interface WorkspaceSlugDriveRouteChildren {
-  WorkspaceSlugDriveParentIdRoute: typeof WorkspaceSlugDriveParentIdRoute
-  WorkspaceSlugDriveTrashRoute: typeof WorkspaceSlugDriveTrashRoute
-  WorkspaceSlugDriveIndexLazyRoute: typeof WorkspaceSlugDriveIndexLazyRoute
-}
-
-const WorkspaceSlugDriveRouteChildren: WorkspaceSlugDriveRouteChildren = {
-  WorkspaceSlugDriveParentIdRoute: WorkspaceSlugDriveParentIdRoute,
-  WorkspaceSlugDriveTrashRoute: WorkspaceSlugDriveTrashRoute,
-  WorkspaceSlugDriveIndexLazyRoute: WorkspaceSlugDriveIndexLazyRoute,
-}
-
-const WorkspaceSlugDriveRouteWithChildren =
-  WorkspaceSlugDriveRoute._addFileChildren(WorkspaceSlugDriveRouteChildren)
 
 interface WorkspaceSlugFormsRouteChildren {
   WorkspaceSlugFormsIndexLazyRoute: typeof WorkspaceSlugFormsIndexLazyRoute
@@ -602,7 +572,6 @@ const WorkspaceSlugFormsRouteWithChildren =
   WorkspaceSlugFormsRoute._addFileChildren(WorkspaceSlugFormsRouteChildren)
 
 interface WorkspaceSlugRouteChildren {
-  WorkspaceSlugDriveRoute: typeof WorkspaceSlugDriveRouteWithChildren
   WorkspaceSlugFormsRoute: typeof WorkspaceSlugFormsRouteWithChildren
   WorkspaceSlugIndexLazyRoute: typeof WorkspaceSlugIndexLazyRoute
   WorkspaceSlugAdminActivityLogRoute: typeof WorkspaceSlugAdminActivityLogRoute
@@ -612,11 +581,13 @@ interface WorkspaceSlugRouteChildren {
   WorkspaceSlugHrUsersRoute: typeof WorkspaceSlugHrUsersRoute
   WorkspaceSlugAdminSettingsLazyRoute: typeof WorkspaceSlugAdminSettingsLazyRoute
   WorkspaceSlugAdminIndexRoute: typeof WorkspaceSlugAdminIndexRoute
+  WorkspaceSlugDriveIndexRoute: typeof WorkspaceSlugDriveIndexRoute
   WorkspaceSlugHrIndexRoute: typeof WorkspaceSlugHrIndexRoute
+  WorkspaceSlugDriveDriveTypeSlugLazyRoute: typeof WorkspaceSlugDriveDriveTypeSlugLazyRoute
+  WorkspaceSlugDriveDriveTypeIndexRoute: typeof WorkspaceSlugDriveDriveTypeIndexRoute
 }
 
 const WorkspaceSlugRouteChildren: WorkspaceSlugRouteChildren = {
-  WorkspaceSlugDriveRoute: WorkspaceSlugDriveRouteWithChildren,
   WorkspaceSlugFormsRoute: WorkspaceSlugFormsRouteWithChildren,
   WorkspaceSlugIndexLazyRoute: WorkspaceSlugIndexLazyRoute,
   WorkspaceSlugAdminActivityLogRoute: WorkspaceSlugAdminActivityLogRoute,
@@ -626,7 +597,11 @@ const WorkspaceSlugRouteChildren: WorkspaceSlugRouteChildren = {
   WorkspaceSlugHrUsersRoute: WorkspaceSlugHrUsersRoute,
   WorkspaceSlugAdminSettingsLazyRoute: WorkspaceSlugAdminSettingsLazyRoute,
   WorkspaceSlugAdminIndexRoute: WorkspaceSlugAdminIndexRoute,
+  WorkspaceSlugDriveIndexRoute: WorkspaceSlugDriveIndexRoute,
   WorkspaceSlugHrIndexRoute: WorkspaceSlugHrIndexRoute,
+  WorkspaceSlugDriveDriveTypeSlugLazyRoute:
+    WorkspaceSlugDriveDriveTypeSlugLazyRoute,
+  WorkspaceSlugDriveDriveTypeIndexRoute: WorkspaceSlugDriveDriveTypeIndexRoute,
 }
 
 const WorkspaceSlugRouteWithChildren = WorkspaceSlugRoute._addFileChildren(

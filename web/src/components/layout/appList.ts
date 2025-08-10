@@ -59,7 +59,7 @@ export const apps: App[] = [
         icon: TrashIcon,
         hideInSidebar: false,
         description: "Manage your workspace's trash",
-        link: "/$workspaceSlug/drive/trash",
+        link: "/$workspaceSlug/drive/trash/$",
       },
     ],
   },

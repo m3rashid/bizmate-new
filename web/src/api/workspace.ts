@@ -70,13 +70,18 @@ export function useRevokeWorkspaceInviteMutation() {
   });
 }
 
+const checkWorkspaceQueryKey = ["check-user-workspace"];
+
 export function getCurrentWorkspace(workspaceId: number) {
-  return apiClient<Workspace>("/api/auth/check-user-workspace", { workspaceId });
+  return queryClient.ensureQueryData({
+    queryKey: checkWorkspaceQueryKey,
+    queryFn: () => apiClient<Workspace>("/api/auth/check-user-workspace", { workspaceId }),
+  });
 }
 
 export function useCheckIfUserExistsInWorkspaceMutation() {
   return useMutation({
-    mutationKey: ["check-user-workspace"],
+    mutationKey: checkWorkspaceQueryKey,
     mutationFn: (data: { workspaceId: number }) => getCurrentWorkspace(data.workspaceId),
   });
 }

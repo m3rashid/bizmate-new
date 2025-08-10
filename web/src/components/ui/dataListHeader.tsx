@@ -1,5 +1,5 @@
+import { RefreshCcw } from "lucide-react";
 import { memo, type ReactNode } from "react";
-import { PlusIcon, RefreshCcw } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";

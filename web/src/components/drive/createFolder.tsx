@@ -66,7 +66,7 @@ function CreateDriveFolderForm(props: Readonly<{ closeModal: () => void; parentI
 }
 
 export function CreateDriveFolderModal(
-  props: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void; parentId: number }>,
+  props: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void; parentId?: number }>,
 ) {
   const handleCancel = useCallback(() => {
     props.onOpenChange(false);

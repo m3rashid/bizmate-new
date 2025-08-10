@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { useCallback, memo } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { UserIcon, LogOutIcon, SettingsIcon, ActivityIcon } from "lucide-react";

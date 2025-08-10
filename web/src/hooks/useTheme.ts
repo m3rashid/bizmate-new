@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { useEffect } from "react";
-import { persist } from "zustand/middleware";
 
 import { themeConfigs, getThemeById, getCssVariablesForTheme, type ThemeConfig } from "@/lib/themes";
 

@@ -1,5 +1,5 @@
+import { type FC, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useCallback, type FC, type ReactNode } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
@@ -10,18 +10,20 @@ import { SkeletonCardList } from "@/components/layout/loaders";
 import { BottomPagination } from "@/components/ui/bottomPagination";
 import { DataListHeader, type DataListHeaderProps } from "@/components/ui/dataListHeader";
 
-type PaginatedCardListProps<TData extends { id: string | number }, ApiProps = Record<string, any>> = Omit<
-  DataListHeaderProps,
-  "isFetching" | "refetch"
-> & {
+type PaginatedCardListProps<
+  TData extends { id: string | number },
+  ApiProps = Record<string, any>,
+  RenderCardProps = Record<string, any>,
+> = Omit<DataListHeaderProps, "isFetching" | "refetch"> & {
   apiProps?: ApiProps;
   apiQuery: (
     props: { page: number; limit: number } & ApiProps,
   ) => UseQueryResult<PaginationResponse<TData> | null | undefined>;
-  RenderCard: FC<TData>;
+  RenderCard: FC<{ item: TData; renderCardProps?: RenderCardProps }>;
   className?: string;
   gridCols?: "1" | "2" | "3" | "4" | "5" | "6";
   emptyState?: ReactNode;
+  renderCardProps?: RenderCardProps;
 };
 
 const gridColsClass = {
@@ -33,11 +35,11 @@ const gridColsClass = {
   "6": "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6",
 };
 
-export function PaginatedCardList<TData extends { id: string | number }, ApiProps = Record<string, any>>(
-  props: Readonly<PaginatedCardListProps<TData, ApiProps>>,
-) {
-  // const [page, setPage] = useState(1);
-  // const [limit, setLimit] = useState(10);
+export function PaginatedCardList<
+  TData extends { id: string | number },
+  ApiProps = Record<string, any>,
+  RenderCardProps = Record<string, any>,
+>(props: Readonly<PaginatedCardListProps<TData, ApiProps, RenderCardProps>>) {
   const navigate = useNavigate();
   const searchParams = useSearch({ strict: false });
 
@@ -54,13 +56,13 @@ export function PaginatedCardList<TData extends { id: string | number }, ApiProp
 
   function handlePrevious() {
     if (cardData?.hasPreviousPage) {
-      navigate({ to: ".", search: { page: searchParams.page ?? 1 - 1 } });
+      navigate({ to: ".", search: { page: (searchParams.page ?? 1) - 1 } }); // TODO: fix this
     }
   }
 
   function handleNext() {
     if (cardData?.hasNextPage) {
-      navigate({ to: ".", search: { page: searchParams.page ?? 1 + 1 } });
+      navigate({ to: ".", search: { page: (searchParams.page ?? 1) + 1 } }); // TODO: fix this
     }
   }
 
@@ -81,7 +83,7 @@ export function PaginatedCardList<TData extends { id: string | number }, ApiProp
       {cardData.docs?.length > 0 ? (
         <div className={cn("grid gap-4", gridColsClass[props.gridCols ?? "3"])}>
           {cardData?.docs.map((item) => (
-            <props.RenderCard key={item.id} {...item} />
+            <props.RenderCard key={item.id} item={item} renderCardProps={props.renderCardProps} />
           ))}
         </div>
       ) : (
@@ -97,11 +99,11 @@ export function PaginatedCardList<TData extends { id: string | number }, ApiProp
       <BottomPagination
         onNextClick={handleNext}
         onPreviousClick={handlePrevious}
-        page={cardData?.page ?? 1}
-        limit={cardData?.limit ?? 10}
+        page={searchParams.page ?? 1}
+        limit={searchParams.limit ?? 10}
         count={cardData?.count ?? 0}
         hasNextPage={cardData?.hasNextPage ?? false}
-        hasPreviousPage={cardData?.hasPreviousPage ?? true}
+        hasPreviousPage={cardData?.hasPreviousPage ?? false}
         onLimitChange={(val) => navigate({ to: ".", search: { limit: val, page: searchParams.page ?? 1 } })}
       />
     </div>

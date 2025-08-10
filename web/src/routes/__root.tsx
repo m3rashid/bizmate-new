@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { GlobalErrorPage } from "@/components/layout/error";
 
@@ -22,10 +23,12 @@ function RootRoute() {
       <Outlet />
 
       <Suspense fallback={null}>
-        <SonnerToaster position="top-center" duration={5000} />
         <div className="fixed bottom-4 right-4 z-[9999]">
           <Feedback />
         </div>
+
+        <SonnerToaster position="top-center" duration={5000} />
+        <TanStackRouterDevtools position="bottom-left" />
       </Suspense>
     </>
   );
